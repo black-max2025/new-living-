@@ -654,7 +654,9 @@ window.__I18X={
 "Translator": "Traducteur",
 "Travel writing and cultural observation": "Récits de voyage et observation culturelle",
 "Why it is here": "Pourquoi il est là",
-"World literature and classic novels": "Littérature mondiale et romans classiques"
+"World literature and classic novels": "Littérature mondiale et romans classiques",
+"Text Search": "Recherche dans les textes",
+"Living Ideas Collection": "Collection Living Ideas"
 },
 "it": {
 "This year": "Quest’anno",
@@ -1310,7 +1312,9 @@ window.__I18X={
 "Translator": "Traduttore",
 "Travel writing and cultural observation": "Letteratura di viaggio e osservazione culturale",
 "Why it is here": "Perché è qui",
-"World literature and classic novels": "Letteratura mondiale e romanzi classici"
+"World literature and classic novels": "Letteratura mondiale e romanzi classici",
+"Text Search": "Ricerca nei testi",
+"Living Ideas Collection": "Collezione Living Ideas"
 },
 "es": {
 "This year": "Este año",
@@ -1966,7 +1970,9 @@ window.__I18X={
 "Translator": "Traductor",
 "Travel writing and cultural observation": "Literatura de viajes y observación cultural",
 "Why it is here": "Por qué está aquí",
-"World literature and classic novels": "Literatura mundial y novelas clásicas"
+"World literature and classic novels": "Literatura mundial y novelas clásicas",
+"Text Search": "Búsqueda en textos",
+"Living Ideas Collection": "Colección Living Ideas"
 },
 "id": {
 "This year": "Tahun ini",
@@ -2622,6 +2628,8 @@ window.__I18X={
 "Translator": "Penerjemah",
 "Travel writing and cultural observation": "Catatan perjalanan dan pengamatan budaya",
 "Why it is here": "Mengapa ada di sini",
-"World literature and classic novels": "Sastra dunia dan novel klasik"
+"World literature and classic novels": "Sastra dunia dan novel klasik",
+"Text Search": "Cari di teks",
+"Living Ideas Collection": "Koleksi Living Ideas"
 }
 };

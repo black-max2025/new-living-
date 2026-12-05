@@ -42,6 +42,7 @@ let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}else console.log
  // themes and languages
  for(const th of ['light','dark','sepia']){await pg.evaluate(t=>{document.documentElement.setAttribute('data-theme',t)},th);}
  for(const l of ['ar','en','fr','es','it','id']){await pg.evaluate(async l=>{await window.api.settings({lang:l})},l);await pg.waitForTimeout(250);}
+ for(const l of ['en','fr','es','it','id']){await pg.evaluate(async l=>{await window.api.settings({lang:l})},l);await pg.waitForTimeout(300);const ar=await pg.evaluate(()=>[...document.querySelectorAll('#nav .item')].map(e=>e.textContent).filter(t=>/[\u0600-\u06FF]/.test(t)));ok(!ar.length,'no Arabic in sidebar for '+l+' '+ar.join('|'))}
  ok(await pg.evaluate(()=>document.querySelectorAll('#clGrid .clc').length)>0,'collection renders after theme/language switches');
  ok(!h.errs.length,'no page errors '+JSON.stringify(h.errs.slice(0,3)));
  await h.close();console.log(fail?'FAILED '+fail:'collection: all checks passed');process.exit(fail?1:0);
