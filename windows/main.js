@@ -52,6 +52,20 @@ let awakeId = -1;
 ipcMain.on('app:awake', (_e, on) => { try { if (on && awakeId < 0) awakeId = powerSaveBlocker.start('prevent-app-suspension'); else if (!on && awakeId >= 0) { powerSaveBlocker.stop(awakeId); awakeId = -1; } } catch (e) {} });
 // audiobook playing: closing the window hides it to the tray and the audio keeps going (explicit Quit from the tray stops everything)
 ipcMain.on('app:audio', (_e, on) => { audioOn = !!on; if (tray) tray.setToolTip(audioOn ? 'Living Ideas — ▶' : 'Living Ideas'); });
+// ---------- The Living Ideas Collection: one book at a time, only from the free-library hosts below, https only ----------
+const CAT_HOSTS = /^(?:[a-z0-9-]+\.)*(?:gutenberg\.org|aozora\.gr\.jp|archive\.org|wikisource\.org|hindawi\.org|standardebooks\.org)$/i;
+ipcMain.handle('cat:fetch', async (e, u, rid) => {
+  let uu; try { uu = new URL(String(u)); } catch (x) { throw new Error('bad url'); }
+  if (uu.protocol !== 'https:' || !CAT_HOSTS.test(uu.hostname)) throw new Error('host not allowed');
+  const res = await net.fetch(uu.toString(), { redirect: 'follow' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  try { if (!CAT_HOSTS.test(new URL(res.url).hostname)) throw new Error('redirect host not allowed'); } catch (x) { if (/not allowed/.test(x.message)) throw x; }
+  const total = +res.headers.get('content-length') || 0, MAX = 200 * 1024 * 1024, chunks = []; let got = 0, last = 0;
+  const rd = res.body.getReader();
+  for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; if (got > MAX) { try { rd.cancel(); } catch (x) {} throw new Error('file too large'); } chunks.push(value); const now = Date.now(); if (now - last > 120) { last = now; try { e.sender.send('cat:prog', { rid, got, total }); } catch (x) {} } }
+  try { e.sender.send('cat:prog', { rid, got, total: total || got }); } catch (x) {}
+  return Buffer.concat(chunks.map((c) => Buffer.from(c)));
+});
 ipcMain.on('open-url', (_e, u) => { if (/^(https?:|mailto:)/i.test(String(u))) shell.openExternal(String(u)); });
 
 // ---------- notifications (daily quote, reading reminder, goal reached) ----------

@@ -278,3 +278,22 @@ html[dir=rtl] .b-bmk .bmgo{direction:rtl}
 .csc{border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:100%}.csc:hover,.csc:focus-visible{border-color:var(--acc)}
 .cso figcaption{font-size:.72rem;color:var(--mute);margin-top:3px}
 @media(max-width:700px){.csp{position:static;max-width:340px;margin-inline:auto}}
+
+/* ---- The Living Ideas Collection ---- */
+#clsv{flex-direction:column;gap:12px;padding:4px 2px 24px}
+.clbar{display:flex;flex-wrap:wrap;gap:8px}.clbar select{flex:1 1 140px;min-width:0}
+.clh{margin:14px 0 6px;font-size:1rem}
+.clgrid,.clfeat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.clc{display:flex;flex-direction:column;gap:4px;text-align:start;background:var(--card,transparent);border:1px solid var(--line,rgba(128,128,128,.25));border-radius:12px;padding:8px;color:inherit;cursor:pointer;font:inherit}
+.clc:focus-visible{outline:2px solid var(--accent,currentColor)}
+.clcv{display:block;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:rgba(128,128,128,.15)}
+.clcv canvas{width:100%;height:100%;display:block;opacity:0;transition:opacity .25s}.clcv.rdy canvas{opacity:1}
+.clcv.big{width:110px;flex:0 0 110px}
+.clt{font-weight:600;font-size:.85rem;line-height:1.25}.cla,.clm{font-size:.75rem;opacity:.75}
+.clb{font-size:.7rem;padding:2px 8px;border-radius:99px;border:1px solid currentColor;align-self:flex-start;opacity:.85}.clb.in{background:var(--accent,#888);color:var(--onaccent,#fff);border-color:transparent}
+.cls .clhd{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.cld{display:flex;gap:8px;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(128,128,128,.15);font-size:.85rem}.cld b{opacity:.7;font-weight:500}.cld span{text-align:end}
+.clnote{font-size:.8rem;opacity:.75;margin:8px 0}.clerr{color:#c0392b;font-size:.85rem}
+.clprog{height:8px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden;margin:10px 0 4px}.clprog i{display:block;height:100%;width:0;background:var(--accent,#888);transition:width .2s}.clprog i.ind{animation:clind 1.2s infinite linear;background-size:40px 100%}
+@keyframes clind{from{opacity:.4}50%{opacity:1}to{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.clprog i,.clcv canvas{transition:none;animation:none}}

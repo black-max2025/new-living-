@@ -1528,6 +1528,19 @@
     exportBook: A(function (id) { var b = find(id); if (!b) return; if (b.orig === 'CBZ') return fKeys(id + '/p/').then(function (ks) { var z = new JSZip(); return Promise.all(ks.map(function (k) { return fGet(k).then(function (bl) { z.file(k.slice(id.length + 3), bl); }); })).then(function () { return z.generateAsync({ type: 'blob' }); }); }).then(function (bl) { return saveBlob(b.title.replace(/[\\/:*?\"<>|]/g, '') + '.cbz', bl); }); return fGet(id + '/' + b.file).then(function (bl) { return saveBlob(b.title.replace(/[\\/:*?"<>|]/g, '') + (b.format === 'epub' ? '.html' : '.' + extOf(b.file)), bl); }); }),
     exportNotes: A(function (id) { var b = find(id); if (!b) return; if (!notesOf(b).length) return toast(M('لا ملاحظات لهذا الكتاب', 'This book has no notes')); return saveBlob(M('ملاحظات - ', 'Notes - ') + b.title.replace(/[\\/:*?"<>|]/g, '') + '.md', new Blob(['\ufeff' + md(b)], { type: 'text/markdown' })).then(function () { toast(M('تم تصدير الملاحظات', 'Notes exported')); }); }),
     exportAllNotes: A(function () { var bs = lib.books.filter(function (b) { return notesOf(b).length; }); if (!bs.length) return toast(M('لا ملاحظات بعد', 'No notes yet')); return saveBlob(M('ملاحظاتي - Living Ideas.md', 'My Notes - Living Ideas.md'), new Blob(['\ufeff' + bs.map(md).join('\n---\n\n')], { type: 'text/markdown' })).then(function () { toast(M('تم تصدير ملاحظات ' + bs.length + ' كتب', 'Exported notes of ' + bs.length + ' books')); }); }),
+    // ---- The Living Ideas Collection: fetch ONE book on demand from an allow-listed free-library host (never automatic).
+    // Windows: the main process downloads (no CORS). Android: native Filesystem.downloadFile (progress events). Plain browser: fetch().
+    fetchCatalog: function (url, onProgress) { url = String(url || '');
+      var OK = /^https:\/\/(?:[a-z0-9-]+\.)*(?:gutenberg\.org|aozora\.gr\.jp|archive\.org|wikisource\.org|hindawi\.org|standardebooks\.org)\//i;
+      if (!OK.test(url)) return Promise.reject(new Error('host not allowed'));
+      var prog = function (g, t) { try { onProgress && onProgress(g, t); } catch (e) { } };
+      if (window.liDesk && window.liDesk.catalogFetch) return window.liDesk.catalogFetch(url, prog).then(function (ab) { return new Blob([ab]); });
+      if (NATIVE() && PL.Filesystem && PL.Filesystem.downloadFile) { var nm = 'li-dl-' + Date.now() + '.bin', h = null;
+        return Promise.resolve(PL.Filesystem.addListener ? PL.Filesystem.addListener('progress', function (e) { if (e && e.url === url) prog(e.bytes, e.contentLength); }) : null).then(function (l) { h = l; return PL.Filesystem.downloadFile({ url: url, path: nm, directory: 'CACHE', progress: true }); })
+          .then(function () { return PL.Filesystem.readFile({ path: nm, directory: 'CACHE' }); }).then(function (r) { var bin = atob(r.data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); try { PL.Filesystem.deleteFile({ path: nm, directory: 'CACHE' }); } catch (e) { } return new Blob([u]); })
+          .then(function (b) { if (h && h.remove) h.remove(); return b; }, function (e) { if (h && h.remove) h.remove(); throw e; }); }
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); });
+    },
     // ---- Cover Studio storage. b.cover stays THE selected cover file, so every library view keeps working unchanged.
     // b.cg = { id, orig (file of the original cover or null), gen (generated file), sel ('orig'|'gen'), selected, style, palette, variant, typo, settings, created, updated }
     // Files: <id>/cover.<ext> (original, never rewritten) and <id>/covergen.<ext> (generated). Nothing is duplicated or deleted.
