@@ -18,21 +18,22 @@
   // ---------- styles ----------
   var css = D.createElement('style'); css.id = 'li-dock-css';
   css.textContent = [
-    '.li-dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;display:flex;gap:2px;background:rgba(251,247,236,.97);color:#14262e;border:1px solid #d9cdb0;border-radius:26px;box-shadow:0 6px 22px rgba(0,0,0,.26);padding:4px 6px;font:13px "Segoe UI",Tahoma,sans-serif;direction:ltr;transition:opacity .25s,transform .25s}',
+    '.li-dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;display:flex;gap:2px;background:var(--li-surf,rgba(251,247,236,.97));color:var(--li-ink,#14262e);border:1px solid var(--li-line,#d9cdb0);border-radius:26px;box-shadow:var(--li-shade,0 6px 22px rgba(0,0,0,.26));padding:4px 6px;font:13px "Segoe UI",Tahoma,sans-serif;direction:ltr;transition:opacity .25s,transform .25s}',
     '.li-dock.min{opacity:.0;pointer-events:none;transform:translateX(-50%) translateY(14px)}',
     '.li-dock button,.li-pn button,.li-pn select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}',
     '.li-dock>button{width:42px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center}',
-    '.li-dock>button.on{background:#14262e;color:#fbf7ec}.li-dock svg,.li-pn svg{margin:0;max-width:none;border-radius:0;display:block}.li-dock svg{width:21px;height:21px;min-width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+    '.li-dock>button.on{background:var(--li-acc,#14262e);color:var(--li-onacc,#fbf7ec)}.li-dock svg,.li-pn svg{margin:0;max-width:none;border-radius:0;display:block}.li-dock svg{width:21px;height:21px;min-width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '.li-handle{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:2147483000;width:64px;height:18px;opacity:.0}',
-    '.li-pn{position:fixed;left:50%;bottom:calc(66px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;width:min(94vw,420px);max-height:60vh;overflow:auto;background:#fbf7ec;color:#14262e;border:1px solid #d9cdb0;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.3);padding:12px;font:13px "Segoe UI",Tahoma,sans-serif;display:none}',
+    '.li-pn{position:fixed;left:50%;bottom:calc(66px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;box-sizing:border-box;width:min(94vw,420px);max-height:60vh;overflow:auto;background:var(--li-card,#fbf7ec);color:var(--li-ink,#14262e);border:1px solid var(--li-line,#d9cdb0);border-radius:16px;box-shadow:var(--li-shade,0 8px 28px rgba(0,0,0,.3));padding:12px;font:13px "Segoe UI",Tahoma,sans-serif;display:none}',
     '.li-pn.on{display:block}.li-pn h4{margin:10px 0 6px;font-size:12px;opacity:.7;font-weight:600}.li-pn h4:first-child{margin-top:0}',
     '.li-pn .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.li-pn .row.c{justify-content:center}',
-    '.li-pn .ch{padding:7px 11px;border-radius:14px;border:1px solid #d9cdb0;background:#fff}.li-pn .ch.on{background:#14262e;color:#fbf7ec;border-color:#14262e}',
-    '.li-pn .big{width:46px;height:46px;border-radius:23px;background:#14262e;color:#fbf7ec;display:flex;align-items:center;justify-content:center}',
+    '.li-pn .ch{padding:7px 11px;border-radius:14px;border:1px solid var(--li-line,#d9cdb0);background:var(--li-btn,#fff)}.li-pn .ch.on{background:var(--li-acc,#14262e);color:var(--li-onacc,#fbf7ec);border-color:var(--li-ink,#14262e)}',
+    '.li-pn .big{width:46px;height:46px;border-radius:23px;background:var(--li-acc,#14262e);color:var(--li-onacc,#fbf7ec);display:flex;align-items:center;justify-content:center}',
     '.li-pn .big svg,.li-pn .sm svg{width:22px;height:22px;fill:currentColor;stroke:none}',
-    '.li-pn .sm{width:40px;height:40px;border-radius:20px;border:1px solid #d9cdb0;background:#fff;display:flex;align-items:center;justify-content:center}',
-    '.li-pn select{width:100%;padding:8px;border:1px solid #d9cdb0;border-radius:10px;background:#fff}',
+    '.li-pn .sm{width:40px;height:40px;border-radius:20px;border:1px solid var(--li-line,#d9cdb0);background:var(--li-btn,#fff);display:flex;align-items:center;justify-content:center}',
+    '.li-pn select{width:100%;padding:8px;border:1px solid var(--li-line,#d9cdb0);border-radius:10px;background:var(--li-btn,#fff)}',
     '.li-pn .hint{font-size:12px;opacity:.75;line-height:1.5;margin-top:6px}.li-pn input[type=range]{width:100%}',
+    '.li-now{margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--li-btn,#fff);border:1px solid var(--li-line,#d9cdb0)}.li-nowt{font-size:12.5px;line-height:1.5;max-height:3.1em;overflow:hidden}.li-nowbar{height:4px;border-radius:3px;background:var(--li-line,#d9cdb0);margin-top:8px;overflow:hidden}.li-nowbar i{display:block;height:100%;background:var(--li-acc,#14262e);border-radius:3px}',
     '.li-speak{background:rgba(255,196,64,.34)!important;box-shadow:0 0 0 4px rgba(255,196,64,.34)!important;border-radius:4px}',
     '.li-ms{position:fixed;left:0;right:0;z-index:2147482990;background:rgba(10,14,18,.62);touch-action:pan-y}',
     '.li-pg{position:fixed;left:50%;bottom:calc(58px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482990;font:12px "Segoe UI",Tahoma,sans-serif;background:rgba(20,38,46,.8);color:#fff;padding:2px 10px;border-radius:10px;pointer-events:none}',
@@ -139,7 +140,7 @@
         (function (ix, k, info) {
           var u = new SpeechSynthesisUtterance(info.c[k]); u.__g = ix; var cl = TP() ? TP().lang(info.c[k], info.lang) : info.lang; u.lang = cl === 'ar' ? 'ar-SA' : cl; u.rate = G.rate || 1; var v = voiceFor(cl); if (v) { u.voice = v; u.lang = v.lang; }
           var last = k === info.c.length - 1, fin = false;
-          u.onstart = function () { if (tok !== S.tok || !S.on) return; S.i = ix; S.k = k; if (shown !== ix) { shown = ix; mark(units[ix]); } };
+          u.onstart = function () { if (tok !== S.tok || !S.on) return; S.i = ix; S.k = k; if (shown !== ix) { shown = ix; mark(units[ix]); if (cur === 'L' && pn.classList.contains('on')) { var q = pn.querySelector('.li-now'); if (q) render(); } } };
           function done() { if (fin) return; fin = true; Q.out--; if (tok !== S.tok || !S.on) return; if (last) bset('li-spk', String(ix + 1)); top(); }
           u.onend = done;
           u.onerror = function (e) { if (e && (e.error === 'interrupted' || e.error === 'canceled')) return; done(); };
@@ -163,6 +164,7 @@
   function panelL() {
     var rates = [0.75, 1, 1.25, 1.5, 1.75], saved = parseInt(bget('li-spk') || '0', 10) || 0, lang = langOf(units.length ? ctext(units[0]) : (root.lang || 'en')), vs = voices().filter(function (v) { return (v.lang || '').toLowerCase().indexOf(lang) === 0; });
     var h = '<h4>' + T('الاستماع', 'Listen') + '</h4><div class="row c">' + btn(ICON.prev, 'sm', '') .replace('<button', '<button data-a="sprev" aria-label="' + T('السابق', 'Previous') + '"') + btn(S.on && !S.paused ? ICON.pause : ICON.play, 'big', '').replace('<button', '<button data-a="splay" aria-label="' + T('تشغيل / إيقاف مؤقت', 'Play / pause') + '"') + btn(ICON.next, 'sm', '').replace('<button', '<button data-a="snext" aria-label="' + T('التالي', 'Next') + '"') + btn(ICON.stop, 'sm', '').replace('<button', '<button data-a="sstop" aria-label="' + T('إيقاف', 'Stop') + '"') + '</div>';
+    if (S.on && units[S.i]) { var cu = (ctext(units[S.i]) || '').replace(/\s+/g, ' ').slice(0, 110), pr = units.length > 1 ? Math.round(S.i / (units.length - 1) * 100) : 0; h += '<div class="li-now" dir="auto"><div class="li-nowt">' + cu.replace(/[<&]/g, function (c) { return c === '<' ? '&lt;' : '&amp;'; }) + (ctext(units[S.i]).length > 110 ? '…' : '') + '</div><div class="li-nowbar"><i style="width:' + pr + '%"></i></div><div class="hint" style="text-align:center;margin-top:4px">' + pr + '%</div></div>'; }
     if (saved > 0 && !S.on) h += '<div class="row c" style="margin-top:8px">' + chip('sresume', '1', T('استئناف من آخر نقطة', 'Resume where I stopped'), false) + chip('sfromsel', '1', T('من النص المحدد / الظاهر', 'From selection / screen'), false) + '</div>';
     h += '<h4>' + T('السرعة', 'Speed') + '</h4><div class="row">' + rates.map(function (r) { return chip('srate', r, r + '×', (G.rate || 1) === r); }).join('') + '</div>';
     h += '<h4>' + T('المدى', 'Scope') + '</h4><div class="row">' + chip('sscope', 'all', T('حتى نهاية الكتاب', 'To the end of the book'), G.scope !== 'ch') + chip('sscope', 'ch', T('هذا الفصل فقط', 'This chapter only'), G.scope === 'ch') + '</div>';
@@ -215,16 +217,26 @@
   var pgcss = D.createElement('style'); pgcss.id = 'li-pg-css'; D.head.appendChild(pgcss);
   PG.layout = function () {
     root.classList.add('li-paged'); pgcss.textContent = 'html.li-paged body{padding:0!important;column-width:auto!important}';
-    var cw = PG.cw(), pad = Math.max(14, Math.round(cw * 0.05)), cols = cw >= 1000 ? 2 : 1, gap = pad * 2, colW = Math.floor((cw - 2 * pad - (cols - 1) * gap) / cols);
-    pgcss.textContent = 'html.li-paged body{padding:' + pad + 'px ' + pad + 'px 74px!important;column-width:' + colW + 'px!important;column-gap:' + gap + 'px!important}';
+    var cw = PG.cw(), pad = G.fit === 'width' ? Math.max(8, Math.round(cw * 0.02)) : Math.max(14, Math.round(cw * 0.05)), cols = (G.spread === '1' || cw < 640) ? 1 : (G.spread === '2' ? 2 : (cw >= 1000 ? 2 : 1)), gap = pad * 2, colW = Math.floor((cw - 2 * pad - (cols - 1) * gap) / cols);
+    pgcss.textContent = 'html.li-paged body{padding:' + pad + 'px ' + pad + 'px 74px!important;column-width:' + colW + 'px!important;column-gap:' + gap + 'px!important;column-rule:' + (cols === 2 ? '1px solid var(--li-line,rgba(120,100,70,.28))' : '0') + '!important}';
     PG.step = PG.cw(); PG.pages = Math.max(1, Math.ceil((D.body.scrollWidth - 2) / PG.step));
   };
   PG.pos = function () { var l = Math.abs(D.body.scrollLeft); return Math.min(PG.pages - 1, Math.max(0, Math.round(l / (PG.step || 1)))); };
   PG.pct = function () { return PG.pages > 1 ? PG.pos() / (PG.pages - 1) * 100 : 0; };
-  PG.go = function (n, instant) { n = Math.max(0, Math.min(PG.pages - 1, n)); PG.page = n; D.body.scrollTo({ left: (PG.rtl() ? -1 : 1) * n * PG.step, behavior: 'auto' }); PG.status(); };
-  PG.goPct = function (p) { PG.go(Math.round(p / 100 * (PG.pages - 1))); };
+  PG.fx = function (dir) {
+    var m = root.getAttribute('data-li-motion') || 'gentle'; if (m === 'reduced' || !dir || !D.body.animate) return;
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches && m !== 'dynamic') return; } catch (e) {}
+    var rtl = PG.rtl(), sgn = (rtl ? -1 : 1) * dir, kf, dur, ease = 'cubic-bezier(.2,.8,.2,1)';
+    if (m === 'gentle') { kf = [{ opacity: .35, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }]; dur = 300; }
+    else if (m === 'fluid') { kf = [{ opacity: .4, transform: 'translateX(' + (sgn * 56) + 'px)' }, { opacity: 1, transform: 'none' }]; dur = 380; }
+    else { kf = [{ opacity: .3, transform: 'perspective(1400px) rotateY(' + (sgn * -16) + 'deg) scale(.97)', transformOrigin: (sgn > 0 ? 'left' : 'right') + ' center' }, { opacity: 1, transform: 'perspective(1400px) rotateY(0) scale(1)', transformOrigin: (sgn > 0 ? 'left' : 'right') + ' center' }]; dur = 460; ease = 'cubic-bezier(.34,1.3,.5,1)'; }
+    root.setAttribute('data-li-turn', m); var a = D.body.animate(kf, { duration: dur, easing: ease }); setTimeout(function () { root.removeAttribute('data-li-turn'); }, dur + 40);
+    PG.lastFx = { mode: m, dur: dur, dir: sgn, t: Date.now() };
+  };
+  PG.go = function (n, instant) { n = Math.max(0, Math.min(PG.pages - 1, n)); var prev = PG.page; PG.page = n; if (!instant && PG.on && n !== prev) PG.fx(n > prev ? 1 : -1); D.body.scrollTo({ left: (PG.rtl() ? -1 : 1) * n * PG.step, behavior: 'auto' }); PG.status(); };
+  PG.goPct = function (p) { PG.go(Math.round(p / 100 * (PG.pages - 1)), true); };
   PG.status = function () { var el = D.querySelector('.li-pg'); if (!el) { el = D.createElement('div'); el.className = 'li-ui li-pg'; el.setAttribute('dir', 'ltr'); D.body.appendChild(el); } el.textContent = (PG.page + 1) + ' / ' + PG.pages; P({ type: 'progress', pct: Math.round(PG.pct()), exact: PG.pct() }); };
-  PG.toEl = function (el) { if (!PG.on) return; var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, d = Math.floor(cx / PG.step); PG.go(PG.pos() + (PG.rtl() ? -d : d)); };
+  PG.toEl = function (el) { if (!PG.on) return; var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, d = Math.floor(cx / PG.step); PG.go(PG.pos() + (PG.rtl() ? -d : d), true); };
   function enterPaged() {
     if (PG.on) return; if (S.on) { /* keep listening */ } if (GD.on) stopGuide();
     var vis = units.length ? units[firstVisible()] : null;
@@ -237,6 +249,7 @@
     if (vis) { try { vis.scrollIntoView({ block: 'start' }); } catch (e) {} } render();
   }
   PG.turn = function (dir) { if (!PG.on) return; var n = PG.pos() + dir; if (n < 0 || n > PG.pages - 1) return; PG.go(n); };
+  try { parent.postMessage({ liBook: true, type: 'themeReq' }, '*'); } catch (e) {}
   var tx = 0, ty = 0, tt = 0;
   addEventListener('touchstart', function (e) { if (!PG.on || e.touches.length !== 1) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now(); }, { passive: true });
   addEventListener('touchend', function (e) {
@@ -254,9 +267,24 @@
     else if (GD.on) { var k2 = e.key; if (k2 === 'ArrowDown' || k2 === ' ' || k2 === 'PageDown') { gMove(1); e.preventDefault(); } else if (k2 === 'ArrowUp' || k2 === 'PageUp') { gMove(-1); e.preventDefault(); } else if (k2 === 'Escape') stopGuide(); }
   }, true);
   addEventListener('resize', function () { if (PG.on) { var p = PG.pct(); PG.layout(); PG.goPct(p); } if (GD.on) gShow(); });
+  function chNav(d) {
+    var hs = [].filter.call(D.body.querySelectorAll('.epub-ch,h1,h2'), function (e) { return !e.closest('.li-ui,.bk-nav'); }); if (!hs.length) return;
+    var pos = hs.map(function (e) { var r = e.getBoundingClientRect(); return PG.on ? PG.pos() + (PG.rtl() ? -1 : 1) * Math.floor((r.left + r.width / 2) / PG.step) : r.top; });
+    var here = PG.on ? PG.pos() : 8, t = null, i;
+    if (d > 0) { for (i = 0; i < hs.length; i++) if (pos[i] > here + (PG.on ? 0 : 8)) { t = hs[i]; break; } }
+    else { for (i = hs.length - 1; i >= 0; i--) if (pos[i] < here - (PG.on ? 0 : 8)) { t = hs[i]; break; } if (!t) t = hs[0]; }
+    if (!t) return;
+    if (PG.on) PG.toEl(t); else { try { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }
+  }
   function panelB() {
     var h = '<h4>' + T('وضع الكتاب', 'Book mode') + '</h4><div class="hint">' + T('يعرض الكتاب صفحاتٍ تقلبها بالسحب أو بلمس الحافة أو بالأسهم، بدل التمرير الطويل. على الشاشات العريضة تظهر صفحتان معًا.', 'Shows the book as pages you turn by swiping, tapping the edge or with the arrow keys instead of long scrolling. Wide screens show two pages side by side.') + '</div><div class="row c" style="margin-top:10px">' + chip('bmode', PG.on ? 'scroll' : 'book', PG.on ? T('العودة إلى التمرير', 'Back to scrolling') : T('تفعيل وضع الكتاب', 'Turn on book mode'), false) + '</div>';
     if (PG.on) h += '<div class="row c" style="margin-top:10px">' + chip('bprev', '1', T('الصفحة السابقة', 'Previous page'), false) + chip('bnext', '1', T('الصفحة التالية', 'Next page'), false) + '</div><div class="hint" style="text-align:center">' + (PG.page + 1) + ' / ' + PG.pages + '</div>';
+    var wide = PG.cw() >= 640, sp = G.spread || 'auto';
+    h += '<h4>' + T('عرض الصفحات', 'Page layout') + '</h4><div class="row">' + chip('bmode', 'book', T('صفحة واحدة', 'Single page'), PG.on && (sp === '1' || (sp === 'auto' && PG.cw() < 1000 && wide) || !wide)) + (wide ? chip('bmode2', '2', T('صفحتان', 'Two-page spread'), PG.on && (sp === '2' || (sp === 'auto' && PG.cw() >= 1000))) : '') + chip('bmode', 'scroll', T('تمرير مستمر', 'Continuous scroll'), !PG.on) + '</div>';
+    h += '<h4>' + T('الملاءمة والتكبير', 'Fit and zoom') + '</h4><div class="row">' + chip('bfit', 'width', T('ملاءمة العرض', 'Fit width'), G.fit === 'width') + chip('bfit', 'page', T('ملاءمة الصفحة', 'Fit page'), G.fit !== 'width') + chip('bzm', '-10', '−', false) + chip('bzm', '10', '+', false) + '</div>';
+    h += '<h4>' + T('التنقل', 'Navigate') + '</h4><div class="row">' + chip('bch', '-1', T('الفصل السابق', 'Previous chapter'), false) + chip('bch', '1', T('الفصل التالي', 'Next chapter'), false) + '</div>';
+    if (PG.on) h += '<div class="row" style="margin-top:8px"><span>' + T('اذهب إلى الصفحة', 'Go to page') + '</span><input type="number" min="1" max="' + PG.pages + '" value="' + (PG.page + 1) + '" data-a="bgoto" style="width:76px;padding:6px;border:1px solid var(--li-line,#d9cdb0);border-radius:10px;background:var(--li-btn,#fff);color:inherit"></div>';
+    h += '<div class="hint">' + T('الصفحات هنا مُعاد تدفقها بحسب حجم الشاشة وليست أرقام صفحات الـPDF الأصلي.', 'Pages here are reflowed to your screen; they are not the original PDF page numbers.') + '</div>';
     return h;
   }
 
@@ -301,7 +329,12 @@
     if (a === 'gwpm') { G.wpm = +v; saveG(); var h4 = pn.querySelector('h4:nth-of-type(2)'); if (h4) h4.textContent = T('سرعة التحرك التلقائي', 'Auto speed') + ': ' + G.wpm + ' ' + T('كلمة/دقيقة', 'wpm'); return; }
     if (a === 'gvoice') { if (GD.voice) { GD.voice = false; endSpeak(); } else { GD.voice = true; GD.auto = false; clearTimeout(gtimer); startSpeak(GD.i); } render(); return; }
     if (a === 'gband') { G.band = +v; saveG(); if (GD.on) gShow(); render(); return; }
-    if (a === 'bmode') { G.mode = v; saveG(); if (v === 'book') enterPaged(); else exitPaged(); applyType(); render(); return; }
+    if (a === 'bmode') { if (v === 'book') G.spread = '1'; G.mode = v; saveG(); if (v === 'book') { if (PG.on) { var p1 = PG.pct(); PG.layout(); PG.goPct(p1); } else enterPaged(); } else exitPaged(); applyType(); render(); return; }
+    if (a === 'bmode2') { G.spread = '2'; G.mode = 'book'; saveG(); if (PG.on) { var pp = PG.pct(); PG.layout(); PG.goPct(pp); } else enterPaged(); render(); return; }
+    if (a === 'bfit') { G.fit = v; saveG(); if (PG.on) { var pf = PG.pct(); PG.layout(); PG.goPct(pf); } else root.style.setProperty('--li-fitw', v === 'width' ? '1' : ''); render(); return; }
+    if (a === 'bzm') { var cz = RD(); if (cz.setFs) { var nf = Math.max(70, Math.min(240, (cz.getFs() || 100) + (+v))); cz.setFs(nf); if (PG.on) setTimeout(function () { var pz = PG.pct(); PG.layout(); PG.goPct(pz); }, 60); } return; }
+    if (a === 'bgoto') { var gn = parseInt(v, 10); if (gn >= 1 && PG.on) PG.go(gn - 1, true); return; }
+    if (a === 'bch') { chNav(+v); return; }
     if (a === 'bnext') { PG.turn(1); render(); return; } if (a === 'bprev') { PG.turn(-1); render(); return; }
     if (a === 'fsm' || a === 'fsp') { var cur2 = RD().getFs ? RD().getFs() : 100, nf = Math.max(70, Math.min(240, cur2 + (a === 'fsp' ? 10 : -10))); if (RD().setFs) RD().setFs(nf); if (PG.on) { var p = PG.pct(); PG.layout(); PG.goPct(p); } render(); return; }
     if (a === 'ff') { G.ff = v; saveG(); applyType(); render(); return; }
@@ -315,7 +348,8 @@
   // book frame scroll in paged mode: keep progress in sync if something jumped the view (TOC, search, notes)
   var snapT = null;
   function bodyScrolled() { if (!PG.on) return; clearTimeout(snapT); snapT = setTimeout(function () { var n = PG.pos(); if (Math.abs(Math.abs(D.body.scrollLeft) - n * PG.step) > 2) PG.go(n); else PG.status(); }, 160); }
-  addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'spkstop') { try { endSpeak(); } catch (x) {} } });
+  addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'theme' && d.vars) { var v = d.vars, st = root.style; st.setProperty('--li-card', v['--card'] || ''); st.setProperty('--li-surf', v['--surf'] || v['--card'] || ''); st.setProperty('--li-ink', v['--text'] || ''); st.setProperty('--li-line', v['--line'] || ''); st.setProperty('--li-btn', v['--btn-bg'] || v['--bg'] || ''); st.setProperty('--li-acc', v['--accent'] || v['--text'] || ''); st.setProperty('--li-onacc', v['--card'] || '#fff'); st.setProperty('--li-shade', v['--shade'] || ''); root.setAttribute('data-li-motion', d.motion || 'gentle'); }
+    if (d && d.liCmd === 'spkstop') { try { endSpeak(); } catch (x) {} } });
   function init() {
     mount(); applyType(); wake(); D.body.addEventListener('scroll', bodyScrolled, { passive: true });
     try { if (SSf() && SSf().onvoiceschanged !== undefined) SSf().onvoiceschanged = function () { if (cur === 'L') render(); }; } catch (e) {}

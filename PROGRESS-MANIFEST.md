@@ -24,3 +24,9 @@ Updated after each milestone. Remote: aviiros/new-living- `main`. Legacy repo is
 - Files: web-src/ds.css (8 themes as tokens + material/depth/3D/motion/brand CSS), web-src/library.html (skins, migration, motion wiring, preview, tilt, G.A. placements), web-src/brand.js (NEW vector G.A. monogram), web-src/covergen.js (optional publisher mark, off by default), web-src/quotestudio.js (signature), web-src/player.html + pdfviewer.html (bright tokens, depth), fonts Alexandria + Manrope (OFL, licences included), scripts/test-luminous.js (NEW) and updated skin/motion/home tests.
 - Done: Pearl Orange default (always bright), 8 distinct themes, 3D covers, motion modes with real differences, settings preview, G.A. in splash/home/sidebar/about/Cover Studio/Quote Studio, optional exports.
 - Not verified: real-device (Redmi 8) performance, packaged Windows app.
+
+
+## Complete Visual & Reading Experience Correction
+- Done: discreet G.A.; Living Ideas Studio entry (Settings) + manual cover editing; redesigned Settings; theme picker with a full mini-app sample; stronger motion modes; Arabic/English More menu anchored beside its button (measured, RTL-aware, flips/clamps); reader controls follow the theme (dock.js); reader page layout: single page / two-page spread (hidden under 640px) / continuous scroll; direction-aware page-turn effect per motion mode; fit width / fit page / zoom / go-to-page / chapter navigation; audio panel shows current paragraph + progress (same TTS engine).
+- Tests: scripts/test-polish.js, scripts/test-reader-modes.js (Chromium only).
+- Known limits: reflowed HTML pages are NOT original PDF page numbers (no source-page mapping is stored by the converter); no rotation in the HTML reader (not meaningful for reflowable text); no real-device checks; global alignment audit only covered Settings/Studio/menus.

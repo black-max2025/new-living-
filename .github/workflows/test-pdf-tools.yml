@@ -34,6 +34,8 @@ jobs:
       - run: node scripts/test-cover-studio.js
       - run: node scripts/test-collection.js
       - run: node scripts/test-luminous.js
+      - run: node scripts/test-polish.js
+      - run: node scripts/test-reader-modes.js
       - run: node scripts/test-ftsearch.js
       - run: node scripts/test-windows-phase1.js
       - run: node scripts/test-windows-phase2.js
