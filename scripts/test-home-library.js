@@ -1,6 +1,6 @@
 // Phase 3 test: Bento home + redesigned library. Real Chromium, stubbed native bridge (not a device test).
 const H=require('./lib-harness.js'),{seed}=require('./lib-seed.js');
-const SK=['paper','midnight','botanical','pure','sepia','rosewood','lavender','romantic'],LG=['ar','en','fr','es','it','id'];
+const SK=['pearl','champagne','silver','botanical','lavender','rose','sky','midnight'],LG=['ar','en','fr','es','it','id'];
 const VP=[[320,640],[360,740],[420,900],[820,1100],[1280,800]];
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}};
 (async()=>{
@@ -37,7 +37,7 @@ let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}};
   const r=await probe();ok(w<761?r.cols===2:w<1000?r.cols===4:r.cols===6,`bento columns at ${w}px = ${r.cols}`);
  }
  // functions: shortcuts, quote actions, view toggle, seg switching, hero open
- await pg.setViewportSize({width:420,height:900});await pg.evaluate(async()=>{__liLangNP('en');await __liSet({skin:'paper'})});
+ await pg.setViewportSize({width:420,height:900});await pg.evaluate(async()=>{__liLangNP('en');await __liSet({skin:'pearl'})});
  await pg.click('#home [data-uq=notes]');ok(await pg.evaluate(()=>document.getElementById('notes').style.display)==='flex','Notes shortcut opens notes');
  await pg.evaluate(()=>document.querySelector('#nav [data-v=home]').click());
  await pg.click('#home [data-uq=hl]');ok(await pg.evaluate(()=>{const t=document.querySelector('#notes .tab.on');return !!t&&t.dataset.nt==='hl'}),'Highlights shortcut opens the highlights tab');

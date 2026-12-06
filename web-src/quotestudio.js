@@ -55,7 +55,11 @@
     return y - Y;
   }
   function brand(x, o, P, W, H, ar, en, by) {
-    if (o.brand === false) return; x.save(); x.textAlign = 'center'; x.direction = 'ltr'; x.globalAlpha = .85; x.fillStyle = P.mute; x.font = '600 22px "Plex UI","Segoe UI",sans-serif'; try { x.letterSpacing = '6px'; } catch (e) { } x.fillText('LIVING IDEAS', W / 2 + 3, H - (by || 52)); try { x.letterSpacing = '0px'; } catch (e) { } x.restore();
+    if (o.brand === false) return; var y = H - (by || 52), tw = 0;
+    x.save(); x.direction = 'ltr'; x.textBaseline = 'middle'; x.font = '700 20px "Manrope","Plex UI","Segoe UI",sans-serif'; try { x.letterSpacing = '6px'; } catch (e) { }
+    tw = x.measureText('LIVING IDEAS').width; var s = 38, gap = 16, total = s + gap + tw, x0 = W / 2 - total / 2;
+    if (window.LiBrand) window.LiBrand.paint(x, window.LiBrand.ops(x0 + s / 2, y, s, { ring: P.mute, ringO: .6 }), .9);
+    x.globalAlpha = .85; x.fillStyle = P.mute; x.textAlign = 'left'; x.fillText('LIVING IDEAS', x0 + s + gap, y); try { x.letterSpacing = '0px'; } catch (e) { } x.restore();
   }
   // ---- templates: draw background + decoration, return text box + footer anchor ----
   var T = {

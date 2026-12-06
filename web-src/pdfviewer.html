@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>__TITLE__</title>
 <style>
-:root{--bg:#d9d2bf;--bar:#e8dec5;--tx:#14262e;--ln:#cfc3a6;--ac:#c3714c}
-@media(prefers-color-scheme:dark){:root{--bg:#0d161b;--bar:#1a2a32;--tx:#f0e8d3;--ln:#2c3f48;--ac:#d9825c}}
-*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-#bar{flex:none;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--bar);border-bottom:1px solid var(--ln);font-size:13px;direction:ltr}
-#bar button{border:1px solid var(--ln);background:none;color:inherit;border-radius:8px;height:28px;min-width:30px;cursor:pointer;font:inherit}#bar button:hover{background:var(--sel,rgba(195,113,76,.15))}#bar input{width:52px;height:28px;text-align:center;border:1px solid var(--ln);border-radius:8px;background:transparent;color:inherit;font:inherit}
+@font-face{font-family:Manrope;src:url(fonts/Manrope-VF.ttf);font-weight:200 800}@font-face{font-family:Alexandria;src:url(fonts/Alexandria-VF.ttf);font-weight:100 900}
+:root{--bg:#e6e2da;--bar:#f1efea;--tx:#231f1b;--ln:#d6d1c7;--ac:#b84a06;--shade:74,52,30}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--tx);font-family:Manrope,Alexandria,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#bar{flex:none;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--sil-bg,var(--bar));border-bottom:1px solid var(--ln);box-shadow:0 6px 14px -8px rgba(var(--shade,74,52,30),.4),inset 0 1px 0 rgba(255,255,255,.8);font-size:13px;direction:ltr}
+#bar button{border:1px solid var(--ln);background:var(--surf,none);box-shadow:0 1px 1px rgba(var(--shade,74,52,30),.18),inset 0 1px 0 rgba(255,255,255,.8);color:inherit;border-radius:8px;height:28px;min-width:30px;cursor:pointer;font:inherit}#bar button:hover{background:var(--sel,rgba(195,113,76,.15))}#bar input{width:52px;height:28px;text-align:center;border:1px solid var(--ln);border-radius:8px;background:transparent;color:inherit;font:inherit}
 #sc{flex:1;overflow:auto;overflow-anchor:none;padding:18px 0 60px}#pages{display:flex;flex-direction:column;align-items:center;gap:14px}
-.pg{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.3);position:relative}.pg canvas{display:block;width:100%;height:100%}
+.pg{background:#fff;box-shadow:0 1px 2px rgba(var(--shade,74,52,30),.25),0 16px 30px -14px rgba(var(--shade,74,52,30),.45);position:relative}.pg canvas{display:block;width:100%;height:100%}
 body.night .pg canvas{filter:invert(.92) hue-rotate(180deg)}body.sepia .pg canvas{filter:sepia(.45) contrast(.95)}
 #msg{text-align:center;margin-top:60px;color:var(--tx)}
 #bar{animation:fi var(--mo,.2s) linear backwards}@keyframes fi{from{opacity:0}}:root[data-motion=reduced] #bar{animation:none}
@@ -18,7 +18,7 @@ body.night .pg canvas{filter:invert(.92) hue-rotate(180deg)}body.sepia .pg canva
 <script>
 (function(){var EN='__LANG__'==='en',$=function(s){return document.getElementById(s)};if(EN){document.documentElement.dir='ltr';document.documentElement.lang='en'}$('th').title=EN?'Reading theme':'مظهر القراءة';
 function P(m){m.liBook=1;parent.postMessage(m,'*')}
-var MAP=[['--bg','--bg2'],['--bar','--side'],['--tx','--text'],['--ln','--line'],['--ac','--acc']];
+var MAP=[['--shade','--shade'],['--btn-bg','--btn-bg'],['--sil-bg','--sil-bg'],['--surf','--surf'],['--bg','--bg2'],['--bar','--side'],['--tx','--text'],['--ln','--line'],['--ac','--acc']];
 /* theme from the library (single theme system: the library sends its resolved tokens) */
 function __liTheme(m){var r=document.documentElement,v=m.vars||{};MAP.forEach(function(p){if(v[p[1]])r.style.setProperty(p[0],v[p[1]])});if(v['--on-acc'])r.style.setProperty('--on-acc',v['--on-acc']);r.setAttribute('data-motion',m.motion||'gentle');r.setAttribute('data-t',m.t||'light')}
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.liCmd==='theme')__liTheme(d)});P({type:'themeReq'});

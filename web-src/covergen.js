@@ -215,7 +215,7 @@
     return { t: { x: 160, y: 330, w: 280, h: 190, ta: 'center', size: 44, bg: p.bg, maxLines: 4 }, a: { x: 100, y: 790, w: W - 200, ta: 'center', size: 26, bg: p.a1 } };
   });
   // ---------- planning ----------
-  var DEF = { style: 'auto', variant: -1, palette: 'auto', motif: 'auto', decor: 'auto', texture: 'auto', detail: 2, tfont: 'auto', tsize: 1, tlh: 1.18, tpos: 'auto', talign: 'auto', afont: 'auto', asize: 1, seed: 0 };
+  var DEF = { style: 'auto', variant: -1, palette: 'auto', motif: 'auto', decor: 'auto', texture: 'auto', pub: '0', detail: 2, tfont: 'auto', tsize: 1, tlh: 1.18, tpos: 'auto', talign: 'auto', afont: 'auto', asize: 1, seed: 0 };
   function combos(an) { var out = [], st = (an.lex && an.lex.st) || LEX.general.st; st.forEach(function (s) { for (var v = 0; v < 3; v++)out.push([s, v]); }); STYLE_ORDER.forEach(function (s) { if (st.indexOf(s) < 0) for (var v = 0; v < 3; v++)out.push([s, v]); }); return out; }
   function plan(meta, cfg) {
     cfg = Object.assign({}, DEF, cfg || {}); var an = meta.analysis || analyze(meta), base = hash((meta.title || '') + '|' + (meta.author || '')), seed = cfg.seed | 0, r = rngOf(base + seed * 7919);
@@ -235,10 +235,17 @@
     out.pal = Object.assign({}, (PAL.filter(function (q) { return q.id === out.palette; })[0] || PAL[0])); out._rseed = (base + seed * 7919 + hash(out.style + out.variant)) >>> 0;
     return out;
   }
+  // optional small publisher-style Living Ideas / G.A. mark (cfg.pub === '1' / true); off by default, never on by itself
+  function pubMark(s, cfg, p) {
+    if (!(cfg.pub === '1' || cfg.pub === true) || !window.LiBrand) return;
+    var cx = W / 2, cy = H - 34, light = /^#?[89a-f]/i.test(String(p.text || '#000').replace('#', '')), col = p.text || '#222';
+    window.LiBrand.ops(cx - 62, cy, 30, { ring: col, ringO: .55 }).forEach(function (q) { q.o = (q.o == null ? 1 : q.o) * .9; s.ops.push(q); });
+    s.t({ s: 'LIVING IDEAS', x: cx - 40, y: cy + 5, size: 13, wt: 700, font: '"Plex UI","Segoe UI",sans-serif', f: col, o: .75, anchor: 'left', rtl: false, ls: 3, caps: false });
+  }
   function buildScene(cfg) {
     var s = new Scene(), p = cfg.pal, r = rngOf(cfg._rseed || 1), S = STYLES[cfg.style] || STYLES.editorial; p = Object.assign({}, p);
     var lay = S.f(s, cfg, p, r, cfg.variant | 0); decor(s, cfg, p, r, cfg.decor); texture(s, p, r, cfg.texture);
-    var info = placeText(s, cfg, lay.t, lay.a); s.info = info; s.W = W; s.H = H; return s;
+    var info = placeText(s, cfg, lay.t, lay.a); s.info = info; s.W = W; s.H = H; pubMark(s, cfg, p); return s;
   }
   // ---------- renderers ----------
   function paintFill(x, f, sc) { if (!f) return null; if (typeof f === 'string') return f; var g = f.g === 'r' ? x.createRadialGradient(f.cx * sc, f.cy * sc, 0, f.cx * sc, f.cy * sc, f.r * sc) : x.createLinearGradient(f.x1 * sc, f.y1 * sc, f.x2 * sc, f.y2 * sc); f.c.forEach(function (q) { g.addColorStop(q[0], q[1]); }); return g; }

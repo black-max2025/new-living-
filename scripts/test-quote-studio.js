@@ -29,7 +29,7 @@ let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}else console.log
  await pg.click('[data-qd="0"]');await pg.waitForTimeout(500);ok(await pg.evaluate(async()=>((await window.api.state()).settings.liQuotes||[]).length)===0,'delete saved design');
  await pg.evaluate(()=>window.__liClose());
  // all 8 app themes and 6 languages: dialog works
- for(const sk of ['paper','sepia','rosewood','midnight']){await pg.evaluate(s=>window.__liSet({skin:s}),sk).catch(()=>{});}
+ for(const sk of ['pearl','champagne','rose','midnight']){await pg.evaluate(s=>window.__liSet({skin:s}),sk).catch(()=>{});}
  for(const lg of ['ar','en','fr','es','it','id']){await pg.evaluate(l=>window.__liLang(l),lg);await pg.evaluate(t=>window.__liStudio({text:t}),en);await pg.waitForSelector('#qsC[data-ready="1"]');ok(await pg.evaluate(()=>document.querySelectorAll('#qsTp button').length)===8,'dialog in '+lg);await pg.evaluate(()=>window.__liClose())}
  await pg.evaluate(()=>window.__liLang('ar'));
  // notes view: quote button on a highlight, keeps source for opening the original

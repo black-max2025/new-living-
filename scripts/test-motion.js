@@ -2,7 +2,7 @@
 // Real Chromium with stubbed native bridge. NOT a device test; no real-device performance is measured here.
 const H=require('./lib-harness.js');const fs=require('fs'),path=require('path');
 const W=path.join(__dirname,'..','web-src');
-const SK=['paper','midnight','botanical','pure','sepia','rosewood','lavender','romantic'];
+const SK=['pearl','champagne','silver','botanical','lavender','rose','sky','midnight'];
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}else console.log('ok  ',m)};
 const player=lang=>fs.readFileSync(W+'/player.html','utf8').replace(/__LANG__/g,lang).replace(/__TITLE__/g,'T').replace(/__AUTHOR__/g,'A').replace(/__ID__/g,'x').replace(/__file/g,'f.mp3').replace(/__HASCOVER__/g,'0').replace(/__cover/g,'c');
 const pdfv=lang=>fs.readFileSync(W+'/pdfviewer.html','utf8').replace('<script src="book://__ID__/__pdfjs/pdf.min.js"></script>','<script>window["pdfjs-dist/build/pdf"]={GlobalWorkerOptions:{},getDocument:function(){return{promise:new Promise(function(){})}}}</script>').replace(/__LANG__/g,lang).replace(/__TITLE__/g,'T').replace(/__ID__/g,'x');
@@ -55,11 +55,11 @@ const pdfv=lang=>fs.readFileSync(W+'/pdfviewer.html','utf8').replace('<script sr
  // texts above emblem: main content is stacked over it
  ok(await pg.evaluate(()=>{const m=document.querySelector('main');return getComputedStyle(m).isolation==='isolate'}),'content isolated above emblem');
  // ---- persistence across restart ----
- await pg.evaluate(async()=>{await __liSet({motion:'dynamic',skin:'rosewood'})});
+ await pg.evaluate(async()=>{await __liSet({motion:'dynamic',skin:'rose'})});
  console.log('stored',JSON.stringify(await pg.evaluate(async()=>{const s=await window.api.state();return [s.settings.motion,s.settings.skin]})));
  await pg.waitForTimeout(700);await pg.reload();await pg.waitForTimeout(2500);
  ok(await pg.evaluate(()=>document.documentElement.dataset.motion)==='dynamic','motion persists after restart');
- ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='rosewood','theme persists after restart');
+ ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='rose','theme persists after restart');
  await pg.evaluate(()=>{const s=document.getElementById('splash');if(s)s.remove()});
  // ---- theme in the PDF viewer and audiobook player frames ----
  for(const [name,html] of [['player',player],['pdfviewer',pdfv]]){
@@ -75,7 +75,7 @@ const pdfv=lang=>fs.readFileSync(W+'/pdfviewer.html','utf8').replace('<script sr
     const rgb=await pg.evaluate(c=>{const e=document.createElement('i');e.style.color=c;document.body.appendChild(e);const r=getComputedStyle(e).color;e.remove();return r},want);
     if(!(got.ac===par.acc&&got.bodyBg===rgb))console.log(name,lang,sk,got,par,rgb);
     ok(got.ac===par.acc&&got.bodyBg===rgb,`${name} ${lang} follows theme ${sk}`);ok(!got.ow,`${name} ${lang} ${sk} no overflow`);
-    if(sk==='paper')ok(got.dir===(lang==='ar'?'rtl':'ltr'),`${name} dir ${lang}`);
+    if(sk==='pearl')ok(got.dir===(lang==='ar'?'rtl':'ltr'),`${name} dir ${lang}`);
    }
   }
  }

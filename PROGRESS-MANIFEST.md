@@ -17,3 +17,10 @@ Updated after each milestone. Remote: aviiros/new-living- `main`. Legacy repo is
 ## Builds
 - Android APK: not built yet for the final commit.
 - Windows Setup/Portable: not built yet for the final commit.
+
+
+## Luminous 3D Fluent visual transformation
+- Base commit: c105075. One focused visual commit follows (hash in the final report).
+- Files: web-src/ds.css (8 themes as tokens + material/depth/3D/motion/brand CSS), web-src/library.html (skins, migration, motion wiring, preview, tilt, G.A. placements), web-src/brand.js (NEW vector G.A. monogram), web-src/covergen.js (optional publisher mark, off by default), web-src/quotestudio.js (signature), web-src/player.html + pdfviewer.html (bright tokens, depth), fonts Alexandria + Manrope (OFL, licences included), scripts/test-luminous.js (NEW) and updated skin/motion/home tests.
+- Done: Pearl Orange default (always bright), 8 distinct themes, 3D covers, motion modes with real differences, settings preview, G.A. in splash/home/sidebar/about/Cover Studio/Quote Studio, optional exports.
+- Not verified: real-device (Redmi 8) performance, packaged Windows app.

@@ -1,7 +1,7 @@
 // Phase 1 test: eight themes x six languages, picker preview/cancel/apply, contrast, no page errors.
 // Real Chromium engine with stubbed native bridge (not a device test).
 const H=require('./lib-harness.js');const fs=require('fs');
-const SK=['paper','midnight','botanical','pure','sepia','rosewood','lavender','romantic'],LG=['ar','en','fr','es','it','id'];
+const SK=['pearl','champagne','silver','botanical','lavender','rose','sky','midnight'],LG=['ar','en','fr','es','it','id'];
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}};
 (async()=>{
  for(const vp of [{width:420,height:900},{width:1200,height:800}]){
@@ -22,25 +22,27 @@ let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}};
     ok(r.skin===sk,`skin attr ${sk}`);ok((sk==='midnight')===(r.t==='dark'),`dark flag ${sk}`);
     ok(r.text>=7,`text contrast ${sk} ${r.text.toFixed(1)}`);ok(r.mute>=4.5&&r.muteCard>=4.2,`muted contrast ${sk} ${r.mute.toFixed(1)}/${r.muteCard.toFixed(1)}`);
     ok(r.btn>=4.5,`accent button contrast ${sk} ${r.btn.toFixed(1)}`);ok(!r.hs,`horizontal scroll ${sk}/${lg}`);
-    ok(r.dir===(lg==='ar'?'rtl':'ltr'),`dir ${lg}`);ok(/Plex UI/.test(r.font),'UI font');
+    ok(r.dir===(lg==='ar'?'rtl':'ltr'),`dir ${lg}`);ok(/Manrope|Alexandr/.test(r.font),'UI font');
    }
    if(process.env.SHOTS&&vp.width<500&&['ar','fr'].includes(lg))for(const sk of SK){await pg.evaluate(async([sk,lg])=>{__liLangNP(lg);await __liSet({skin:sk})},[sk,lg]);await pg.waitForTimeout(150);await pg.screenshot({path:`${process.env.SHOTS}/${sk}-${lg}.png`})}
   }
   // picker: preview -> cancel -> unchanged; preview -> apply -> persisted; modal close reverts
-  await pg.evaluate(async()=>{__liLangNP('en');await __liSet({skin:'paper',theme:'light'});__liSkinDlg()});
-  await pg.click('.skin-b[data-k=rosewood]');
-  ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='rosewood','preview applies live');
-  ok(await pg.evaluate(async()=>(await window.api.state()).settings.skin)==='paper','preview not saved');
-  await pg.click('#skNo');ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='paper','cancel reverts');
+  await pg.evaluate(async()=>{__liLangNP('en');await __liSet({skin:'pearl',theme:'light'});__liSkinDlg()});
+  await pg.click('.skin-b[data-k=rose]');
+  ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='rose','preview applies live');
+  ok(await pg.evaluate(async()=>(await window.api.state()).settings.skin)==='pearl','preview not saved');
+  await pg.click('#skNo');ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='pearl','cancel reverts');
   await pg.evaluate(()=>__liSkinDlg());await pg.click('.skin-b[data-k=lavender]');await pg.evaluate(()=>__liClose());
-  ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='paper','closing reverts preview');
-  await pg.evaluate(()=>__liSkinDlg());await pg.click('.skin-b[data-k=sepia]');await pg.click('#skOk');await pg.waitForTimeout(200);
-  ok(await pg.evaluate(async()=>(await window.api.state()).settings.skin)==='sepia','apply persisted');
-  ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='sepia','apply visible');
+  ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='pearl','closing reverts preview');
+  await pg.evaluate(()=>__liSkinDlg());await pg.click('.skin-b[data-k=champagne]');await pg.click('#skOk');await pg.waitForTimeout(200);
+  ok(await pg.evaluate(async()=>(await window.api.state()).settings.skin)==='champagne','apply persisted');
+  ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='champagne','apply visible');
   // unknown stored skin falls back safely
-  await pg.evaluate(async()=>{await __liSet({skin:'nope'})});ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='paper','unknown skin -> paper');
-  // paper keeps auto dark behaviour
-  await pg.evaluate(async()=>{await __liSet({skin:'paper',theme:'dark'})});ok(await pg.evaluate(()=>document.documentElement.dataset.t)==='dark','paper dark still works');
+  await pg.evaluate(async()=>{await __liSet({skin:'nope'})});ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='pearl','unknown skin -> pearl');
+  // default Pearl Orange stays bright even when the old dark preference is saved; legacy ids migrate
+  await pg.evaluate(async()=>{await __liSet({skin:'pearl',theme:'dark'})});ok(await pg.evaluate(()=>document.documentElement.dataset.t)==='light','pearl is always bright');
+  await pg.evaluate(async()=>{await __liSet({skin:'paper',theme:'light'})});ok(await pg.evaluate(()=>document.documentElement.dataset.skin)==='pearl','legacy skin id paper migrates to pearl');
+  await pg.evaluate(async()=>{await __liSet({skin:'midnight'})});ok(await pg.evaluate(()=>document.documentElement.dataset.t)==='dark','midnight is dark');
   ok(!h.errs.length,'page errors '+JSON.stringify(h.errs.slice(0,3)));
   await h.close();
  }

@@ -1,14 +1,14 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>__TITLE__</title>
 <style>
-:root{--bg:#f0e8d3;--card:#fbf7ec;--tx:#14262e;--mu:#6b6a58;--ac:#c3714c;--ol:#918e61;--ln:#d9cdb0}
-@media(prefers-color-scheme:dark){:root{--bg:#121e24;--card:#1a2a32;--tx:#f0e8d3;--mu:#a8a58f;--ac:#d9825c;--ol:#a5a36f;--ln:#2c3f48}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,sans-serif}
-.p{width:min(560px,92vw);padding:28px;background:var(--card);border:1px solid var(--ln);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center}
-.cv{width:min(260px,60vw);aspect-ratio:1;margin:0 auto 18px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.28);background:linear-gradient(160deg,#2c4a52,#14262e);display:grid;place-items:center;color:#f0e8d3;font:700 20px Amiri,Georgia,serif;padding:14px}
+@font-face{font-family:Manrope;src:url(fonts/Manrope-VF.ttf);font-weight:200 800}@font-face{font-family:Alexandria;src:url(fonts/Alexandria-VF.ttf);font-weight:100 900}
+:root{--bg:#f5f3ef;--card:#fffefc;--tx:#231f1b;--mu:#6a645c;--ac:#b84a06;--ol:#b84a06;--ln:#ddd8cf;--shade:74,52,30}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tx);font-family:Manrope,Alexandria,"Segoe UI",Tahoma,sans-serif}
+.p{width:min(560px,92vw);padding:28px;background:var(--surf,var(--card));border:1px solid var(--ln);border-radius:22px;box-shadow:0 1px 1px rgba(var(--shade,74,52,30),.14),0 10px 18px -8px rgba(var(--shade,74,52,30),.25),0 40px 60px -28px rgba(var(--shade,74,52,30),.45),inset 0 1px 0 rgba(255,255,255,.8);text-align:center}
+.cv{width:min(260px,60vw);aspect-ratio:1;margin:0 auto 18px;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:2px 0 0 #e4dfd2,3px 1px 0 #cfc8b8,4px 1px 0 #b9b2a1,10px 16px 22px -8px rgba(var(--shade,74,52,30),.5);background:linear-gradient(160deg,#2c4a52,#14262e);display:grid;place-items:center;color:#f0e8d3;font:700 20px Amiri,Georgia,serif;padding:14px}
 .cv img{width:100%;height:100%;object-fit:cover}h1{font:700 24px Amiri,Georgia,serif;margin:6px 0 2px}.a{color:var(--mu);font-size:14px;margin-bottom:16px}
 input[type=range]{width:100%;accent-color:var(--ac)}.t{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;direction:ltr}
-.r{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px 0}button{font:inherit;color:var(--tx);background:none;border:1px solid var(--ln);border-radius:12px;padding:8px 12px;cursor:pointer}button:hover{background:var(--sel,rgba(195,113,76,.12))}
-.play{width:62px;height:62px;border-radius:50%;background:var(--ac);color:var(--on-acc,#fff);border:0;font-size:24px}
+.r{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px 0}button{font:inherit;color:var(--tx);background:var(--sil-bg,none);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;cursor:pointer;box-shadow:0 1px 1px rgba(var(--shade,74,52,30),.16),inset 0 1px 0 rgba(255,255,255,.8)}button:hover{background:var(--sel,rgba(195,113,76,.12))}
+.play{width:62px;height:62px;border-radius:50%;background:var(--btn-bg,var(--ac));color:var(--on-acc,#fff);border:0;font-size:24px;box-shadow:0 1px 1px rgba(var(--shade,74,52,30),.3),0 8px 14px -5px rgba(var(--shade,74,52,30),.5),inset 0 1px 0 rgba(255,255,255,.45)}
 .p{animation:pin .26s cubic-bezier(.22,.8,.24,1) backwards}@keyframes pin{from{opacity:0;transform:translateY(12px)}}:root[data-motion=gentle] .p{animation-name:pfd}@keyframes pfd{from{opacity:0}}:root[data-motion=dynamic] .p{animation-name:ppp}@keyframes ppp{from{opacity:0;transform:translateY(14px) scale(.96)}}:root[data-motion=reduced] .p{animation:none}.small{font-size:13px}.bm{text-align:start;margin-top:14px;max-height:150px;overflow:auto;border-top:1px solid var(--ln);padding-top:8px}.bm div{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px}.bm b{cursor:pointer;color:var(--ac);direction:ltr}.bm span{flex:1}.bm i{cursor:pointer;color:var(--mu);font-style:normal}
 </style></head><body><div class="p">
 <div class="cv" id="cv">__TITLE__</div><h1>__TITLE__</h1><div class="a">__AUTHOR__</div>
@@ -22,7 +22,7 @@ if(EN){$('pl').setAttribute('aria-label','Play');$('sk').setAttribute('aria-labe
 if('__HASCOVER__'==='1')$('cv').innerHTML='<img alt="" src="book://__ID__/__cover">';
 function f(t){t=Math.max(0,t|0);var h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')}
 function P(m){m.liBook=1;parent.postMessage(m,'*')}
-var MAP=[['--bg','--bg'],['--card','--card'],['--tx','--text'],['--mu','--mute'],['--ac','--acc'],['--ol','--olive'],['--ln','--line']];
+var MAP=[['--shade','--shade'],['--btn-bg','--btn-bg'],['--sil-bg','--sil-bg'],['--surf','--surf'],['--bg','--bg'],['--card','--card'],['--tx','--text'],['--mu','--mute'],['--ac','--acc'],['--ol','--olive'],['--ln','--line']];
 /* theme from the library (single theme system: the library sends its resolved tokens) */
 function __liTheme(m){var r=document.documentElement,v=m.vars||{};MAP.forEach(function(p){if(v[p[1]])r.style.setProperty(p[0],v[p[1]])});if(v['--on-acc'])r.style.setProperty('--on-acc',v['--on-acc']);r.setAttribute('data-motion',m.motion||'gentle');r.setAttribute('data-t',m.t||'light')}
 window.addEventListener('message',function(e){var d=e.data;if(d&&d.liCmd==='theme')__liTheme(d)});P({type:'themeReq'});
