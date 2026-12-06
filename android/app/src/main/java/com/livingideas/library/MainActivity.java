@@ -285,8 +285,14 @@ public class MainActivity extends BridgeActivity {
         });
       }
     } catch (Exception ignored) {}
+    try { if (android.os.Build.VERSION.SDK_INT >= 29 && android.os.Build.VERSION.SDK_INT < 33) web.getSettings().setForceDark(android.webkit.WebSettings.FORCE_DARK_OFF); } catch (Throwable ignored) {}
     web.addJavascriptInterface(new Object() {
       @JavascriptInterface public void blockMenu(boolean on) { blockMenu = on; }
+      // Bars follow the selected Living Ideas theme (never the phone's Light/Dark mode); they do not change the app palette.
+      @JavascriptInterface public void bars(final String st, final String nv, final boolean darkIcons) { runOnUiThread(new Runnable() { public void run() { try {
+        android.view.Window w = getWindow(); w.setStatusBarColor(android.graphics.Color.parseColor(st)); w.setNavigationBarColor(android.graphics.Color.parseColor(nv));
+        if (android.os.Build.VERSION.SDK_INT >= 23) { android.view.View d = w.getDecorView(); int f = d.getSystemUiVisibility(); f = darkIcons ? (f | android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR); if (android.os.Build.VERSION.SDK_INT >= 26) f = darkIcons ? (f | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR); d.setSystemUiVisibility(f); }
+      } catch (Exception ignored) {} } }); }
       @JavascriptInterface public void init() { runOnUiThread(new Runnable() { public void run() { Speaker.I.init(getApplicationContext()); } }); }
       @JavascriptInterface public String voices() { return Speaker.I.voices(); }
       // one sentence (older pages)

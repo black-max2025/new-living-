@@ -43,7 +43,7 @@
   function commit() { P({ type: 'annots', annots: annots }); }
   // toolbar
   var bar = null;
-  function ui(html) { var d = document.createElement('div'); d.className = 'li-ui'; d.style.cssText = 'position:fixed;z-index:2147483000;background:#fbf7ec;color:#14262e;border:1px solid #d9cdb0;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:6px 8px;font:13px "Segoe UI",Tahoma,sans-serif;direction:' + (EN ? 'ltr' : 'rtl') + ';display:flex;gap:6px;align-items:center'; d.innerHTML = html; document.body.appendChild(d); return d; }
+  function ui(html) { var d = document.createElement('div'); d.className = 'li-ui'; d.style.cssText = 'position:fixed;z-index:2147483000;background:var(--li-card,#fbf7ec);color:var(--li-ink,#14262e);border:1px solid var(--li-line,#d9cdb0);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:6px 8px;font:13px "Segoe UI",Tahoma,sans-serif;direction:' + (EN ? 'ltr' : 'rtl') + ';display:flex;gap:6px;align-items:center'; d.innerHTML = html; document.body.appendChild(d); return d; }
   function hideBar() { if (bar) { bar.remove(); bar = null; } }
   function place(el, r) { var w = el.offsetWidth, x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)), y = r.top - el.offsetHeight - 10; if (y < 8) y = r.bottom + 10; el.style.left = x + 'px'; el.style.top = y + 'px'; }
   function dots(sel) { return Object.keys(COLORS).map(function (k) { return '<button data-c="' + k + '" aria-label="'+X('تظليل','Highlight')+'" style="width:22px;height:22px;border-radius:50%;border:2px solid ' + (sel === k ? '#14262e' : 'transparent') + ';background:' + COLORS[k] + ';cursor:pointer;padding:0"></button>'; }).join(''); }
@@ -74,7 +74,7 @@
   document.addEventListener('selectionchange', function () { if (!matchMedia('(pointer:coarse)').matches) return; clearTimeout(selT); selT = setTimeout(function () { var s = getSelection(); if (s && !s.isCollapsed && !bar) onSel(null); }, 450); });
   function editNote(a) {
     hideBar(); var m = document.querySelector('mark.li-hl[data-id="' + a.id + '"]'); var r = m ? m.getBoundingClientRect() : { left: 80, top: 120, width: 200, bottom: 140 };
-    bar = ui('<div style="display:flex;flex-direction:column;gap:6px;width:280px"><textarea style="width:100%;height:84px;border:1px solid #d9cdb0;border-radius:8px;padding:6px;font:inherit;background:#fff;color:#14262e;resize:none" placeholder="'+X('اكتب ملاحظتك…','Write your note…')+'"></textarea><div style="display:flex;gap:6px;justify-content:flex-start"><button data-ok="1" style="' + btn + ';background:#C3714C;color:#fff">'+X('حفظ','Save')+'</button><button data-no="1" style="' + btn + '">'+X('إلغاء','Cancel')+'</button></div></div>');
+    bar = ui('<div style="display:flex;flex-direction:column;gap:6px;width:280px"><textarea style="width:100%;height:84px;border:1px solid var(--li-line,#d9cdb0);border-radius:8px;padding:6px;font:inherit;background:#fff;color:#14262e;resize:none" placeholder="'+X('اكتب ملاحظتك…','Write your note…')+'"></textarea><div style="display:flex;gap:6px;justify-content:flex-start"><button data-ok="1" style="' + btn + ';background:#C3714C;color:#fff">'+X('حفظ','Save')+'</button><button data-no="1" style="' + btn + '">'+X('إلغاء','Cancel')+'</button></div></div>');
     var ta = bar.querySelector('textarea'); ta.value = a.note || ''; place(bar, r); ta.focus();
     bar.onclick = function (ev) { var t = ev.target.closest('button'); if (!t) return; if (t.dataset.ok) { a.note = ta.value.trim(); applyAnnots(); commit(); } hideBar(); };
   }

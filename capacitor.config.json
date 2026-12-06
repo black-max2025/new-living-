@@ -2,7 +2,7 @@
   "appId": "com.livingideas.library",
   "appName": "Living Ideas",
   "webDir": "www",
-  "backgroundColor": "#f0e8d3",
+  "backgroundColor": "#f5f3ef",
   "server": { "androidScheme": "https" },
   "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
   "plugins": { "LocalNotifications": { "iconColor": "#c3714c" } }

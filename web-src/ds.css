@@ -480,3 +480,6 @@ main::before{opacity:.38}:root[data-skin=midnight] main::before{opacity:.55}
 .mp-bar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.mp-bar u{display:block;width:62%;height:100%;background:var(--acc)}
 .skin-prev.mini .pv-a{box-shadow:var(--shade)}.mp-chip{border-radius:99px}
 #box>#sheet{border:0!important;box-shadow:none!important;background:none!important}
+
+/* the selected theme alone decides the colour scheme; the phone's Light/Dark mode never does */
+:root{color-scheme:light}:root[data-t=dark]{color-scheme:dark}
