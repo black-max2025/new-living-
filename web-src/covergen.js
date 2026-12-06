@@ -215,12 +215,21 @@
     return { t: { x: 160, y: 330, w: 280, h: 190, ta: 'center', size: 44, bg: p.bg, maxLines: 4 }, a: { x: 100, y: 790, w: W - 200, ta: 'center', size: 26, bg: p.a1 } };
   });
   // ---------- planning ----------
-  var DEF = { style: 'auto', variant: -1, palette: 'auto', motif: 'auto', decor: 'auto', texture: 'auto', pub: '0', detail: 2, tfont: 'auto', tsize: 1, tlh: 1.18, tpos: 'auto', talign: 'auto', afont: 'auto', asize: 1, seed: 0 };
+  var DEF = { style: 'auto', variant: -1, palette: 'auto', motif: 'auto', decor: 'auto', texture: 'auto', pub: '0', ttl: '', aut: '', cbg: '', cink: '', cacc: '', detail: 2, tfont: 'auto', tsize: 1, tlh: 1.18, tpos: 'auto', talign: 'auto', afont: 'auto', asize: 1, seed: 0 };
   function combos(an) { var out = [], st = (an.lex && an.lex.st) || LEX.general.st; st.forEach(function (s) { for (var v = 0; v < 3; v++)out.push([s, v]); }); STYLE_ORDER.forEach(function (s) { if (st.indexOf(s) < 0) for (var v = 0; v < 3; v++)out.push([s, v]); }); return out; }
+  // manual colours (cfg.cbg background, cfg.cink text, cfg.cacc accent); empty = keep the chosen palette
+  function hex6(c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; }
+  function lum(c) { var n = parseInt(c.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255; }
+  function mix(a, b, t) { var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), o = 0, k; for (k = 16; k >= 0; k -= 8) { o = o * 256 + Math.round(((x >> k) & 255) * (1 - t) + ((y >> k) & 255) * t); } return '#' + ('000000' + o.toString(16)).slice(-6); }
+  function manualPal(p, cfg) {
+    var bg = hex6(cfg.cbg), ink = hex6(cfg.cink), ac = hex6(cfg.cacc);
+    if (bg) { p.bg = bg; p.dark = lum(bg) < .45 ? 1 : 0; p.bg2 = mix(bg, p.dark ? '#ffffff' : '#000000', .12); if (!ink) p.ink = p.dark ? '#f6f1e6' : '#1d2028'; }
+    if (ink) p.ink = ink; if (ac) { p.a1 = ac; p.a2 = mix(ac, p.bg, .45); }
+  }
   function plan(meta, cfg) {
     cfg = Object.assign({}, DEF, cfg || {}); var an = meta.analysis || analyze(meta), base = hash((meta.title || '') + '|' + (meta.author || '')), seed = cfg.seed | 0, r = rngOf(base + seed * 7919);
     var topRank = (an.lex && an.lex.st) || LEX.general.st, out = Object.assign({}, cfg);
-    out.title = meta.title || ''; out.subtitle = meta.subtitle || ''; out.author = meta.author || '';
+    out.title = (cfg.ttl && String(cfg.ttl).trim()) || meta.title || ''; out.subtitle = meta.subtitle || ''; out.author = (cfg.aut && String(cfg.aut).trim()) || meta.author || '';
     var cb = combos(an), first = (base % topRank.length) * 3, pickC = cb[(first + seed) % Math.min(cb.length, 12)];
     out._autoStyle = cfg.style === 'auto'; out.style = cfg.style === 'auto' ? pickC[0] : cfg.style; out.variant = cfg.variant >= 0 ? cfg.variant : (cfg.style === 'auto' ? pickC[1] : (seed + (base % 3)) % 3);
     var S = STYLES[out.style] || STYLES.editorial, mlist = (an.lex && an.lex.mo) || [];
@@ -233,14 +242,13 @@
     out.decor = cfg.decor !== 'auto' ? cfg.decor : ((out.style === 'classic' || out.style === 'historical') ? 'none' : pick(r, ['none', 'none', 'dots', 'stars'])); out.texture = cfg.texture !== 'auto' ? cfg.texture : pick(r, ['paper', 'grain', 'none', 'linen']);
     if (out.style === 'minimal' || out.style === 'colorful' || out.style === 'geometric') { if (cfg.decor === 'auto') out.decor = 'none'; }
     out.pal = Object.assign({}, (PAL.filter(function (q) { return q.id === out.palette; })[0] || PAL[0])); out._rseed = (base + seed * 7919 + hash(out.style + out.variant)) >>> 0;
+    manualPal(out.pal, cfg);
     return out;
   }
   // optional small publisher-style Living Ideas / G.A. mark (cfg.pub === '1' / true); off by default, never on by itself
   function pubMark(s, cfg, p) {
-    if (!(cfg.pub === '1' || cfg.pub === true) || !window.LiBrand) return;
-    var cx = W / 2, cy = H - 34, light = /^#?[89a-f]/i.test(String(p.text || '#000').replace('#', '')), col = p.text || '#222';
-    window.LiBrand.ops(cx - 62, cy, 30, { ring: col, ringO: .55 }).forEach(function (q) { q.o = (q.o == null ? 1 : q.o) * .9; s.ops.push(q); });
-    s.t({ s: 'LIVING IDEAS', x: cx - 40, y: cy + 5, size: 13, wt: 700, font: '"Plex UI","Segoe UI",sans-serif', f: col, o: .75, anchor: 'left', rtl: false, ls: 3, caps: false });
+    if (!(cfg.pub === '1' || cfg.pub === true)) return;
+    s.t({ s: 'LIVING IDEAS', x: W / 2, y: H - 28, size: 13, wt: 700, font: '"Manrope","Plex UI","Segoe UI",sans-serif', f: p.ink || '#222', o: .72, anchor: 'middle', rtl: false, ls: 3, caps: false });
   }
   function buildScene(cfg) {
     var s = new Scene(), p = cfg.pal, r = rngOf(cfg._rseed || 1), S = STYLES[cfg.style] || STYLES.editorial; p = Object.assign({}, p);

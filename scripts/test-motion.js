@@ -37,7 +37,7 @@ const pdfv=lang=>fs.readFileSync(W+'/pdfviewer.html','utf8').replace('<script sr
  console.log(await pg.evaluate(()=>[...document.querySelectorAll('.mo-run')].map(e=>e.id+':'+getComputedStyle(e).animationName+':'+document.documentElement.dataset.motion)));
  ok(await pg.evaluate(()=>[...document.querySelectorAll('.mo-run')].every(e=>getComputedStyle(e).animationName==='none')),'reduced: no section animation');
  // typing a search does not replay transitions
- await pg.evaluate(async()=>{await __liSet({motion:'dynamic'})});await pg.click('#nav [data-v=all]');await pg.waitForTimeout(500);
+ await pg.evaluate(async()=>{await __liSet({motion:'dynamic'})});await pg.click('#nav [data-v=all]');await pg.waitForTimeout(850);
  await pg.fill('#sb','abc');ok(await pg.evaluate(()=>document.querySelectorAll('.mo-run').length)===0,'typing in search does not retrigger');
  await pg.fill('#sb','');
  // ---- emblem ----

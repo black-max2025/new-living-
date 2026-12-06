@@ -54,12 +54,10 @@
     line(t, '700 38px ' + (AR_RE.test(t) ? FONTS.amiri.f : fam), P.ink, 52); line(a, '400 31px ' + (AR_RE.test(a) ? FONTS.amiri.f : fam), P.mute, 44); line(w, '400 26px ' + fam, P.mute, 40);
     return y - Y;
   }
+  // optional, off by default: small G.A. developer signature, centred in the bottom margin
   function brand(x, o, P, W, H, ar, en, by) {
-    if (o.brand === false) return; var y = H - (by || 52), tw = 0;
-    x.save(); x.direction = 'ltr'; x.textBaseline = 'middle'; x.font = '700 20px "Manrope","Plex UI","Segoe UI",sans-serif'; try { x.letterSpacing = '6px'; } catch (e) { }
-    tw = x.measureText('LIVING IDEAS').width; var s = 38, gap = 16, total = s + gap + tw, x0 = W / 2 - total / 2;
-    if (window.LiBrand) window.LiBrand.paint(x, window.LiBrand.ops(x0 + s / 2, y, s, { ring: P.mute, ringO: .6 }), .9);
-    x.globalAlpha = .85; x.fillStyle = P.mute; x.textAlign = 'left'; x.fillText('LIVING IDEAS', x0 + s + gap, y); try { x.letterSpacing = '0px'; } catch (e) { } x.restore();
+    if (!o.brand) return; var y = H - (by || 52), s = 40;
+    if (window.LiBrand) window.LiBrand.paint(x, window.LiBrand.ops(W / 2, y, s, { silver: P.mute }), .85);
   }
   // ---- templates: draw background + decoration, return text box + footer anchor ----
   var T = {
@@ -90,7 +88,7 @@
     return { t: t, p: p };
   }
   function render(o) {
-    o = Object.assign({ template: 'editorial', format: 'portrait', align: 'auto', size: 1, brand: true, showSource: true, showCover: false, palette: 'template', text: '' }, o || {});
+    o = Object.assign({ template: 'editorial', format: 'portrait', align: 'auto', size: 1, brand: false, showSource: true, showCover: false, palette: 'template', text: '' }, o || {});
     var W = 1080, H = o.format === 'square' ? 1080 : 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), pal = palette(o), P = pal.p;
     return loadFonts().then(function () {
       var text = String(o.text || '').replace(/[ \t]+/g, ' ').trim(), ar = AR_RE.test(text), en = !!o.en;
