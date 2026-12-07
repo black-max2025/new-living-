@@ -1,0 +1,43 @@
+name: TTS Bench APK (standalone test, not part of Living Ideas)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tts-bench-app/**', '.github/workflows/tts-bench-apk.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Fetch official Sherpa-ONNX 2.0.3 Android libraries (verified)
+        run: |
+          set -e
+          curl -fL -o /tmp/sherpa-android.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-android.tar.bz2
+          echo "2a30b222abae6d5cf544df4a1c27944279449c25dbb9c755097189cb45db1df0  /tmp/sherpa-android.tar.bz2" | sha256sum -c -
+          mkdir -p /tmp/sherpa-x && tar xjf /tmp/sherpa-android.tar.bz2 -C /tmp/sherpa-x
+          J=tts-bench-app/app/src/main/jniLibs
+          mkdir -p $J
+          for abi in arm64-v8a armeabi-v7a; do
+            mkdir -p $J/$abi
+            cp /tmp/sherpa-x/jniLibs/$abi/libonnxruntime.so /tmp/sherpa-x/jniLibs/$abi/libsherpa-onnx-jni.so $J/$abi/
+          done
+          find $J -type f | xargs ls -l
+      - name: Build debug APK
+        working-directory: tts-bench-app
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tail -60
+      - name: Name and publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          S=$(git rev-parse --short=7 HEAD)
+          APK=LivingIdeas-TTS-Bench-$S.apk
+          cp tts-bench-app/app/build/outputs/apk/debug/app-debug.apk $APK
+          unzip -l $APK | grep -E "lib/|classes" | head
+          cp tts-bench-app/LICENSES-REPORT.md TTS-Bench-LICENSES-REPORT-$S.md
+          gh release create tts-bench-$S $APK TTS-Bench-LICENSES-REPORT-$S.md --prerelease \
+            --title "TTS Bench $S (standalone technical test)" \
+            --notes "Standalone Supertonic 3 INT8 test for Redmi 8. Not part of Living Ideas. Model is NOT inside the APK."
