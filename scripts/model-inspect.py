@@ -134,3 +134,12 @@ if part == "arbo3":
     subprocess.run("git clone -q --depth 1 https://github.com/ARBO-TEAM/arbotts-demo.git demo3 && cd demo3 && ls -la && grep -n 'export function textToParadeeTokens' -A 60 g2p.js | head -110", shell=True)
     subprocess.run("cd demo3 && grep -n 'InferenceSession\\|input_ids\\|speed\\|Tensor(\\|noise\\|length_scale\\|sampleRate\\|24000\\|waveform' app.js | head -40", shell=True)
     subprocess.run("cd demo3 && ls models; wc -c *.js; head -c 600 en_dict.js; ls LICENSE* 2>&1", shell=True)
+
+if part == "catt":
+    d = hf("TigreGotico/catt-diacritizer")
+    tree(d)
+    io(os.path.join(d, "catt_eo.int8.onnx"))
+    for f in sorted(os.listdir(d)):
+        if f.endswith((".py", ".json", ".md", ".txt")) and "ed" not in f.split("_")[:2]:
+            p = os.path.join(d, f)
+            print("#####", f, os.path.getsize(p)); print(open(p, encoding="utf-8", errors="replace").read()[:9000])
