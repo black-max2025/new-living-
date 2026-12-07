@@ -1,0 +1,60 @@
+name: TTS prototype benchmark (Supertonic 3 INT8 via sherpa-onnx, CPU only)
+# Manual. Measures what a CI runner can measure and produces real generated WAV samples to listen to.
+# It does NOT measure Redmi 8 or i5-2400 (see the report); it never touches the app code or releases.
+on:
+  workflow_dispatch:
+env:
+  MODEL_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
+  MODEL_SHA256: 82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install runtime
+        shell: bash
+        run: pip install sherpa-onnx psutil && python -c "import sherpa_onnx;print('sherpa-onnx',getattr(sherpa_onnx,'__version__','?'))" && pip show sherpa-onnx | head -3
+      - name: Download model (pinned checksum)
+        shell: bash
+        run: |
+          curl -sL -o m.tar.bz2 "$MODEL_URL"; ls -l m.tar.bz2
+          python - <<'E'
+          import hashlib,os;h=hashlib.sha256(open('m.tar.bz2','rb').read()).hexdigest();print(h);assert h==os.environ['MODEL_SHA256'],'model checksum changed'
+          E
+          tar xjf m.tar.bz2
+      - name: Benchmark (1, 2, 4 threads)
+        shell: bash
+        run: python tts-proto/bench.py sherpa-onnx-supertonic-3-tts-int8-2026-05-11 out 1,2,4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tts-bench-${{ matrix.os }}
+          path: out/
+  no-avx2:
+    # Evidence for "does not need AVX2": run the same runtime under a CPU model WITHOUT AVX2 (Sandy Bridge, like i5-2400).
+    # An illegal-instruction crash would show up here. Emulation is slow, so speed from this job is meaningless.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user && pip install sherpa-onnx psutil
+      - name: Download model
+        run: |
+          curl -sL -o m.tar.bz2 "$MODEL_URL"; tar xjf m.tar.bz2
+      - name: Run under Sandy Bridge (AVX, no AVX2)
+        run: |
+          PY=$(python -c "import sys;print(sys.executable)")
+          qemu-x86_64 -cpu SandyBridge -L / "$PY" -c "import sys;print(open('/proc/cpuinfo').read().count('avx2'))" || true
+          QUICK=1 timeout 3000 qemu-x86_64 -cpu SandyBridge -L / "$PY" tts-proto/bench.py sherpa-onnx-supertonic-3-tts-int8-2026-05-11 out-noavx2 1 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: tts-noavx2, path: out-noavx2/ }
