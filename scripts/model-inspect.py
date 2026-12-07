@@ -91,3 +91,41 @@ if part in ("arbo", "all"):
     for f in ["arbo/demo/g2p.js", "arbo/demo/app.js"]:
         if os.path.exists(f):
             show(f, 9000)
+
+if part in ("kpkg", "all2"):
+    import glob, shutil, tempfile
+    t = tempfile.mkdtemp()
+    subprocess.run(["pip", "download", "kittenml==0.9.8", "--no-deps", "-d", t], check=False)
+    for w in glob.glob(t + "/*"):
+        print("PKG", w, os.path.getsize(w))
+        x = os.path.join(t, "x"); os.makedirs(x, exist_ok=True)
+        if w.endswith(".whl"):
+            zipfile.ZipFile(w).extractall(x)
+        else:
+            subprocess.run(["tar", "xzf", w, "-C", x])
+    for d, _, fs in sorted(os.walk(os.path.join(t, "x"))):
+        for f in sorted(fs):
+            p = os.path.join(d, f)
+            print("  %8d %s" % (os.path.getsize(p), os.path.relpath(p, t)))
+    for p in glob.glob(t + "/x/**/*.py", recursive=True):
+        s = open(p, encoding="utf-8", errors="replace").read()
+        if any(k in s.lower() for k in ("espeak", "phonem", "g2p")) and ("fr" in s):
+            print("##### FILE", os.path.relpath(p, t), len(s))
+            print(s[:14000])
+    for p in glob.glob(t + "/x/**/*METADATA", recursive=True):
+        show(p, 2500)
+
+if part in ("arbo2", "all2"):
+    import urllib.request
+    os.makedirs("ar2", exist_ok=True)
+    for n in ["arbo_paradee_8m.onnx", "vocab.json"]:
+        subprocess.run(["gh", "release", "download", "v2.4.0", "-R", "ARBO-TEAM/arboTTS", "-p", n, "-D", "ar2", "--clobber"])
+    tree("ar2")
+    io("ar2/arbo_paradee_8m.onnx")
+    show("ar2/vocab.json", 1600)
+    subprocess.run("cd arbo && rm -rf demo repo; git clone -q --depth 1 https://github.com/ARBO-TEAM/arbotts-demo.git demo; git clone -q --depth 1 https://github.com/ARBO-TEAM/arboTTS.git repo; cd demo; ls -la; ls -la models 2>/dev/null; cd ../repo; ls; cat README.md | head -150", shell=True)
+    for f in ["arbo/demo/app.js"]:
+        s = open(f, encoding="utf-8").read()
+        i = s.find("ort.InferenceSession")
+        print("##### app.js around session/inference")
+        print(s[max(0, i - 1500): i + 6000])
