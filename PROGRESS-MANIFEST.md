@@ -38,3 +38,10 @@ Updated after each milestone. Remote: aviiros/new-living- `main`. Legacy repo is
 - Builds: build-apk.yml and build-windows-candidate.yml both run on push and upload to the same release preview-<sha7> (versioned names).
 - Tests: scripts/test-motion-e2e.js (real library + real reader frame), scripts/test-reader-modes.js.
 - Language consistency: empty-library Arabic leak (drop hint hardcoded; also 'finished/new' pills and the Arabic percent sign) fixed through T(); 78 missing UI keys added to fr/it/es/id; tests scripts/test-i18n-keys.js + scripts/test-language.js (empty library, all six languages, rendered).
+
+
+## Neural TTS integration (new direction, 2026-12-07)
+- DONE: Supertonic path stopped (report/files kept). Standalone bench APK fa53762 was run by the user on Redmi 8 (results zip received, not analysed further per new direction).
+- DONE: model facts verified in CI (docs/NEURAL-TTS-FINDINGS.md): Kitten Pico int4 + per-language voices, Pico-Voca + CATT, Arbo Nano.
+- FOUND: fr/es/it Kitten needs espeak-ng (GPL) phonemes -> own G2P required; Arbo MCU .bin not downloadable -> Nano; Arbo Nano = 1 voice, no timing.
+- TODO: provider layer + settings UI (6 languages), model manager (consent, SHA-256, offline), ORT-web WASM runner, JS G2P (en, es, it, fr, id), Arabic frontend + CATT, word sync from durations, builds, release.
