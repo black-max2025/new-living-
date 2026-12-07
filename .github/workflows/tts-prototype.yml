@@ -3,11 +3,16 @@ name: TTS prototype benchmark (Supertonic 3 INT8 via sherpa-onnx, CPU only)
 # It does NOT measure Redmi 8 or i5-2400 (see the report); it never touches the app code or releases.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'all or noavx2'
+        default: 'all'
 env:
   MODEL_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
   MODEL_SHA256: 82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427
 jobs:
   bench:
+    if: ${{ inputs.only != 'noavx2' }}
     strategy:
       fail-fast: false
       matrix:
@@ -37,9 +42,10 @@ jobs:
           name: tts-bench-${{ matrix.os }}
           path: out/
   no-avx2:
+    # ubuntu-22.04: its glibc still runs on a CPU without AVX2 (ubuntu 26.04 requires x86-64-v3 and cannot start at all there)
     # Evidence for "does not need AVX2": run the same runtime under a CPU model WITHOUT AVX2 (Sandy Bridge, like i5-2400).
     # An illegal-instruction crash would show up here. Emulation is slow, so speed from this job is meaningless.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     continue-on-error: true
     steps:
