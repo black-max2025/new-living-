@@ -1,4 +1,4 @@
-name: Model inspect (facts only: files, hashes, tensors, licenses)
+name: Model inspect
 on:
   workflow_dispatch:
     inputs:
