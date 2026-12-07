@@ -129,3 +129,8 @@ if part in ("arbo2", "all2"):
         i = s.find("ort.InferenceSession")
         print("##### app.js around session/inference")
         print(s[max(0, i - 1500): i + 6000])
+
+if part == "arbo3":
+    subprocess.run("git clone -q --depth 1 https://github.com/ARBO-TEAM/arbotts-demo.git demo3 && cd demo3 && ls -la && grep -n 'export function textToParadeeTokens' -A 60 g2p.js | head -110", shell=True)
+    subprocess.run("cd demo3 && grep -n 'InferenceSession\\|input_ids\\|speed\\|Tensor(\\|noise\\|length_scale\\|sampleRate\\|24000\\|waveform' app.js | head -40", shell=True)
+    subprocess.run("cd demo3 && ls models; wc -c *.js; head -c 600 en_dict.js; ls LICENSE* 2>&1", shell=True)
