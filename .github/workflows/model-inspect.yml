@@ -1,0 +1,20 @@
+name: Model inspect (facts only: files, hashes, tensors, licenses)
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: 'kitten | voca | arbo | all'
+        default: all
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install onnx numpy huggingface_hub
+      - name: Inspect
+        env: { GH_TOKEN: '${{ github.token }}', PART: '${{ inputs.part }}' }
+        run: python scripts/model-inspect.py "$PART"
