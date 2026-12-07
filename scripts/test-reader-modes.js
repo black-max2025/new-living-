@@ -32,7 +32,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const R = 
   await shot(pg, 'two-page'); 
   await pg.click('[data-a=bmode][data-v=book]'); await pg.waitForTimeout(300); await shot(pg, 'single-page');
   // RTL direction: next page moves scroll negative
-  await pg.evaluate(() => window.__liPg.go(0, true)); await pg.evaluate(() => window.__liPg.turn(1)); await pg.waitForTimeout(100);
+  await pg.evaluate(() => window.__liPg.go(0, true)); await pg.evaluate(() => window.__liPg.turn(1)); await pg.waitForTimeout(700);
   ck('RTL: next page scrolls toward the left (negative)', await pg.evaluate(() => document.body.scrollLeft < 0 && window.__liPg.pos() === 1));
   // page-turn per motion mode
   const fx = {};
@@ -47,6 +47,20 @@ const { chromium } = require('playwright'); const fs = require('fs'); const R = 
   await pg.evaluate(() => window.__liPg.turn(-1)); const f2 = await pg.evaluate(() => window.__liPg.lastFx);
   ck('turn effect is direction aware', f1 && f2 && f1.dir === -f2.dir, JSON.stringify([f1, f2]));
   await pg.waitForTimeout(450);
+  // the turn really changes the rendered state, in order: outgoing lifts first, content swaps later
+  await msg(pg, { liCmd: 'theme', vars: {}, motion: 'dynamic' }); await pg.evaluate(() => { window.__liPg.go(2, true); });
+  const t0 = await pg.evaluate(() => { const b = document.body, s0 = b.scrollLeft; window.__liPg.turn(1); return new Promise((r) => { setTimeout(() => { r({ tf: getComputedStyle(b).transform, op: getComputedStyle(b).opacity, same: b.scrollLeft === s0, busy: window.__liPg.busy }); }, 90); }); });
+  ck('turn: outgoing page is 3D-transformed while content is still the old page', t0.tf !== 'none' && t0.same && t0.busy, JSON.stringify(t0));
+  await pg.waitForTimeout(650);
+  const t1 = await pg.evaluate(() => ({ busy: window.__liPg.busy, tf: getComputedStyle(document.body).transform, pos: window.__liPg.pos() }));
+  ck('turn completes, page changed, reader unlocked, transform cleared', !t1.busy && t1.tf === 'none' && t1.pos === 3, JSON.stringify(t1));
+  await pg.evaluate(() => { window.__liPg.turn(1); window.__liPg.turn(1); window.__liPg.turn(1); }); await pg.waitForTimeout(1100);
+  const t2 = await pg.evaluate(() => ({ busy: window.__liPg.busy, pos: window.__liPg.pos() })); ck('rapid presses coalesce to exactly +3 pages, no lock', !t2.busy && t2.pos === 6, JSON.stringify(t2));
+  await pg.evaluate(() => { window.__liPg.turn(-1); setTimeout(() => window.__liPg.lastAnim && window.__liPg.lastAnim.cancel(), 40); }); await pg.waitForTimeout(900);
+  const t3 = await pg.evaluate(() => ({ busy: window.__liPg.busy })); ck('interrupted animation does not lock the reader', !t3.busy, JSON.stringify(t3));
+  await pg.evaluate(() => { window.__liPg.turn(1); }); await pg.waitForTimeout(700); ck('reader still navigable after interruption', await pg.evaluate(() => !window.__liPg.busy));
+  await msg(pg, { liCmd: 'theme', vars: {}, motion: 'reduced' }); const rp = await pg.evaluate(() => { const a = window.__liPg.pos(); window.__liPg.turn(a > 2 ? -1 : 1); return { moved: window.__liPg.pos() !== a, busy: !!window.__liPg.busy }; });
+  ck('reduced motion: page changes immediately, no animation', rp.moved && !rp.busy, JSON.stringify(rp));
   // go to page, chapter navigation, zoom
   await pg.click('#dkB').catch(() => {}); await pg.waitForTimeout(150);
   await pg.evaluate(() => { document.querySelector('#dkB').click(); }); await pg.waitForTimeout(150);
@@ -79,8 +93,11 @@ const { chromium } = require('playwright'); const fs = require('fs'); const R = 
   ck('no page errors (phone)', pg.errs.length === 0); await pg.close();
   // LTR
   pg = await open(1280, 800, false); await pg.click('#dkB'); await pg.click('[data-a=bmode2]'); await pg.waitForTimeout(300);
-  await pg.evaluate(() => window.__liPg.turn(1)); await pg.waitForTimeout(100);
+  await pg.evaluate(() => window.__liPg.turn(1)); await pg.waitForTimeout(800);
   ck('LTR: next page scrolls right (positive)', await pg.evaluate(() => document.body.scrollLeft > 0));
+  await msg(pg, { liCmd: 'theme', vars: {}, motion: 'dynamic' }); const lf = await pg.evaluate(() => { window.__liPg.turn(1); return new Promise((r) => setTimeout(() => { const l = document.querySelector('.li-leaf'); r(l ? { disp: getComputedStyle(l).display, tf: getComputedStyle(l).transform, left: l.getBoundingClientRect().left } : null); }, 150)); });
+  ck('two-page: a paper leaf turns over the gutter (LTR: starts on the right half)', lf && lf.disp === 'block' && lf.tf !== 'none', JSON.stringify(lf));
+  await pg.waitForTimeout(600);
   await shot(pg, 'two-page-en'); ck('no page errors (LTR)', pg.errs.length === 0); await pg.close();
   console.log(fail.length ? 'FAIL: ' + fail.join(', ') : 'reader modes: all checks passed'); await br.close(); process.exit(fail.length ? 1 : 0);
 })();

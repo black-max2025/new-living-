@@ -223,17 +223,49 @@
   };
   PG.pos = function () { var l = Math.abs(D.body.scrollLeft); return Math.min(PG.pages - 1, Math.max(0, Math.round(l / (PG.step || 1)))); };
   PG.pct = function () { return PG.pages > 1 ? PG.pos() / (PG.pages - 1) * 100 : 0; };
-  PG.fx = function (dir) {
-    var m = root.getAttribute('data-li-motion') || 'gentle'; if (m === 'reduced' || !dir || !D.body.animate) return;
-    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches && m !== 'dynamic') return; } catch (e) {}
-    var rtl = PG.rtl(), sgn = (rtl ? -1 : 1) * dir, kf, dur, ease = 'cubic-bezier(.2,.8,.2,1)';
-    if (m === 'gentle') { kf = [{ opacity: .35, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }]; dur = 300; }
-    else if (m === 'fluid') { kf = [{ opacity: .4, transform: 'translateX(' + (sgn * 56) + 'px)' }, { opacity: 1, transform: 'none' }]; dur = 380; }
-    else { kf = [{ opacity: .3, transform: 'perspective(1400px) rotateY(' + (sgn * -16) + 'deg) scale(.97)', transformOrigin: (sgn > 0 ? 'left' : 'right') + ' center' }, { opacity: 1, transform: 'perspective(1400px) rotateY(0) scale(1)', transformOrigin: (sgn > 0 ? 'left' : 'right') + ' center' }]; dur = 460; ease = 'cubic-bezier(.34,1.3,.5,1)'; }
-    root.setAttribute('data-li-turn', m); var a = D.body.animate(kf, { duration: dur, easing: ease }); setTimeout(function () { root.removeAttribute('data-li-turn'); }, dur + 40);
-    PG.lastFx = { mode: m, dur: dur, dir: sgn, t: Date.now() };
+  PG.CFG = { gentle: { o: 120, i: 180, a: 26, op: .55, ty: 10, ease: 'cubic-bezier(.3,.7,.3,1)' }, fluid: { o: 160, i: 220, a: 52, op: .65, tx: 34, ease: 'cubic-bezier(.25,.8,.25,1)' }, dynamic: { o: 190, i: 290, a: 88, op: 1, sc: .94, ease: 'cubic-bezier(.3,1.25,.5,1)' } };
+  PG.mode = function () { return root.getAttribute('data-li-motion') || 'gentle'; };
+  PG.fxEl = function (cls, css) { var e = D.querySelector('.' + cls); if (!e) { e = D.createElement('div'); e.className = cls; e.style.cssText = 'position:fixed;top:0;bottom:0;pointer-events:none;z-index:2147482990;display:none;' + css; D.documentElement.appendChild(e); } return e; };
+  PG.done = function () {
+    PG.busy = false; root.removeAttribute('data-li-turn'); var sh = D.querySelector('.li-shd'); if (sh) sh.style.display = 'none'; var lf = D.querySelector('.li-leaf'); if (lf) lf.style.display = 'none';
+    try { D.body.getAnimations().forEach(function (x) { x.cancel(); }); } catch (e) {}
+    if (PG.tgt != null && PG.tgt !== PG.page && PG.on) { var t = PG.tgt; PG.tgt = null; PG.go(t, true); } else PG.tgt = null;
   };
-  PG.go = function (n, instant) { n = Math.max(0, Math.min(PG.pages - 1, n)); var prev = PG.page; PG.page = n; if (!instant && PG.on && n !== prev) PG.fx(n > prev ? 1 : -1); D.body.scrollTo({ left: (PG.rtl() ? -1 : 1) * n * PG.step, behavior: 'auto' }); PG.status(); };
+  // Real page turn for the reflowed book: the outgoing page lifts away around the spine, the content is swapped while it is edge-on,
+  // then the incoming page settles. In two-page mode a paper leaf turns over the gutter. Transform/opacity only (GPU composited).
+  PG.flip = function (n, prev) {
+    var m = PG.mode(), c = PG.CFG[m]; if (!c || !D.body.animate) return false;
+    var rtl = PG.rtl(), dir = n > prev ? 1 : -1, d = (rtl ? -1 : 1) * dir, two = (parseFloat(getComputedStyle(D.body).columnWidth) || 9999) < PG.cw() * 0.6, tot = c.o + c.i;
+    PG.busy = true; PG.tgt = n; root.setAttribute('data-li-turn', m);
+    PG.lastFx = { mode: m, dur: tot, dir: d, two: two, t: Date.now() }; PG.ph = 'out';
+    var swap = function () { PG.page = n; D.body.scrollTo({ left: (rtl ? -1 : 1) * n * PG.step, behavior: 'auto' }); PG.status(); PG.ph = 'in'; };
+    var guard = setTimeout(function () { if (PG.busy) { swap(); PG.done(); } }, tot + 250);
+    var fin = function () { clearTimeout(guard); PG.done(); };
+    if (two) {
+      var paper = (getComputedStyle(D.body).backgroundColor || '').replace(/rgba\(0, 0, 0, 0\)|transparent/, '') || getComputedStyle(D.documentElement).backgroundColor || '#fff';
+      if (!paper || /rgba\(0, 0, 0, 0\)/.test(paper)) paper = '#fbf7ec';
+      var lf = PG.fxEl('li-leaf', 'width:50%;transform-style:preserve-3d;backface-visibility:visible;box-shadow:0 0 30px rgba(0,0,0,.25)'); lf.style.background = 'linear-gradient(' + (d > 0 ? '90deg' : '270deg') + ',rgba(0,0,0,.14),rgba(0,0,0,0) 14%),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 26px),' + paper;
+      lf.style.display = 'block'; lf.style.left = d > 0 ? '50%' : '0'; lf.style.transformOrigin = d > 0 ? 'left center' : 'right center';
+      var ang = (m === 'gentle' ? 120 : m === 'fluid' ? 150 : 180) * (d > 0 ? -1 : 1);
+      var an = lf.animate([{ opacity: 0, transform: 'perspective(1800px) rotateY(0deg)' }, { opacity: 1, offset: .12, transform: 'perspective(1800px) rotateY(' + (ang * .08) + 'deg)' }, { opacity: 1, transform: 'perspective(1800px) rotateY(' + ang + 'deg)' }], { duration: tot, easing: c.ease, fill: 'forwards' });
+      setTimeout(swap, tot * 0.5); an.onfinish = fin; an.oncancel = fin; PG.lastAnim = an; return true;
+    }
+    var org = d > 0 ? 'left center' : 'right center', ang1 = -d * c.a, tf = function (ang, k) { return 'perspective(1500px) rotateY(' + ang + 'deg)' + (c.tx ? ' translateX(' + (d * c.tx * k) + 'px)' : '') + (c.ty ? ' translateY(' + (c.ty * k) + 'px)' : '') + (c.sc ? ' scale(' + (1 - (1 - c.sc) * k) + ')' : ''); };
+    var sh = PG.fxEl('li-shd', 'left:0;right:0'); sh.style.display = 'block'; sh.style.background = 'linear-gradient(' + (d > 0 ? '90deg' : '270deg') + ',rgba(0,0,0,' + (m === 'dynamic' ? .34 : .18) + '),rgba(0,0,0,0) 55%)';
+    sh.animate([{ opacity: 0 }, { opacity: 1, offset: c.o / tot }, { opacity: 0 }], { duration: tot, easing: 'linear' });
+    var o = D.body.animate([{ transform: 'none', opacity: 1, transformOrigin: org }, { transform: tf(ang1, 1), opacity: c.op, transformOrigin: org }], { duration: c.o, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
+    PG.lastAnim = o;
+    o.onfinish = function () { swap(); var i = D.body.animate([{ transform: tf(ang1, 1), opacity: c.op, transformOrigin: org }, { transform: 'none', opacity: 1, transformOrigin: org }], { duration: c.i, easing: c.ease }); try { o.cancel(); } catch (e) {} PG.lastAnim = i; i.onfinish = fin; i.oncancel = fin; };
+    o.oncancel = function () { if (PG.busy && PG.ph === 'out') { swap(); fin(); } };
+    return true;
+  };
+  PG.go = function (n, instant) {
+    n = Math.max(0, Math.min(PG.pages - 1, n));
+    if (PG.busy) { PG.tgt = n; return; }
+    var prev = PG.page;
+    if (!instant && PG.on && n !== prev && PG.mode() !== 'reduced' && PG.flip(n, prev)) return;
+    PG.page = n; D.body.scrollTo({ left: (PG.rtl() ? -1 : 1) * n * PG.step, behavior: 'auto' }); PG.status();
+  };
   PG.goPct = function (p) { PG.go(Math.round(p / 100 * (PG.pages - 1)), true); };
   PG.status = function () { var el = D.querySelector('.li-pg'); if (!el) { el = D.createElement('div'); el.className = 'li-ui li-pg'; el.setAttribute('dir', 'ltr'); D.body.appendChild(el); } el.textContent = (PG.page + 1) + ' / ' + PG.pages; P({ type: 'progress', pct: Math.round(PG.pct()), exact: PG.pct() }); };
   PG.toEl = function (el) { if (!PG.on) return; var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, d = Math.floor(cx / PG.step); PG.go(PG.pos() + (PG.rtl() ? -d : d), true); };
@@ -248,7 +280,7 @@
     PG.on = false; window.__liPg = null; root.classList.remove('li-paged'); pgcss.textContent = ''; var pg = D.querySelector('.li-pg'); if (pg) pg.remove(); D.body.scrollLeft = 0;
     if (vis) { try { vis.scrollIntoView({ block: 'start' }); } catch (e) {} } render();
   }
-  PG.turn = function (dir) { if (!PG.on) return; var n = PG.pos() + dir; if (n < 0 || n > PG.pages - 1) return; PG.go(n); };
+  PG.turn = function (dir) { if (!PG.on) return; var n = (PG.busy && PG.tgt != null ? PG.tgt : PG.pos()) + dir; if (n < 0 || n > PG.pages - 1) return; PG.go(n); };
   try { parent.postMessage({ liBook: true, type: 'themeReq' }, '*'); } catch (e) {}
   var tx = 0, ty = 0, tt = 0;
   addEventListener('touchstart', function (e) { if (!PG.on || e.touches.length !== 1) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now(); }, { passive: true });

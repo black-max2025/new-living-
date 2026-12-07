@@ -40,7 +40,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-v
 @keyframes li-skel{to{background-position:-200% 0}}
 .li-bar{height:6px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
 .li-bar>i{display:block;height:100%;width:0;background:var(--acc);border-radius:inherit;transition:width .3s var(--ease-out)}
-@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+:root[data-motion=reduced] .skel{animation:none}
 
 /* ---------- theme picker ---------- */
 .skins{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
@@ -301,7 +301,7 @@ html[dir=rtl] .b-bmk .bmgo{direction:rtl}
 .clnote{font-size:.8rem;opacity:.75;margin:8px 0}.clerr{color:#c0392b;font-size:.85rem}
 .clprog{height:8px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden;margin:10px 0 4px}.clprog i{display:block;height:100%;width:0;background:var(--accent,#888);transition:width .2s}.clprog i.ind{animation:clind 1.2s infinite linear;background-size:40px 100%}
 @keyframes clind{from{opacity:.4}50%{opacity:1}to{opacity:.4}}
-@media (prefers-reduced-motion:reduce){.clprog i,.clcv canvas{transition:none;animation:none}}
+:root[data-motion=reduced] .clprog i,:root[data-motion=reduced] .clcv canvas{transition:none;animation:none}
 
 /* ======================= LUMINOUS 3D FLUENT =======================
    Pearl white + metallic orange + chrome silver. Everything below reads theme tokens
@@ -384,7 +384,7 @@ html[dir=rtl] .cv::before{background:linear-gradient(270deg,rgba(0,0,0,.34),rgba
 .mopv .pc{flex:1;height:46px;border-radius:10px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--e1)}
 .mopv.run .pc{animation:var(--mo-kf) var(--mo-dur) var(--mo-ease) backwards;animation-delay:calc(var(--i,0)*var(--mo-stagger))}
 :root[data-motion=reduced] .mopv.run .pc{animation:none}
-@media (prefers-reduced-motion:reduce){:root:not([data-motion]) .cv{transform:none}}
+
 /* stagger indices for Dynamic */
 :root[data-motion] .mo-run :is(.tile,.bt,.lrow,.clc):nth-child(1){--i:0}
 :root[data-motion] .mo-run :is(.tile,.bt,.lrow,.clc):nth-child(2){--i:1}

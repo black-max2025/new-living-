@@ -1,8 +1,11 @@
 name: Build Windows release candidate (separate draft release)
-# Manual only. Builds Setup and Portable from the commit it is started on and puts them in a NEW DRAFT release named windows-fixes-<commit>.
-# It never touches the release "windows-latest" (the d538808 build) and never runs on push.
+# Runs on every relevant push to main (and manually). Builds Setup and Portable from the commit it is started on and puts them in a NEW DRAFT release named windows-fixes-<commit>.
+# It never touches the release "windows-latest". Output goes to the preview release preview-<commit>, next to the APK of the same commit.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web-src/**', 'platform/**', 'windows/**', 'android/**', 'scripts/test-*.js', '.github/workflows/build-windows-candidate.yml']
 jobs:
   windows:
     runs-on: windows-latest
@@ -67,10 +70,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          S=${GITHUB_SHA::7}; V=$(node -p "require('./windows/package.json').version"); TAG="windows-fixes-$S"
+          S=${GITHUB_SHA::7}; V=$(node -p "require('./windows/package.json').version"); TAG="preview-$S"
           mkdir -p out; cp "windows/dist/Living-Ideas-Setup-$V.exe" "out/Living-Ideas-Setup-$V-$S.exe"; cp "windows/dist/Living-Ideas-Portable-$V.exe" "out/Living-Ideas-Portable-$V-$S.exe"
           [ -f smoke.json ] && cp smoke.json out/selftest-report.json; [ -f packaged-check.json ] && cp packaged-check.json out/packaged-check.json
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --prerelease --target "$GITHUB_SHA" --title "Windows fixes build $S (draft)" --notes "Draft build of commit $GITHUB_SHA. Separate from the d538808 release (windows-latest), which is not changed."
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Preview $S (Android + Windows, same commit)" --notes "Preview build of commit $GITHUB_SHA. The production releases (apk-latest, windows-latest) are not touched." >/dev/null 2>&1 || gh release view "$TAG" >/dev/null
           gh release upload "$TAG" out/* --clobber
           gh release view "$TAG" --json assets,isDraft,tagName -q '{tag:.tagName,draft:.isDraft,assets:[.assets[]|{name,size}]}'
       - uses: actions/upload-artifact@v4

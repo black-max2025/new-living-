@@ -40,6 +40,14 @@ jobs:
           gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --prerelease --title "Latest Android build" --notes "Automatic build of the newest version." 
           gh release upload apk-latest Living-Ideas.apk --clobber
           gh release edit apk-latest --notes "Built from commit ${GITHUB_SHA::7} on $(date -u +%F\ %H:%M) UTC"
+      - name: Versioned preview release (Android + Windows files of the SAME commit end up together)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          S=${GITHUB_SHA::7}; V=$(node -p "require('./windows/package.json').version"); TAG="preview-$S"
+          cp Living-Ideas.apk "Living-Ideas-$V-$S.apk"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Preview $S (Android + Windows, same commit)" --notes "Preview build of commit $GITHUB_SHA. The production releases (apk-latest, windows-latest) are not touched." >/dev/null 2>&1 || gh release view "$TAG" >/dev/null
+          gh release upload "$TAG" "Living-Ideas-$V-$S.apk" --clobber
       - name: Build signed release APK (only if the KEYSTORE_BASE64 secret exists)
         if: env.KS != ''
         working-directory: android

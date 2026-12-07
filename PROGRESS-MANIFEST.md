@@ -30,3 +30,11 @@ Updated after each milestone. Remote: aviiros/new-living- `main`. Legacy repo is
 - Done: discreet G.A.; Living Ideas Studio entry (Settings) + manual cover editing; redesigned Settings; theme picker with a full mini-app sample; stronger motion modes; Arabic/English More menu anchored beside its button (measured, RTL-aware, flips/clamps); reader controls follow the theme (dock.js); reader page layout: single page / two-page spread (hidden under 640px) / continuous scroll; direction-aware page-turn effect per motion mode; fit width / fit page / zoom / go-to-page / chapter navigation; audio panel shows current paragraph + progress (same TTS engine).
 - Tests: scripts/test-polish.js, scripts/test-reader-modes.js (Chromium only).
 - Known limits: reflowed HTML pages are NOT original PDF page numbers (no source-page mapping is stored by the converter); no rotation in the HTML reader (not meaningful for reflowable text); no real-device checks; global alignment audit only covered Settings/Studio/menus.
+
+
+## Motion + page turning (this milestone)
+- Root cause of motion not working: a blanket `@media(prefers-reduced-motion)` rule in library.html disabled every animation/transition whenever the OS (Android "remove animations", Windows animations off) asked for it, whatever mode the user picked; curMotion() also defaulted to reduced.
+- Root cause of no page turning: the reader only faded/slid the new content; the outgoing page never moved. Now a two-phase 3D turn (single page) and a paper leaf over the gutter (two-page).
+- Builds: build-apk.yml and build-windows-candidate.yml both run on push and upload to the same release preview-<sha7> (versioned names).
+- Tests: scripts/test-motion-e2e.js (real library + real reader frame), scripts/test-reader-modes.js.
+- Language consistency: empty-library Arabic leak (drop hint hardcoded; also 'finished/new' pills and the Arabic percent sign) fixed through T(); 78 missing UI keys added to fr/it/es/id; tests scripts/test-i18n-keys.js + scripts/test-language.js (empty library, all six languages, rendered).
