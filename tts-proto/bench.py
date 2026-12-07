@@ -70,4 +70,8 @@ for th in THREADS:
                 run["samples"].append({"lang": l + "-long", "chars": len(tx), "sentences": len(parts), "rtf_min": round(min(rts), 3), "rtf_max": round(max(rts), 3), "rtf_mean": round(sum(rts) / len(rts), 3), "rss_peak_mb": round((rss_peak - rss0) / 1048576, 1)})
     res["runs"].append(run); del tts
 json.dump(res, open(f"{OUT}/result.json", "w"), indent=1, ensure_ascii=False)
-print(json.dumps(res, indent=1, ensure_ascii=False)[:6000])
+m = res["machine"]; print("MACHINE", m["platform"], m["machine"], "cpus", m["cpu_count"], "avx2", m["avx2"], "sherpa", m["sherpa_onnx"])
+print("MODEL_MB", round(sum(v for k, v in res["model_files_bytes"].items() if k.endswith((".onnx", ".bin", ".json"))) / 1048576, 1))
+for r in res["runs"]:
+    print("RUN threads=%d init_s=%s rss_loaded_mb=%s" % (r["threads"], r["init_s"], r["rss_loaded_mb"]))
+    for x in r["samples"]: print("  ", json.dumps(x, ensure_ascii=False))
