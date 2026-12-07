@@ -20,7 +20,7 @@ jobs:
         with: { python-version: '3.12' }
       - name: Install runtime
         shell: bash
-        run: pip install sherpa-onnx psutil && python -c "import sherpa_onnx;print('sherpa-onnx',getattr(sherpa_onnx,'__version__','?'))" && pip show sherpa-onnx | head -3
+        run: pip install sherpa-onnx psutil && python -c "import sherpa_onnx;print('sherpa-onnx',getattr(sherpa_onnx,'__version__','?'))"
       - name: Download model (pinned checksum)
         shell: bash
         run: |

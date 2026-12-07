@@ -3,7 +3,7 @@
 Generates samples in the six UI languages and measures model size, init time, RAM, first-sentence latency, RTF, chars/s.
 Numbers describe THIS machine only; they are not Redmi 8 / i5-2400 numbers."""
 import json, os, platform, sys, time, wave
-import psutil, sherpa_onnx
+import types, psutil, sherpa_onnx
 D = sys.argv[1]; OUT = sys.argv[2]; THREADS = [int(x) for x in (sys.argv[3] if len(sys.argv) > 3 else "1,2,4").split(",")]
 QUICK = os.environ.get("QUICK") == "1"
 os.makedirs(OUT, exist_ok=True)
@@ -65,8 +65,8 @@ for th in THREADS:
                     a, el, dur = gen(tts, p, l); rts.append(el / dur if dur else 0); au.append(a.samples)
                     rss_peak = proc.memory_info().rss
                 import itertools
-                flat = list(itertools.chain.from_iterable(au)); class A: pass
-                aa = A(); aa.samples = flat; aa.sample_rate = a.sample_rate; save(aa, f"{OUT}/{l}-long.wav")
+                flat = list(itertools.chain.from_iterable(au))
+                aa = types.SimpleNamespace(samples=flat, sample_rate=a.sample_rate); save(aa, f"{OUT}/{l}-long.wav")
                 run["samples"].append({"lang": l + "-long", "chars": len(tx), "sentences": len(parts), "rtf_min": round(min(rts), 3), "rtf_max": round(max(rts), 3), "rtf_mean": round(sum(rts) / len(rts), 3), "rss_peak_mb": round((rss_peak - rss0) / 1048576, 1)})
     res["runs"].append(run); del tts
 json.dump(res, open(f"{OUT}/result.json", "w"), indent=1, ensure_ascii=False)
