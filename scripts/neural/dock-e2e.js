@@ -14,7 +14,7 @@ const BOOKS = {
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); let f = null;
   if (u.startsWith('/ort/')) f = path.join(ORT, u.slice(5)); else if (u.startsWith('/neural/')) f = path.join(ROOT, 'web-src/neural', u.slice(8)); else if (/^\/(dock|tts-prep|i18n-x)\.js$/.test(u)) f = path.join(ROOT, 'web-src', u.slice(1));
-  if (u === '/book') { const [lang, text, , ui] = JSON.parse(Buffer.from(q.url.split('?')[1] || '', 'base64').toString() || '[]'); r.setHeader('content-type', 'text/html'); return r.end(`<!doctype html><html lang="${lang}"><meta charset=utf-8><body><p>${text}</p><p>${text}</p><script>window.__LI={ui:"${ui}",id:"t"};window.__ntOrtBase='/ort/';window.__sp=[];window.__vs=${lang === 'de' ? '[{name:"de-local",lang:"de-DE",localService:true}]' : '[]'};window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,'speechSynthesis',{value:{getVoices:function(){return window.__vs},speak:function(u){window.__sp.push({t:u.text,v:u.voice&&u.voice.name});setTimeout(function(){u.onstart&&u.onstart();u.onend&&u.onend()},50)},cancel:function(){},pause:function(){},resume:function(){}}});</script><script src="/tts-prep.js"></script><script src="/dock.js"></script>`); }
+  if (u === '/book') { const [lang, text, , ui] = JSON.parse(Buffer.from(q.url.split('?')[1] || '', 'base64').toString() || '[]'); r.setHeader('content-type', 'text/html'); return r.end(`<!doctype html><html lang="${lang}"><meta charset=utf-8><body><p>${text}</p><p>${text}</p><p>${text}</p><p>${text}</p><script>window.__LI={ui:"${ui}",id:"t"};window.__ntOrtBase='/ort/';window.__sp=[];window.__vs=${lang === 'de' ? '[{name:"de-local",lang:"de-DE",localService:true}]' : '[]'};window.SpeechSynthesisUtterance=function(t){this.text=t};Object.defineProperty(window,'speechSynthesis',{value:{getVoices:function(){return window.__vs},speak:function(u){window.__sp.push({t:u.text,v:u.voice&&u.voice.name});setTimeout(function(){u.onstart&&u.onstart();u.onend&&u.onend()},50)},cancel:function(){},pause:function(){},resume:function(){}}});</script><script src="/tts-prep.js"></script><script src="/dock.js"></script>`); }
   if (f && fs.existsSync(f)) { r.setHeader('content-type', MIME[path.extname(f)] || 'application/octet-stream'); return fs.createReadStream(f).pipe(r); } r.statusCode = 404; r.end('nf');
 }).listen(0);
 (async () => {
@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {
   }
   // 1) neural is OFF by default: playing uses the browser voice only
   { const pg = await open('de', 'Die alte Bibliothek war still. Maria öffnete das Buch.', 'en', false); await pg.click('#dkL'); await pg.click('[data-a="splay"]'); await pg.waitForTimeout(800);
-    const sp = await pg.evaluate(() => window.__sp.length); ck('default: browser voice is used, neural untouched', sp > 0 && !(await pg.evaluate(() => !!window.NT))); await pg.close(); }
+    const sp = await pg.evaluate(() => window.__sp.length); ck('default: browser voice reads, no neural audio', sp > 0 && !(await pg.evaluate(() => CSS.highlights.has('li-sent')))); await pg.close(); }
   // 2) book language with no neural pack (German) + browser voice present: explicit message, browser voice reads
   { const pg = await open('de', 'Die alte Bibliothek war still. Maria öffnete das Buch.', 'en', true); await pg.click('#dkL'); await pg.click('[data-a="splay"]'); await pg.waitForTimeout(2500);
     const msg = await pg.evaluate(() => (document.querySelector('.li-pn') || {}).textContent || ''), sp = await pg.evaluate(() => window.__sp.length);
