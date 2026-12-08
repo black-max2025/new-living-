@@ -195,40 +195,47 @@
   "files": [
    {
     "name": "arbo_paradee_8m.onnx",
-    "url": "https://github.com/ARBO-TEAM/arboTTS/releases/download/v2.4.0/arbo_paradee_8m.onnx",
+    "url": "https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/bd040aff9e76b358766254bd0ddff4b77bf02ead/arbotts/models/arbo_paradee_8m.onnx",
     "size": 9037971,
-    "sha256": "0a858866e77923cc2f8f18dbcad2c398db4c99d60d39725ffd544f5f829d418c"
+    "sha256": "0a858866e77923cc2f8f18dbcad2c398db4c99d60d39725ffd544f5f829d418c",
+    "cors": true
    },
    {
     "name": "vocab.json",
     "url": "https://github.com/ARBO-TEAM/arboTTS/releases/download/v2.4.0/vocab.json",
     "size": 1489,
-    "sha256": "2f463e209782e9a97c84c29bb7e6267a5eb9569db525e6b83d170d4a5ff73721"
+    "sha256": "2f463e209782e9a97c84c29bb7e6267a5eb9569db525e6b83d170d4a5ff73721",
+    "cors": false
    },
    {
     "name": "arbotts_v2_omar_int8.onnx",
     "url": "https://github.com/ARBO-TEAM/arboTTS/releases/download/v2.7.0/arbotts_v2_omar_int8.onnx",
     "size": 19329002,
-    "sha256": "c7fa6f4e10d66347c0bcc6c6d90f74a22e37ab47731e807a64eb7f6b6192c850"
+    "sha256": "c7fa6f4e10d66347c0bcc6c6d90f74a22e37ab47731e807a64eb7f6b6192c850",
+    "cors": false
    },
    {
     "name": "arbotts_v2_omar_int8.onnx.json",
     "url": "https://github.com/ARBO-TEAM/arboTTS/releases/download/v2.7.0/arbotts_v2_omar_int8.onnx.json",
     "size": 5716,
-    "sha256": "ac997e219c0b8d31d3802265663f6af4d44145a0f7a9541a8b490f4e905acda6"
+    "sha256": "ac997e219c0b8d31d3802265663f6af4d44145a0f7a9541a8b490f4e905acda6",
+    "cors": false
    },
    {
     "name": "arbotts_v2_nina_int8.onnx",
     "url": "https://github.com/ARBO-TEAM/arboTTS/releases/download/v2.6.0/arbotts_v2_nina_int8.onnx",
     "size": 19329003,
-    "sha256": "0415d4d6802ff1447e3edda36375045405f52e86cc56ab04e242a8e5f75280ab"
+    "sha256": "0415d4d6802ff1447e3edda36375045405f52e86cc56ab04e242a8e5f75280ab",
+    "cors": false
    },
    {
     "name": "arbotts_v2_nina_int8.onnx.json",
     "url": "https://github.com/ARBO-TEAM/arboTTS/releases/download/v2.6.0/arbotts_v2_nina_int8.onnx.json",
     "size": 5716,
-    "sha256": "3f28b90e42f8bfde45b00f189708c9b08d51f9b921330e185908945d38ff54ad"
+    "sha256": "3f28b90e42f8bfde45b00f189708c9b08d51f9b921330e185908945d38ff54ad",
+    "cors": false
    }
-  ]
+  ],
+  "rev": "bd040aff9e76b358766254bd0ddff4b77bf02ead"
  }
 };})(typeof window!=='undefined'?window:globalThis);
