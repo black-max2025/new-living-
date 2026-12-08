@@ -41,7 +41,7 @@ const srv = http.createServer((q, r) => {
         t0 = performance.now(); const eng = NT.makeEngine(id); await eng.load(); P.load_s = (performance.now() - t0) / 1000;
         const voices = eng.voiceList(); P.voices = voices.map(v => v.n);
         for (const v of voices) {
-          const kinds = v === voices[0] ? ['short', 'medium', 'num'].concat(lang === 'ar' ? ['voweled'] : []) : ['short'];
+          const kinds = process.env.NT_ALLKINDS || v === voices[0] ? ['short', 'medium', 'num'].concat(lang === 'ar' ? ['voweled'] : []) : ['short'];
           for (const k of kinds) {
             const text = DATA[lang][k]; if (!text) continue; const S = { pack: id, lang, voice: v.n, kind: k, chars: text.length };
             try {

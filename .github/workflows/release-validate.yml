@@ -1,0 +1,48 @@
+name: Release validation (packaged Windows app)
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'release tag', default: 'v3.27.0-e4ad78f' }
+jobs:
+  win:
+    runs-on: windows-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install --no-audit --no-fund playwright@1.49.0
+      - name: Download release files and check SHA256SUMS
+        shell: bash
+        run: |
+          mkdir rel && cd rel && gh release download "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY"
+          ls -la; sha256sum -c SHA256SUMS
+      - name: Install Setup silently
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$PWD\rel\Living-Ideas-Setup.exe" -ArgumentList '/S' -Wait -PassThru; "installer exit: $($p.ExitCode)"
+          $exe = Get-ChildItem -Path "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Living Ideas.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'installed exe not found' }
+          "installed at: $($exe.FullName)"; $exe.FullName | Out-File -Encoding ascii installed.txt
+          $dir = Split-Path $exe.FullName; Get-ChildItem "$dir\resources\app\ort" | Select Name,Length | Format-Table | Out-String | Write-Host
+          Get-ChildItem "$dir\resources\app\neural" | Select Name,Length | Format-Table | Out-String | Write-Host
+          Get-ChildItem "$dir" -Filter 'Uninstall*' | Select Name | Out-String | Write-Host
+          Get-ChildItem "$env:USERPROFILE\Desktop","$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Living*' -ErrorAction SilentlyContinue | Select FullName | Out-String | Write-Host
+      - name: Installed app - all packs (ORT + models from inside the packaged app)
+        shell: bash
+        run: node scripts/neural/win-validate.js "$(cat installed.txt | tr -d '\r')" full installed.json
+      - name: Stop app
+        if: always()
+        shell: pwsh
+        run: Get-Process | Where-Object { $_.ProcessName -like 'Living*' } | Stop-Process -Force -ErrorAction SilentlyContinue
+      - name: Portable zip - unzip and run
+        shell: pwsh
+        run: |
+          Expand-Archive rel\Living-Ideas-Portable.zip -DestinationPath portable; $e = Get-ChildItem portable -Filter *.exe | Select-Object -First 1; "portable: $($e.FullName) $($e.Length)"
+          $e.FullName | Out-File -Encoding ascii portable.txt
+      - name: Portable app - ORT + models
+        shell: bash
+        run: node scripts/neural/win-validate.js "$(cat portable.txt | tr -d '\r')" light portable.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: win-validate, path: '*.json' }
