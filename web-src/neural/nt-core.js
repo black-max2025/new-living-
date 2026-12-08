@@ -41,7 +41,8 @@
   };
 
   // ---------- pack definitions ----------
-  function mf(group, name) { var f = M()[group].files.filter(function (x) { return x.name === name; })[0]; if (!f) throw new Error('manifest: ' + group + '/' + name); return { key: group + '/' + name, url: f.url, size: f.size, sha256: f.sha256, cors: f.cors !== false, rev: M()[group].rev }; }
+  var BASE = ''; try { BASE = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, ''); } catch (e) {}
+  function mf(group, name) { var f = M()[group].files.filter(function (x) { return x.name === name; })[0]; if (!f) throw new Error('manifest: ' + group + '/' + name); return { key: group + '/' + name, url: /^https?:/.test(f.url) ? f.url : BASE + f.url, size: f.size, sha256: f.sha256, cors: f.cors !== false, rev: M()[group].rev }; }
   var KEN_G2P = ['g2p/cmu_misaki_us.json', 'g2p/g2p_bart_en_us/model.safetensors'];
   NT.voices = {
     en: [{ id: 'eleanor', n: 'Eleanor', g: 'f' }, { id: 'edith', n: 'Edith', g: 'f' }, { id: 'otis', n: 'Otis', g: 'm' }, { id: 'frank', n: 'Frank', g: 'm' }],
