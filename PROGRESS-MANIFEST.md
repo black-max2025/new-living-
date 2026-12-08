@@ -45,3 +45,8 @@ Updated after each milestone. Remote: aviiros/new-living- `main`. Legacy repo is
 - DONE: model facts verified in CI (docs/NEURAL-TTS-FINDINGS.md): Kitten Pico int4 + per-language voices, Pico-Voca + CATT, Arbo Nano.
 - FOUND: fr/es/it Kitten needs espeak-ng (GPL) phonemes -> own G2P required; Arbo MCU .bin not downloadable -> Nano; Arbo Nano = 1 voice, no timing.
 - TODO: provider layer + settings UI (6 languages), model manager (consent, SHA-256, offline), ORT-web WASM runner, JS G2P (en, es, it, fr, id), Arabic frontend + CATT, word sync from durations, builds, release.
+
+## Neural voices — implementation state (2026-12-08)
+- DONE: independent JS pronunciation (en lexicon+BART port, fr/es/it/id rules, Arabic front end port), engines (Kitten Pico INT4, Pico-Voca+CATT-EO, ArboTTS Nano/Omar/Nina) on onnxruntime-web, pack download manager (IndexedDB, SHA-256, cancel/retry/delete, in-use guard), playback queue + audio-clock highlight (`nt-play.js`), reader integration in `dock.js` (off by default, explicit fallback to browser voice), 6-language UI strings, ORT copied for Windows too, GitHub CORS header in the Windows app.
+- CI proof: `neural-e2e.yml` (real Chromium, real model files, ASR word error rate, playback test, reader-dock flow per language). Release: `release-public.yml`.
+- NOT DONE / NOT VERIFIED: de/pt/ru/hi Kitten models (no front end); real phone / real PC speed; packaged Electron playback; Android screen-off neural reading; Omar/Nina download on Android (native HTTP path, GitHub release files have no CORS header).
