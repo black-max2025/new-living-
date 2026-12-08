@@ -15,6 +15,9 @@ jobs:
       - name: e2e (downloads real models, real Chromium)
         env: { NT_ONLY: '${{ inputs.only }}', NT_OUT: '${{ github.workspace }}/neural-out' }
         run: node scripts/neural/e2e.js
+      - name: ASR intelligibility
+        if: always()
+        run: pip install faster-whisper && python3 scripts/neural/asr.py neural-out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: neural-out, path: neural-out }
