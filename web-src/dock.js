@@ -154,37 +154,34 @@
     S.i = i; mark(units[i]); shown = i; top();
   }
   function cancelSpeech() { try { SSf() && SSf().cancel(); } catch (e) {} }
-  function endSpeak(done) { neuralStop(); S.on = false; S.paused = false; S.tok++; cancelSpeech(); mark(null); if (done) bset('li-spk', '0'); render(); }
-  // ---------- Neural voice (optional, off by default; the browser voice stays the default and the explicit fallback) ----------
-  var NV = { tok: 0, ctx: null, pl: null, use: null, msg: '', st: '', dl: {}, inst: {}, ld: null, N: null, bits: {} };
-  var NT_FILES = ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines', 'nt-play'];
-  var NT_NAME = { 'kitten-en': 'Kitten TTS', 'kitten-fr': 'Kitten TTS', 'kitten-es': 'Kitten TTS', 'kitten-it': 'Kitten TTS', 'voca-ar': 'Pico-Voca', 'arbo-id': 'ArboTTS Nano', 'arbo-en': 'ArboTTS Nano', 'arbo-omar': 'ArboTTS Omar', 'arbo-nina': 'ArboTTS Nina' };
+  function endSpeak(done) { neuralStop(); S.on = false; S.paused = false; S.tok++; cancelSpeech(); mark(null); if (done) { bset('li-spk', '0'); if (S.stop === Infinity && !XP.on) { XP.offer = true; XP.msg = ''; cur = 'L'; } } render(); }
+  // ---------- Neural voice (optional, off by default). The voice the user picks is kept per language; models stay loaded in memory ----------
+  var NV = { tok: 0, ctx: null, pl: null, use: null, msg: '', st: '', dl: {}, N: null, bits: {} };
+  var XP = { on: false, done: 0, total: 0, msg: '', ctl: null, ok: false, offer: false };
   var LANG_NAME = { ar: 'العربية', en: 'English', fr: 'Français', es: 'Español', it: 'Italiano', id: 'Indonesia' };
   var NT_SAMPLE = { en: 'Hello, this is a preview of this voice.', fr: 'Bonjour, ceci est un aperçu de cette voix.', es: 'Hola, esta es una muestra de esta voz.', it: 'Ciao, questa è un’anteprima di questa voce.', id: 'Halo, ini adalah contoh suara ini.', ar: 'مرحبا، هذه تجربة لهذا الصوت.' };
   function loadNT() {
-    if (NV.ld) return NV.ld; var W = window; try { if (parent && parent.document) W = parent; } catch (e) {}
-    NV.ld = NT_FILES.reduce(function (p, n) { return p.then(function () { return new Promise(function (ok, no) { var s = W.document.createElement('script'); s.src = 'neural/' + n + '.js'; s.onload = ok; s.onerror = function () { no(new Error('load ' + n)); }; W.document.head.appendChild(s); }); }); }, Promise.resolve()).then(function () { NV.N = W.NT; return refreshInst().then(function () { return NV.N; }); }, function (e) { NV.ld = null; throw e; });
-    return NV.ld;
+    if (NV.N) return Promise.resolve(NV.N); var L = null; try { L = parent.liNtLoad; } catch (e) {} L = L || window.liNtLoad;
+    if (!L) return Promise.reject(new Error('neural scripts missing')); return L().then(function (N) { NV.N = N; return N; });
   }
-  function refreshInst() { var N = NV.N; if (!N) return Promise.resolve(); var ids = Object.keys(N.packDefs()); return Promise.all(ids.map(function (id) { return N.packs.installed(id).then(function (ok) { NV.inst[id] = ok; }); })); }
   function bookLang() { var u = null; for (var i = 0; i < units.length && i < 40; i++) if (ctext(units[i]).length > 20) { u = units[i]; break; } return (langOf(ctext(u || units[0] || { textContent: '' })) || 'en').slice(0, 2); }
-  function nvSaved() { try { return JSON.parse(bget('li-nv') || '{}') || {}; } catch (e) { return {}; } }
-  function nvSave(o) { var s = nvSaved(); for (var k in o) s[k] = o[k]; bset('li-nv', JSON.stringify(s)); }
-  function pickPack(N, lang) {
-    var c = N.langPacks[lang] || []; if (!c.length) return Promise.resolve({ none: 'nolang' });
-    return Promise.all(c.map(function (id) { return N.packs.installed(id); })).then(function (r) { var ids = c.filter(function (id, i) { return r[i]; }); if (!ids.length) return { none: 'nopack' }; return { id: ids.indexOf(nvSaved().p) >= 0 ? nvSaved().p : ids[0] }; });
-  }
   function neuralStop() {
     NV.tok++; if (NV.pl) { try { NV.pl.stop(); } catch (e) {} NV.pl = null; }
     if (NV.use && NV.N) { NV.N.packs.inUse(NV.use, false); } NV.use = null; S.neural = false;
     try { if (NV.N && NV.N.hl) NV.N.hl.clear(window); } catch (e) {}
   }
+  function errText(err) { var m = err && (err.message || err.code); return m ? ' (' + String(m).replace(/[<&]/g, '').slice(0, 140) + ')' : ''; }
   function neuralFail(code, err, from) {
-    var at = NV.pl ? NV.pl.pos().i : from; neuralStop(); S.on = false; S.paused = false; S.tok++; mark(null);
-    var lang = bookLang(), msg = code === 'nolang' ? T('لا يوجد صوت عصبي للغة هذا الكتاب. سيُستخدم صوت المتصفح.', 'No neural voice exists for this book language. The browser voice is used.') : code === 'nopack' ? T('حزمة الصوت لهذه اللغة غير منزّلة. سيُستخدم صوت المتصفح.', 'The voice pack for this language is not downloaded. The browser voice is used.') : T('تعذّر تشغيل الصوت العصبي. سيُستخدم صوت المتصفح.', 'The neural voice failed. The browser voice is used.');
-    var hasBV = false; try { hasBV = NATIVE_TTS || !!voiceFor(lang); } catch (e) {}
-    NV.st = ''; NV.bits.err = err && err.message ? String(err.message).slice(0, 120) : '';
-    if (hasBV && SSf()) { NV.msg = msg; cur = 'L'; startBrowser(at); } else { NV.msg = msg.replace(/ ?(سيُستخدم|The browser voice is used\.).*$/, '') + ' ' + T('ولا يوجد صوت في المتصفح لهذه اللغة أيضًا. توقفت القراءة.', 'No browser voice exists for this language either. Reading stopped.'); cur = 'L'; render(); }
+    var at = NV.pl ? NV.pl.pos().i : from; neuralStop(); S.on = false; S.paused = false; S.tok++; mark(null); NV.st = ''; cur = 'L';
+    if (code === 'nolang' || code === 'nopack') {
+      // no neural voice exists / was downloaded for this book language: say so and read with the browser voice (never with another language's neural voice)
+      var msg = code === 'nolang' ? T('لا يوجد صوت عصبي للغة هذا الكتاب. سيُستخدم صوت المتصفح.', 'No neural voice exists for this book language. The browser voice is used.') : T('حزمة الصوت لهذه اللغة غير منزّلة. سيُستخدم صوت المتصفح.', 'The voice pack for this language is not downloaded. The browser voice is used.');
+      var hasBV = false; try { hasBV = NATIVE_TTS || !!voiceFor(bookLang()); } catch (e) {}
+      if (hasBV && SSf()) { NV.msg = msg; startBrowser(at); return; }
+      NV.msg = msg.replace(/ ?(سيُستخدم|The browser voice is used\.).*$/, '') + ' ' + T('ولا يوجد صوت في المتصفح لهذه اللغة أيضًا. توقفت القراءة.', 'No browser voice exists for this language either. Reading stopped.'); render(); return;
+    }
+    // a neural engine that was supposed to work failed: show the real reason and stop (no silent switch to the browser voice)
+    NV.msg = T('تعذّر تشغيل الصوت العصبي. توقفت القراءة.', 'The neural voice failed. Reading stopped.') + errText(err); render();
   }
   function startNeural(from) {
     collect(); if (!units.length) return; if (GD.on && !GD.voice) stopGuide(); S.stop = Infinity;
@@ -193,68 +190,100 @@
     var AC = window.AudioContext || window.webkitAudioContext; try { NV.ctx = NV.ctx || new AC(); NV.ctx.resume(); } catch (e) { neuralFail('run', e, from); return; }
     var my = ++NV.tok, lang = bookLang(), texts = {};
     S.on = true; S.paused = false; S.neural = true; S.i = from; NV.msg = ''; NV.st = T('جارٍ تحميل الصوت…', 'Loading voice…'); mark(units[from]); render(); wake();
-    loadNT().then(function (N) { return pickPack(N, lang).then(function (pk) { if (pk.none) throw { code: pk.none }; var eng = N.makeEngine(pk.id); N.packs.inUse(pk.id, true); NV.use = pk.id; return eng.load().then(function () { return { eng: eng, pk: pk.id }; }); }); }).then(function (x) {
-      if (my !== NV.tok) return; var N = NV.N, vl = x.eng.voiceList(), sv = nvSaved(), vo = vl.filter(function (v) { return v.id === sv.v; })[0] || vl[0];
-      NV.st = ''; NV.bits.timing = x.pk.indexOf('arbo') === 0 ? 'sentence' : 'phoneme'; var hl = N.hl.ok(window);
-      NV.pl = N.player({ ctx: NV.ctx, engine: x.eng, voice: vo.id, speed: G.rate || 1, count: units.length, stopAt: S.stop, text: function (i) { return texts[i] || (texts[i] = ctext(units[i])); },
+    loadNT().then(function (N) { return N.glue.prepare(lang); }).then(function (x) {
+      if (my !== NV.tok) return; var N = NV.N; NV.use = x.pack; N.packs.inUse(x.pack, true);
+      NV.st = ''; NV.bits.timing = x.pack.indexOf('arbo') === 0 ? 'sentence' : 'phoneme'; var hl = N.hl.ok(window);
+      NV.pl = N.player({ ctx: NV.ctx, engine: x.eng, voice: x.voice, speed: G.rate || 1, count: units.length, stopAt: S.stop, text: function (i) { return texts[i] || (texts[i] = ctext(units[i])); },
         hooks: {
           unit: function (i) { if (my !== NV.tok) return; S.i = i; S.k = 0; mark(units[i]); if (cur === 'L' && pn.classList.contains('on')) { var q = pn.querySelector('.li-now'); if (q) render(); } },
           chunk: function (i, s, e) { if (my !== NV.tok || !hl) return; N.hl.set(window, 'li-word', null); N.hl.set(window, 'li-sent', N.hl.range(units[i], s, e)); },
           word: function (i, s, e) { if (my !== NV.tok || !hl) return; N.hl.set(window, 'li-word', N.hl.range(units[i], s, e)); },
           done: function (i) { if (my === NV.tok) bset('li-spk', String(i + 1)); },
-          end: function () { if (my === NV.tok) endSpeak(true); },
+          end: function () { if (my === NV.tok) { endSpeak(true); } },
           error: function (e) { if (my === NV.tok) neuralFail('run', e, S.i); }
         } });
       render(); return NV.pl.start(from);
-    }).catch(function (e) { if (my === NV.tok) neuralFail((e && e.code === 'nolang') || (e && e.code === 'nopack') ? e.code : 'run', e, from); });
+    }).catch(function (e) { if (my === NV.tok) neuralFail(e && (e.code === 'nolang' || e.code === 'nopack') ? e.code : 'run', e, from); });
   }
-  function nvErrText(e) { var c = e && e.code; return c === 'abort' ? T('أُلغي التنزيل.', 'Download cancelled.') : c === 'offline' || c === 'network' ? T('فشل التنزيل: لا يوجد اتصال بالإنترنت.', 'Download failed: no internet connection.') : c === 'hash' ? T('فشل التنزيل: ملف لا يطابق بصمته.', 'Download failed: a file did not match its checksum.') : c === 'storage' ? T('فشل التنزيل: مساحة التخزين غير كافية.', 'Download failed: not enough storage space.') : T('فشل التنزيل.', 'Download failed.'); }
+  function nvErrText(e) { var c = e && e.code; return c === 'abort' ? T('أُلغي التنزيل.', 'Download cancelled.') : c === 'offline' || c === 'network' ? T('فشل التنزيل: لا يوجد اتصال بالإنترنت.', 'Download failed: no internet connection.') : c === 'hash' ? T('فشل التنزيل: ملف لا يطابق بصمته.', 'Download failed: a file did not match its checksum.') : c === 'storage' ? T('فشل التنزيل: مساحة التخزين غير كافية.', 'Download failed: not enough storage space.') : T('فشل التنزيل.', 'Download failed.') + errText(e); }
   function nvDownload(id) {
     var N = NV.N; if (!N || (NV.dl[id] && NV.dl[id].on)) return; var mb = (N.packs.size(id) / 1048576).toFixed(1) + ' MB';
     if (!confirm(T('هل تريد تنزيل حزمة الصوت؟ الحجم:', 'Download the voice pack? Size:') + ' ' + mb)) return;
     var ctl = new AbortController(), d = NV.dl[id] = { on: true, done: 0, total: N.packs.size(id), ctl: ctl, err: '' }, tm = 0;
     function soon() { if (tm) return; tm = setTimeout(function () { tm = 0; if (cur === 'L') render(); }, 350); }
-    N.packs.install(id, function (a, b) { d.done = a; d.total = b || d.total; soon(); }, ctl.signal).then(function () { d.on = false; return refreshInst(); }, function (e) { d.on = false; d.err = nvErrText(e); try { console.warn('neural install', id, e && e.code, e && e.message); } catch (x) {} }).then(function () { render(); }); render();
+    N.packs.install(id, function (a, b) { d.done = a; d.total = b || d.total; soon(); }, ctl.signal).then(function () { d.on = false; return N.glue.refresh(); }, function (e) { d.on = false; d.err = nvErrText(e); try { console.warn('neural install', id, e && e.code, e && e.message); } catch (x) {} }).then(function () { render(); }); render();
   }
   function nvDelete(id) {
     var N = NV.N; if (!N) return; if (N.packs.isInUse(id)) { NV.msg = T('هذه الحزمة مستخدمة في القراءة الحالية.', 'This pack is in use by the current reading.'); render(); return; }
     if (!confirm(T('هل تريد حذف حزمة الصوت هذه من الجهاز؟', 'Delete this voice pack from the device?'))) return;
-    N.packs.remove(id).then(refreshInst, function (e) { NV.msg = e && e.code === 'inuse' ? T('هذه الحزمة مستخدمة في القراءة الحالية.', 'This pack is in use by the current reading.') : nvErrText(e); }).then(function () { render(); });
+    N.glue.release(id); N.packs.remove(id).then(function () { return N.glue.refresh(); }, function (e) { NV.msg = e && e.code === 'inuse' ? T('هذه الحزمة مستخدمة في القراءة الحالية.', 'This pack is in use by the current reading.') : nvErrText(e); }).then(function () { render(); });
   }
   function nvPreview() {
     var N = NV.N, lang = bookLang(); if (!N) return; var AC = window.AudioContext || window.webkitAudioContext; try { NV.ctx = NV.ctx || new AC(); NV.ctx.resume(); } catch (e) { return; }
-    pickPack(N, lang).then(function (pk) { if (pk.none) throw { code: pk.none }; var eng = N.makeEngine(pk.id), sv = nvSaved(); NV.st = T('جارٍ تحميل الصوت…', 'Loading voice…'); render(); return eng.load().then(function () { var vl = eng.voiceList(), vo = vl.filter(function (v) { return v.id === sv.v; })[0] || vl[0]; return eng.synth(NT_SAMPLE[lang] || NT_SAMPLE.en, { voice: vo.id, speed: 1, first: true }); }); }).then(function (r) {
+    NV.st = T('جارٍ تحميل الصوت…', 'Loading voice…'); render();
+    N.glue.prepare(lang).then(function (x) { return x.eng.synth(NT_SAMPLE[lang] || NT_SAMPLE.en, { voice: x.voice, speed: 1, first: true }); }).then(function (r) {
       NV.st = ''; render(); var b = NV.ctx.createBuffer(1, r.pcm.length, r.sr); b.copyToChannel(r.pcm, 0); var s = NV.ctx.createBufferSource(); s.buffer = b; s.connect(NV.ctx.destination); s.start();
-    }).catch(function (e) { NV.st = ''; NV.msg = e && e.code === 'nopack' ? T('حزمة الصوت لهذه اللغة غير منزّلة. سيُستخدم صوت المتصفح.', 'The voice pack for this language is not downloaded. The browser voice is used.') : T('تعذّر تشغيل الصوت العصبي. سيُستخدم صوت المتصفح.', 'The neural voice failed. The browser voice is used.'); render(); });
+    }).catch(function (e) { NV.st = ''; NV.msg = T('تعذّر تشغيل الصوت العصبي.', 'The neural voice failed.') + errText(e); render(); });
+  }
+  // ---------- save the book as one audio file (neural voice, or the normal voice where the system can give audio data) ----------
+  function bookTitle() { var t = ''; try { t = (D.title || (window.__LI && window.__LI.title) || '').trim(); } catch (e) {} return t || 'book'; }
+  function exportBook() {
+    if (XP.on) return; collect(); if (!units.length) return; var lang = bookLang(), list = [];
+    for (var i = 0; i < units.length; i++) { var t = ctext(units[i]); if (t) list.push(t); }
+    endSpeak(); XP = { on: true, done: 0, total: list.length, msg: '', ctl: new AbortController(), ok: false, offer: false }; cur = 'L'; render();
+    var sink = null, N = null, tm = 0, k = 0;
+    function soon() { if (tm) return; tm = setTimeout(function () { tm = 0; if (cur === 'L') render(); }, 400); }
+    loadNT().then(function (n) { N = n; return N.exporter.source(lang, { neural: !!G.neural, voice: G.voice, rate: G.rate }); }).then(function (src) {
+      return N.exporter.canAac(src.sr).then(function (r) { return N.exporter.sink(bookTitle(), r ? 'm4a' : 'wav'); }).then(function (sk) {
+        if (!sk) { XP.on = false; XP.msg = T('أُلغي الحفظ.', 'Saving was cancelled.'); render(); return; } sink = sk;
+        return N.exporter.run({ sink: sk, synth: src.synth, signal: XP.ctl.signal, total: list.length, next: function () { return Promise.resolve(k < list.length ? { text: list[k++] } : null); }, onProgress: function (d) { XP.done = d; soon(); } }).then(function (r) {
+          return sk.close(true).then(function () {
+            XP.on = false; XP.ok = !r.partial; var where = sk.path ? ' ' + sk.path : '';
+            XP.msg = r.partial ? T('الملف الصوتي غير مكتمل: توقف عند الجزء', 'The audio file is incomplete: it stopped at part') + ' ' + r.at + '/' + list.length + errText({ message: r.error }) + ' — ' + T('يمكنك المحاولة مرة أخرى.', 'you can try again.') : T('تم حفظ الملف الصوتي:', 'Audio file saved:') + where;
+            if (r.format === 'wav') XP.msg += ' ' + T('هذا الجهاز لا يملك ضاغط صوت، لذلك حُفظ الملف بصيغة WAV (حجمه كبير).', 'This device has no audio compressor, so the file was saved as WAV (large).'); render();
+          });
+        });
+      });
+    }).catch(function (e) {
+      XP.on = false; var c = e && e.code;
+      if (sink) { try { sink.close(false); } catch (x) {} }
+      XP.msg = c === 'abort' ? T('أُلغي الحفظ.', 'Saving was cancelled.') : c === 'nosource' ? T('هذا الجهاز لا يستطيع حفظ الصوت العادي كملف. فعّل الصوت العصبي لحفظ الكتاب.', 'This device cannot save the normal voice as an audio file. Turn on the neural voice to save the book.') : c === 'empty' ? T('لم يُنتَج أي صوت لهذا الكتاب.', 'No sound was produced for this book.') : (c === 'nolang' || c === 'nopack') ? T('لا يوجد صوت عصبي منزّل للغة هذا الكتاب.', 'No neural voice is downloaded for this book language.') : T('تعذّر إنشاء الملف الصوتي.', 'The audio file could not be made.') + errText(e);
+      render();
+    });
   }
   function panelN() {
     var h = '<h4>' + T('الصوت العصبي (اختياري)', 'Neural voice (optional)') + '</h4><div class="hint">' + T('يعمل على جهازك بعد تنزيل حزمة صوت. يبقى صوت المتصفح هو الأساس.', 'Runs on your device after you download a voice pack. The browser voice stays the default.') + '</div>';
     h += '<div class="row" style="margin-top:6px">' + chip('nvtog', '1', T('استخدام الصوت العصبي', 'Use neural voice') + ': ' + (G.neural ? T('تشغيل', 'On') : T('إيقاف', 'Off')), !!G.neural) + '</div>';
     if (NV.st) h += '<div class="hint" role="status">' + NV.st + '</div>';
-    if (NV.msg) h += '<div class="hint" role="alert" style="color:#b3261e">' + NV.msg + (NV.bits.err ? ' (' + NV.bits.err.replace(/[<&]/g, '') + ')' : '') + '</div>';
-    if (!NV.N) { if (!NV.ld) loadNT().then(function () { render(); }, function () { NV.msg = T('تعذّر تشغيل الصوت العصبي. سيُستخدم صوت المتصفح.', 'The neural voice failed. The browser voice is used.'); render(); }); return h + '<div class="hint">' + T('جارٍ تحميل الصوت…', 'Loading voice…') + '</div>'; }
-    var N = NV.N, lang = bookLang(), ids = N.langPacks[lang] || [], sv = nvSaved(), defs = N.packDefs();
+    if (NV.msg) h += '<div class="hint" role="alert" style="color:#b3261e">' + NV.msg + '</div>';
+    if (!NV.N) { loadNT().then(function () { render(); }, function (e) { NV.msg = T('تعذّر تشغيل الصوت العصبي.', 'The neural voice failed.') + errText(e); render(); }); h += '<div class="hint">' + T('جارٍ تحميل الصوت…', 'Loading voice…') + '</div>'; return h + panelX(); }
+    var N = NV.N, lang = bookLang(), ids = N.langPacks[lang] || [];
     h += '<h4>' + T('لغة الكتاب', 'Book language') + ': ' + LANG_NAME[lang] + '</h4>';
-    if (!ids.length) return h + '<div class="hint">' + T('لا يوجد صوت عصبي للغة هذا الكتاب. سيُستخدم صوت المتصفح.', 'No neural voice exists for this book language. The browser voice is used.') + '</div>';
-    var instIds = ids.filter(function (id) { return NV.inst[id]; }), cp = instIds.indexOf(sv.p) >= 0 ? sv.p : instIds[0];
+    if (!ids.length) return h + '<div class="hint">' + T('لا يوجد صوت عصبي للغة هذا الكتاب. سيُستخدم صوت المتصفح.', 'No neural voice exists for this book language. The browser voice is used.') + '</div>' + panelX();
     ids.forEach(function (id) {
-      var d = NV.dl[id], mb = (N.packs.size(id) / 1048576).toFixed(1) + ' MB', inst = !!NV.inst[id], line = '<b>' + NT_NAME[id] + '</b> · ' + mb + ' · ';
+      var d = NV.dl[id], mb = (N.packs.size(id) / 1048576).toFixed(1) + ' MB', inst = !!N.glue.installed[id], line = '<b>' + N.glue.NAME[id] + (id === 'arbo-omar' ? ' Omar' : id === 'arbo-nina' ? ' Nina' : '') + '</b> · ' + mb + ' · ';
       line += d && d.on ? T('جارٍ التنزيل', 'Downloading') + ' ' + Math.round(d.done / Math.max(1, d.total) * 100) + '%' : inst ? T('مثبّتة', 'Installed') : T('غير منزّلة', 'Not downloaded');
-      var b = '';
-      if (d && d.on) b = chip('nvcancel', id, T('إلغاء', 'Cancel'), false);
-      else if (!inst) b = chip('nvdl', id, (d && d.err ? T('إعادة المحاولة', 'Retry') : T('تنزيل', 'Download')), false);
-      else b = (ids.length > 1 ? chip('nvpack', id, T('استخدام', 'Use'), id === cp) : '') + chip('nvdel', id, T('حذف', 'Delete'), false);
+      var b = d && d.on ? chip('nvcancel', id, T('إلغاء', 'Cancel'), false) : !inst ? chip('nvdl', id, (d && d.err ? T('إعادة المحاولة', 'Retry') : T('تنزيل', 'Download')), false) : chip('nvdel', id, T('حذف', 'Delete'), false);
       h += '<div class="row" style="margin:4px 0;justify-content:space-between"><span dir="auto">' + line + '</span><span>' + b + '</span></div>';
       if (d && d.err && !d.on) h += '<div class="hint" role="alert" style="color:#b3261e">' + d.err + '</div>';
     });
-    if (cp) {
-      var eng = N.makeEngine(cp), vl = eng.voiceList(), vsel = vl.filter(function (v) { return v.id === sv.v; })[0] || vl[0];
-      h += '<h4>' + T('الصوت', 'Voice') + '</h4><div class="row"><select data-a="nvvoice">' + vl.map(function (v, i) { var g = v.g === 'f' ? T('أنثى', 'Female') : v.g === 'm' ? T('ذكر', 'Male') : T('نوع الصوت غير مذكور', 'Voice type not stated'); var nm = v.st ? T('الصوت', 'Voice') + ' ' + (i + 1) : v.n; return '<option value="' + v.id + '"' + (v.id === vsel.id ? ' selected' : '') + '>' + nm + ' — ' + g + '</option>'; }).join('') + '</select>' + chip('nvprev', '1', T('تجربة', 'Preview'), false) + '</div>';
-      h += '<div class="hint">' + (cp.indexOf('arbo') === 0 ? T('هذا الصوت يظلّل الجملة الجارية فقط.', 'This voice highlights the current sentence only.') : T('تُظلَّل الجملة الجارية والكلمة الجارية.', 'The current sentence and word are highlighted.')) + '</div>';
+    var opts = N.glue.options(lang), sel = N.glue.pick(lang);
+    if (sel) {
+      h += '<h4>' + T('الصوت', 'Voice') + '</h4><div class="row"><select data-a="nvvoice">' + opts.map(function (o) { return '<option value="' + o.val + '"' + (o.val === sel.val ? ' selected' : '') + '>' + N.glue.label(o, T) + '</option>'; }).join('') + '</select>' + chip('nvprev', '1', T('تجربة', 'Preview'), false) + '</div>';
+      h += '<div class="hint">' + (sel.pack.indexOf('arbo') === 0 ? T('هذا الصوت يظلّل الجملة الجارية فقط.', 'This voice highlights the current sentence only.') : T('تُظلَّل الجملة الجارية والكلمة الجارية.', 'The current sentence and word are highlighted.')) + '</div>';
     }
+    return h + panelX();
+  }
+  function panelX() {
+    var h = '<h4>' + T('حفظ الكتاب كملف صوتي', 'Save the book as an audio file') + '</h4>';
+    if (XP.offer) h += '<div class="hint" role="status">' + T('انتهت قراءة الكتاب كاملًا. يمكنك الآن حفظه كملف صوتي.', 'The whole book has been read. You can now save it as an audio file.') + '</div>';
+    if (XP.on) h += '<div class="row" style="justify-content:space-between"><span>' + T('جارٍ تجهيز الملف الصوتي', 'Preparing the audio file') + ' ' + XP.done + ' / ' + XP.total + ' (' + Math.round(XP.done / Math.max(1, XP.total) * 100) + '%)</span>' + chip('xpcancel', '1', T('إلغاء', 'Cancel'), false) + '</div>';
+    else h += '<div class="row">' + chip('xpgo', '1', (XP.msg && !XP.ok ? T('إعادة المحاولة', 'Retry') : T('حفظ الكتاب كملف صوتي', 'Save the book as an audio file')), !!XP.offer) + '</div>';
+    if (XP.msg) h += '<div class="hint" role="' + (XP.ok ? 'status' : 'alert') + '" dir="auto"' + (XP.ok ? '' : ' style="color:#b3261e"') + '>' + XP.msg + '</div>';
     return h;
   }
   window.addEventListener('pagehide', function () { neuralStop(); });
+  if (G.neural) setTimeout(function () { collect(); if (units.length) loadNT().then(function (N) { N.glue.warm(bookLang()); }, function () {}); }, 2500);
   function startSpeak(from) { collect(); neuralStop(); if (G.neural && units.length) startNeural(from); else startBrowser(from); }
   function startBrowser(from) {
     if (!SSf()) { alert(T('القراءة الصوتية غير متاحة على هذا الجهاز', 'Text to speech is not available on this device')); return; }
@@ -451,11 +480,12 @@
   function act(a, v) {
     if (a === 'splay' && S.on && S.neural) { if (S.paused) { S.paused = false; NV.pl && NV.pl.resume(); } else { S.paused = true; NV.pl && NV.pl.pause(); } render(); return; }
     if (a === 'nvtog') { G.neural = !G.neural; saveG(); if (!G.neural && S.neural) { var at = S.i; endSpeak(); } render(); return; }
-    if (a === 'nvpack') { nvSave({ p: v }); render(); return; }
+    if (a === 'xpgo') { exportBook(); return; }
+    if (a === 'xpcancel') { if (XP.ctl) XP.ctl.abort(); return; }
     if (a === 'nvdl') { nvDownload(v); return; }
     if (a === 'nvcancel') { var dd = NV.dl[v]; if (dd && dd.ctl) dd.ctl.abort(); return; }
     if (a === 'nvdel') { nvDelete(v); return; }
-    if (a === 'nvvoice') { nvSave({ v: v }); if (S.neural && NV.pl) NV.pl.setVoice(v); return; }
+    if (a === 'nvvoice') { if (!v || !NV.N) return; NV.N.glue.setSel(bookLang(), v); if (S.neural && NV.pl) startNeural(NV.pl.pos().i); else render(); return; }
     if (a === 'nvprev') { nvPreview(); return; }
     if (a === 'splay') { if (!S.on) { var u = selUnit(); startSpeak(u >= 0 ? u : firstVisible()); } else if (S.paused) { S.paused = false; S.tok++; cancelSpeech(); speakUnit(S.i, S.k); } else { S.paused = true; S.tok++; cancelSpeech(); } render(); return; }
     if (a === 'sstop') { endSpeak(); return; }

@@ -1,5 +1,12 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('liDesk', {
+  ntFetch: (url) => ipcRenderer.invoke('nt:fetch', String(url)),
+  expOpen: (name, ext) => ipcRenderer.invoke('exp:open', String(name || ''), String(ext || 'm4a')),
+  expWrite: (id, u8) => ipcRenderer.invoke('exp:write', id, u8),
+  expPatch: (id, pos, u8) => ipcRenderer.invoke('exp:patch', id, pos, u8),
+  expClose: (id, ok) => ipcRenderer.invoke('exp:close', id, !!ok),
+  sapiVoices: () => ipcRenderer.invoke('sapi:voices'),
+  sapiSynth: (text, voice, rate, lang) => ipcRenderer.invoke('sapi:synth', String(text), String(voice || ''), +rate || 1, String(lang || '')),
   translate: (id, text, src, tgt, online, hq, acc) => ipcRenderer.send('tr:go', id, text, src, tgt, !!online, !!hq, !!acc),
   installPairs: (id, spec) => ipcRenderer.send('tr:install', String(id), spec),
   pairInfo: () => ipcRenderer.invoke('tr:pairs'),

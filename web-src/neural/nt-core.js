@@ -112,9 +112,17 @@
         var bin = atob(r.data), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); prog(u8.length); return u8.buffer;
       });
     }
+    function viaDesk() {
+      return root.liDesk.ntFetch(f.url).then(function (u8) {
+        var b = u8 instanceof ArrayBuffer ? new Uint8Array(u8) : new Uint8Array(u8.buffer ? u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) : u8);
+        if (b.length !== f.size) throw Object.assign(new Error('size ' + b.length + ' != ' + f.size), { code: 'hash' }); prog(b.length); return b.buffer;
+      });
+    }
+    // GitHub release files send no CORS header: the Windows app downloads them in its main process, the phone app through its native HTTP layer
+    if (!f.cors && root.liDesk && root.liDesk.ntFetch) return viaDesk().catch(function (e) { if (e && e.code) throw e; throw Object.assign(e, { code: (navigator.onLine === false) ? 'offline' : 'network' }); });
     if (!f.cors && http && cap.isNativePlatform && cap.isNativePlatform()) return viaNative();
     function get(k) {
-      return fetch(f.url, { signal: signal, cache: 'no-store' }).then(function (r) {
+      return fetch(f.url, { signal: signal }).then(function (r) {
         if (!r.ok && k < 3 && (r.status >= 500 || r.status === 405 || r.status === 429)) return new Promise(function (ok) { setTimeout(ok, 800 * (k + 1)); }).then(function () { return get(k + 1); });
         return r;
       });

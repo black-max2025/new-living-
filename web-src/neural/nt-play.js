@@ -48,10 +48,15 @@
         while (ni < opt.count && ni <= stopAt && nk >= pieces(ni).length) { ni++; nk = 0; }
         if (ni >= opt.count || ni > stopAt) { finished = true; return; }
         if (endT - ctx.currentTime > LEAD) return sleep(150).then(loop);
-        var i = ni, k = nk, p = pieces(i)[k], text = opt.text(i).slice(p.s, p.e), wasFirst = first; nk++; first = false;
-        return Promise.resolve().then(function () { return opt.engine.synth(text, { voice: voice, speed: speed, first: wasFirst }); }).then(function (r) {
+        var i = ni, k = nk, p = pieces(i)[k], wasFirst = first, full = opt.text(i);
+        // the very first piece is kept short so the sound starts sooner; the rest of that sentence becomes the next piece
+        if (wasFirst && p.e - p.s > 110) { var seg = full.slice(p.s, p.s + 90), ct = Math.max(seg.lastIndexOf(', '), seg.lastIndexOf('، '), seg.lastIndexOf('; '), seg.lastIndexOf(': '), seg.lastIndexOf(' ')); if (ct > 35) { var ne = p.s + ct + 1, rs = ne; while (rs < p.e && /\s/.test(full[rs])) rs++; ch[i].splice(k, 1, { s: p.s, e: ne }, { s: rs, e: p.e }); p = ch[i][k]; } }
+        var text = full.slice(p.s, p.e); nk++; first = false;
+        function mk(t) { return Promise.resolve().then(function () { return opt.engine.synth(text, { voice: voice, speed: speed, first: wasFirst }); }).catch(function (e) { if (t < 1 && my === tok) return mk(t + 1); throw e; }); }
+        return mk(0).then(function (r) {
           if (my !== tok) return;
-          if (!r || !r.pcm || !r.pcm.length) throw new Error('empty audio');
+          if (!r || !r.pcm) throw new Error('no audio returned');
+          if (!r.pcm.length) { if (r.empty || !/[\p{L}\p{N}]/u.test(text)) return loop(); throw new Error('empty audio for: ' + text.slice(0, 40)); } // text without anything speakable (punctuation, symbols, other script) is skipped
           var buf = ctx.createBuffer(1, r.pcm.length, r.sr); buf.copyToChannel(r.pcm, 0);
           var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
           var at = Math.max(ctx.currentTime + 0.04, endT), dur = buf.duration, lastP = k === pieces(i).length - 1;
@@ -92,5 +97,48 @@
       ordered: function () { return Q.map(function (q) { return q.i + ':' + q.k; }); }
     };
     return P;
+  };
+
+  // ---------- utterance queue (used by the PDF reader and anything that speaks piece by piece) ----------
+  // speak(text, {start, end, error}) like a speech utterance; pieces are made ahead while the current one plays; cancel() drops everything at once.
+  NT.speaker = function (opt) {
+    var ctx = opt.ctx, eng = opt.engine, voice = opt.voice, speed = opt.speed || 1, vol = opt.vol == null ? 1 : opt.vol, items = [], tok = 0, endT = 0, busy = false, timer = 0, LEAD = 9, dead = false;
+    var gain = ctx.createGain(); gain.gain.value = vol; gain.connect(ctx.destination);
+    function pump(my) {
+      if (busy || my !== tok) return; busy = true;
+      (function loop() {
+        if (my !== tok) { busy = false; return; }
+        var it = null; for (var i = 0; i < items.length; i++) if (items[i].st === 0) { it = items[i]; break; }
+        if (!it) { busy = false; return; }
+        if (endT - ctx.currentTime > LEAD) { busy = false; setTimeout(function () { pump(tok); }, 200); return; }
+        it.st = 1;
+        Promise.resolve().then(function () { return eng.synth(it.text, { voice: voice, speed: speed, first: false }); }).then(function (r) {
+          if (my !== tok) return;
+          if (!r || !r.pcm || !r.pcm.length) { it.st = 3; return; }
+          var buf = ctx.createBuffer(1, r.pcm.length, r.sr); buf.copyToChannel(r.pcm, 0);
+          var src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain); var at = Math.max(ctx.currentTime + 0.04, endT); src.start(at); endT = at + buf.duration + 0.18;
+          it.t0 = at; it.dur = buf.duration; it.src = src; it.st = 2;
+        }, function (e) { if (my !== tok) return; it.st = 4; it.err = e; }).then(loop);
+      })();
+    }
+    function tick() {
+      var t = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+      while (items.length) {
+        var it = items[0];
+        if (it.st === 3) { items.shift(); try { it.cb.start && it.cb.start(); it.cb.end && it.cb.end(); } catch (e) {} continue; }
+        if (it.st === 4) { items.shift(); try { it.cb.error && it.cb.error(it.err); } catch (e) {} continue; }
+        if (it.st === 2) { if (!it.on && t >= it.t0) { it.on = true; try { it.cb.start && it.cb.start(); } catch (e) {} } if (t >= it.t0 + it.dur) { items.shift(); try { it.cb.end && it.cb.end(); } catch (e) {} continue; } }
+        break;
+      }
+      pump(tok);
+    }
+    timer = setInterval(tick, 70);
+    return {
+      speak: function (text, cb) { if (dead) return; items.push({ text: text, cb: cb || {}, st: 0 }); pump(tok); },
+      cancel: function () { tok++; items.forEach(function (i) { try { i.src && i.src.stop(); } catch (e) {} }); items = []; endT = ctx.currentTime; busy = false; },
+      pause: function () { return ctx.suspend(); }, resume: function () { return ctx.resume(); },
+      setVolume: function (v) { vol = v; gain.gain.value = v; }, close: function () { dead = true; this.cancel(); clearInterval(timer); try { gain.disconnect(); } catch (e) {} },
+      pending: function () { return items.length; }
+    };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

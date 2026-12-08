@@ -1340,7 +1340,27 @@
         });
       });
     }
-    function lstop() { LS.on = false; window.__liListening = false; window.__liPrio = {}; LS.wait = null; LS.paused = false; LS.tok++; try { window.speechSynthesis.cancel(); } catch (e) {} lsay(false); lpanel(); }
+    // ---- neural voice in the PDF reader: the same engines, voice choice and loaded models as the book reader (parent.liNtLoad); pieces are queued ahead
+    function nvOn() { return !!gget().neural; }
+    function nstart(lg, G) {
+      return parent.liNtLoad().then(function (N) {
+        return N.glue.prepare(lg).then(function (x) {
+          var AC = window.AudioContext || window.webkitAudioContext; LS.ctx = LS.ctx || new AC(); LS.ctx.resume();
+          N.packs.inUse(x.pack, true); LS.use = x.pack;
+          return { N: N, sp: N.speaker({ ctx: LS.ctx, engine: x.eng, voice: x.voice, speed: G.rate || 1, vol: G.vol == null ? 1 : G.vol }) };
+        });
+      });
+    }
+    function nstop() {
+      var p = LS.nsp; LS.nsp = null; if (p) p.then(function (x) { x.sp.close(); }, function () {});
+      if (LS.use) { try { parent.NT.packs.inUse(LS.use, false); } catch (e) {} LS.use = null; }
+    }
+    function nfail(err, lg, tk, pg) {
+      if (tk !== LS.tok || !LS.on) return; var code = err && err.code;
+      if (code === 'nolang' || code === 'nopack') { LS.nbrowser = true; LS.err = P.nb; lrestart(pg); return; } // said on screen, then the browser voice (never another language's neural voice)
+      var m = P.nf + (err && err.message ? ' (' + String(err.message).slice(0, 120) + ')' : ''); lstop(); try { alert(m); } catch (e) {}
+    }
+    function lstop() { nstop(); LS.on = false; window.__liListening = false; window.__liPrio = {}; LS.wait = null; LS.paused = false; LS.err = ''; LS.tok++; try { window.speechSynthesis.cancel(); } catch (e) {} lsay(false); lpanel(); }
     // Pages are queued ahead (on the phone the whole rest of the document), so reading continues by itself while the page is frozen in the background.
     function lpage(n, tok) {
       var Q = { np: n, out: 0, loading: false, total: 0, start: n }; LS.q = Q;
@@ -1351,13 +1371,26 @@
         if (!LS.on || tok !== LS.tok || Q.loading) return;
         if (Q.np - (Q.cur || Q.start) > LOOK) return;
         if (Q.out >= (Q.slow ? 80 : ((window.LiNative || parent.LiNative) ? 1e6 : 400))) return;
-        if (Q.total && Q.np > Q.total) { if (Q.out <= 0) lstop(); return; }
+        if (Q.total && Q.np > Q.total) { if (Q.out <= 0) { lstop(); LS.offer = true; LS.xmsg = ''; lpanel(); } return; }
         Q.loading = true; var t0 = Date.now(), tm = setInterval(function () { if (!Q.loading || !LS.on || tok !== LS.tok) { clearInterval(tm); return; } LS.wait = { n: Q.np, s: Math.round((Date.now() - t0) / 1000) }; lpanel(); }, 1000);
         getDoc().then(function (d) { Q.total = d.numPages; if (Q.np > d.numPages) return ''; return ptext(Q.np); }).then(function (t) {
           Q.loading = false; LS.wait = null; if (Date.now() - t0 > 500) Q.slow = true; if (!LS.on || tok !== LS.tok) return;
           var pn = Q.np; Q.np++;
           if (!t) { LS.note = { n: pn, at: Date.now() }; lpanel(); top(); return; }
           var cs = lchunks(t), lg = llang(t), G = {}; try { G = JSON.parse(parent.localStorage.getItem('li-dock') || '{}') || {}; } catch (e) {}
+          if (G.neural && !LS.nbrowser) {
+            LS.lg = lg; if (!Q.nsp) { Q.nsp = nstart(lg, G); LS.nsp = Q.nsp; }
+            var tk = tok, pg = pn;
+            Q.nsp.then(function (x) {
+              if (!LS.on || tk !== LS.tok) return;
+              cs.forEach(function (c, k) {
+                var fin = false; Q.out++;
+                var dn = function () { if (fin) return; fin = true; Q.out--; if (!LS.on || tk !== LS.tok) return; top(); };
+                x.sp.speak(c, { start: function () { if (k === 0 && LS.on && tk === LS.tok) { LS.cur = Q.cur = pg; lpanel(); try { window.__pgo && window.__pgo(pg); } catch (e) {} top(); } }, end: dn, error: function (e) { fin = true; Q.out--; nfail(e, lg, tk, pg); } });
+              });
+            }, function (e) { nfail(e, lg, tk, pg); });
+            top(); return;
+          }
           cs.forEach(function (c, k) {
             var TP = parent.liTtsPrep || window.liTtsPrep, cl = TP ? TP.lang(c, lg) : lg, u = new SpeechSynthesisUtterance(c); u.__g = 'p' + pn; u.lang = cl === 'ar' ? 'ar-SA' : cl; u.rate = G.rate || 1; u.volume = (G.vol == null ? 1 : G.vol); LS.lg = lg;
             try { var all = window.speechSynthesis.getVoices() || [], pick; if (TP) pick = TP.pickVoice(all, cl, G.voice); else { var vs = all.filter(function (v) { return (v.lang || '').toLowerCase().indexOf(lg) === 0; }); pick = vs.filter(function (v) { return v.name === G.voice; })[0] || vs[0]; } if (pick) { u.voice = pick; u.lang = pick.lang; } } catch (e) {}
@@ -1375,12 +1408,12 @@
     window.__liPdfStop = function () { if (LS.on) lstop(); };
     window.__liPtext = ptext;
     // ---- player: entry button + control panel (play/pause, previous/next page, speed, volume, voice), like the book reader's dock
-    var PL = { en: { l: 'Listen', pp: 'Play / pause', pv: 'Previous page', nx: 'Next page', sp: 'Speed', vo: 'Volume', vc: 'Voice', x: 'Stop', pg: 'Page', au: 'Automatic', nv: 'No voice for this language is installed on this device. Add one in the system speech settings.', prep: 'Reading the text of page #…', nt: 'Page # has no readable text — skipped', toh: 'Convert to an HTML book (faster, better listening)', mn: 'Minimize', mx: 'Expand' },
-      ar: { l: 'استماع', pp: 'تشغيل / إيقاف مؤقت', pv: 'الصفحة السابقة', nx: 'الصفحة التالية', sp: 'السرعة', vo: 'مستوى الصوت', vc: 'الصوت', x: 'إيقاف', pg: 'الصفحة', au: 'تلقائي', nv: 'لا يوجد صوت لهذه اللغة على هذا الجهاز. أضف صوتًا من إعدادات النطق في النظام.', prep: 'جارٍ قراءة نص الصفحة #…', nt: 'الصفحة # بلا نص مقروء — تم تخطيها', toh: 'تحويل إلى كتاب HTML (استماع أسرع وأدق)', mn: 'تصغير', mx: 'تكبير' },
-      fr: { l: 'Écouter', pp: 'Lecture / pause', pv: 'Page précédente', nx: 'Page suivante', sp: 'Vitesse', vo: 'Volume', vc: 'Voix', x: 'Arrêter', pg: 'Page', au: 'Automatique', nv: 'Aucune voix pour cette langue n’est installée. Ajoutez-en une dans les paramètres vocaux du système.', prep: 'Lecture du texte de la page #…', nt: 'La page # n’a pas de texte lisible — ignorée', toh: 'Convertir en livre HTML (écoute plus rapide et plus précise)', mn: 'Réduire', mx: 'Agrandir' },
-      es: { l: 'Escuchar', pp: 'Reproducir / pausa', pv: 'Página anterior', nx: 'Página siguiente', sp: 'Velocidad', vo: 'Volumen', vc: 'Voz', x: 'Detener', pg: 'Página', au: 'Automático', nv: 'No hay una voz instalada para este idioma. Añade una en los ajustes de voz del sistema.', prep: 'Leyendo el texto de la página #…', nt: 'La página # no tiene texto legible — omitida', toh: 'Convertir en libro HTML (escucha más rápida y precisa)', mn: 'Minimizar', mx: 'Ampliar' },
-      it: { l: 'Ascolta', pp: 'Riproduci / pausa', pv: 'Pagina precedente', nx: 'Pagina successiva', sp: 'Velocità', vo: 'Volume', vc: 'Voce', x: 'Ferma', pg: 'Pagina', au: 'Automatico', nv: 'Nessuna voce installata per questa lingua. Aggiungine una nelle impostazioni vocali del sistema.', prep: 'Lettura del testo della pagina #…', nt: 'La pagina # non ha testo leggibile — saltata', toh: 'Converti in libro HTML (ascolto più rapido e preciso)', mn: 'Riduci', mx: 'Espandi' },
-      id: { l: 'Dengarkan', pp: 'Putar / jeda', pv: 'Halaman sebelumnya', nx: 'Halaman berikutnya', sp: 'Kecepatan', vo: 'Volume', vc: 'Suara', x: 'Berhenti', pg: 'Halaman', au: 'Otomatis', nv: 'Belum ada suara untuk bahasa ini di perangkat. Tambahkan di pengaturan suara sistem.', prep: 'Membaca teks halaman #…', nt: 'Halaman # tidak memiliki teks yang terbaca — dilewati', toh: 'Ubah ke buku HTML (mendengarkan lebih cepat dan akurat)', mn: 'Perkecil', mx: 'Perbesar' } };
+    var PL = { en: { l: 'Listen', pp: 'Play / pause', pv: 'Previous page', nx: 'Next page', sp: 'Speed', vo: 'Volume', vc: 'Voice', x: 'Stop', pg: 'Page', au: 'Automatic', nv: 'No voice for this language is installed on this device. Add one in the system speech settings.', prep: 'Reading the text of page #…', nt: 'Page # has no readable text — skipped', toh: 'Convert to an HTML book (faster, better listening)', mn: 'Minimize', mx: 'Expand', nvl: 'Neural voice', nvd: 'Download voice', sv: 'Save the book as an audio file', xp: 'Preparing the audio file — page #', xd: 'Audio file saved', xf: 'The audio file could not be made', xc: 'Saving was cancelled', xn: 'This device cannot save the normal voice as an audio file. Turn on the neural voice.', nf: 'The neural voice failed. Reading stopped.', nb: 'No neural voice is ready for this language; the browser voice is used.', nl: 'Loading voice…', dlq: 'Download the voice pack? Size:', dlf: 'Download failed.', xs: 'Cancel saving' },
+      ar: { l: 'استماع', pp: 'تشغيل / إيقاف مؤقت', pv: 'الصفحة السابقة', nx: 'الصفحة التالية', sp: 'السرعة', vo: 'مستوى الصوت', vc: 'الصوت', x: 'إيقاف', pg: 'الصفحة', au: 'تلقائي', nv: 'لا يوجد صوت لهذه اللغة على هذا الجهاز. أضف صوتًا من إعدادات النطق في النظام.', prep: 'جارٍ قراءة نص الصفحة #…', nt: 'الصفحة # بلا نص مقروء — تم تخطيها', toh: 'تحويل إلى كتاب HTML (استماع أسرع وأدق)', mn: 'تصغير', mx: 'تكبير', nvl: 'الصوت العصبي', nvd: 'تنزيل الصوت', sv: 'حفظ الكتاب كملف صوتي', xp: 'جارٍ تجهيز الملف الصوتي — الصفحة #', xd: 'تم حفظ الملف الصوتي', xf: 'تعذّر إنشاء الملف الصوتي', xc: 'أُلغي الحفظ', xn: 'هذا الجهاز لا يستطيع حفظ الصوت العادي كملف. فعّل الصوت العصبي.', nf: 'تعذّر تشغيل الصوت العصبي. توقفت القراءة.', nb: 'لا يوجد صوت عصبي جاهز لهذه اللغة؛ سيُستخدم صوت المتصفح.', nl: 'جارٍ تحميل الصوت…', dlq: 'هل تريد تنزيل حزمة الصوت؟ الحجم:', dlf: 'فشل التنزيل.', xs: 'إلغاء الحفظ' },
+      fr: { l: 'Écouter', pp: 'Lecture / pause', pv: 'Page précédente', nx: 'Page suivante', sp: 'Vitesse', vo: 'Volume', vc: 'Voix', x: 'Arrêter', pg: 'Page', au: 'Automatique', nv: 'Aucune voix pour cette langue n’est installée. Ajoutez-en une dans les paramètres vocaux du système.', prep: 'Lecture du texte de la page #…', nt: 'La page # n’a pas de texte lisible — ignorée', toh: 'Convertir en livre HTML (écoute plus rapide et plus précise)', mn: 'Réduire', mx: 'Agrandir', nvl: 'Voix neuronale', nvd: 'Télécharger la voix', sv: 'Enregistrer le livre en fichier audio', xp: 'Préparation du fichier audio — page #', xd: 'Fichier audio enregistré', xf: 'Le fichier audio n’a pas pu être créé', xc: 'Enregistrement annulé', xn: 'Cet appareil ne peut pas enregistrer la voix normale en fichier audio. Activez la voix neuronale.', nf: 'La voix neuronale a échoué. Lecture arrêtée.', nb: 'Aucune voix neuronale n’est prête pour cette langue ; la voix du navigateur est utilisée.', nl: 'Chargement de la voix…', dlq: 'Télécharger le pack vocal ? Taille :', dlf: 'Échec du téléchargement.', xs: 'Annuler l’enregistrement' },
+      es: { l: 'Escuchar', pp: 'Reproducir / pausa', pv: 'Página anterior', nx: 'Página siguiente', sp: 'Velocidad', vo: 'Volumen', vc: 'Voz', x: 'Detener', pg: 'Página', au: 'Automático', nv: 'No hay una voz instalada para este idioma. Añade una en los ajustes de voz del sistema.', prep: 'Leyendo el texto de la página #…', nt: 'La página # no tiene texto legible — omitida', toh: 'Convertir en libro HTML (escucha más rápida y precisa)', mn: 'Minimizar', mx: 'Ampliar', nvl: 'Voz neuronal', nvd: 'Descargar la voz', sv: 'Guardar el libro como archivo de audio', xp: 'Preparando el archivo de audio — página #', xd: 'Archivo de audio guardado', xf: 'No se pudo crear el archivo de audio', xc: 'Se canceló el guardado', xn: 'Este dispositivo no puede guardar la voz normal como archivo de audio. Active la voz neuronal.', nf: 'La voz neuronal falló. Lectura detenida.', nb: 'No hay una voz neuronal lista para este idioma; se usa la voz del navegador.', nl: 'Cargando la voz…', dlq: '¿Descargar el paquete de voz? Tamaño:', dlf: 'Descarga fallida.', xs: 'Cancelar el guardado' },
+      it: { l: 'Ascolta', pp: 'Riproduci / pausa', pv: 'Pagina precedente', nx: 'Pagina successiva', sp: 'Velocità', vo: 'Volume', vc: 'Voce', x: 'Ferma', pg: 'Pagina', au: 'Automatico', nv: 'Nessuna voce installata per questa lingua. Aggiungine una nelle impostazioni vocali del sistema.', prep: 'Lettura del testo della pagina #…', nt: 'La pagina # non ha testo leggibile — saltata', toh: 'Converti in libro HTML (ascolto più rapido e preciso)', mn: 'Riduci', mx: 'Espandi', nvl: 'Voce neurale', nvd: 'Scarica la voce', sv: 'Salva il libro come file audio', xp: 'Preparazione del file audio — pagina #', xd: 'File audio salvato', xf: 'Non è stato possibile creare il file audio', xc: 'Salvataggio annullato', xn: 'Questo dispositivo non può salvare la voce normale come file audio. Attiva la voce neurale.', nf: 'La voce neurale non è riuscita. Lettura interrotta.', nb: 'Nessuna voce neurale è pronta per questa lingua; viene usata la voce del browser.', nl: 'Caricamento della voce…', dlq: 'Scaricare il pacchetto vocale? Dimensione:', dlf: 'Download non riuscito.', xs: 'Annulla il salvataggio' },
+      id: { l: 'Dengarkan', pp: 'Putar / jeda', pv: 'Halaman sebelumnya', nx: 'Halaman berikutnya', sp: 'Kecepatan', vo: 'Volume', vc: 'Suara', x: 'Berhenti', pg: 'Halaman', au: 'Otomatis', nv: 'Belum ada suara untuk bahasa ini di perangkat. Tambahkan di pengaturan suara sistem.', prep: 'Membaca teks halaman #…', nt: 'Halaman # tidak memiliki teks yang terbaca — dilewati', toh: 'Ubah ke buku HTML (mendengarkan lebih cepat dan akurat)', mn: 'Perkecil', mx: 'Perbesar', nvl: 'Suara neural', nvd: 'Unduh suara', sv: 'Simpan buku sebagai berkas audio', xp: 'Menyiapkan berkas audio — halaman #', xd: 'Berkas audio disimpan', xf: 'Berkas audio tidak dapat dibuat', xc: 'Penyimpanan dibatalkan', xn: 'Perangkat ini tidak dapat menyimpan suara biasa sebagai berkas audio. Aktifkan suara neural.', nf: 'Suara neural gagal. Pembacaan dihentikan.', nb: 'Belum ada suara neural yang siap untuk bahasa ini; suara peramban digunakan.', nl: 'Memuat suara…', dlq: 'Unduh paket suara? Ukuran:', dlf: 'Unduhan gagal.', xs: 'Batalkan penyimpanan' } };
     var P = PL[UI] || PL.en;
     var lb = document.createElement('button'); lb.type = 'button'; lb.id = 'li-pl-btn'; lb.className = 'lix'; lb.title = P.l; lb.setAttribute('aria-label', P.l); lb.innerHTML = IC.sp; ui.insertBefore(lb, btn.nextSibling);
     var pn = document.createElement('div'); pn.id = 'li-pl'; pn.setAttribute('translate', 'no'); pn.style.direction = UI === 'ar' ? 'rtl' : 'ltr';
@@ -1391,12 +1424,18 @@
       + '<div data-r="st" style="display:none;margin-top:8px;font-size:12px;line-height:1.5;text-align:center;opacity:.9"></div><button type="button" data-a="html" style="display:none;width:100%;margin-top:6px;padding:8px 10px;border-radius:12px;border:0;background:var(--lx-soft);color:var(--lx-fg);font:600 12px system-ui,sans-serif;cursor:pointer">' + P.toh + '</button>'
       + '<label class="rw"><span>' + P.sp + '</span><input data-r="sp" type="range" min="0.6" max="2" step="0.1"><b data-r="spv"></b></label>'
       + '<label class="rw"><span>' + P.vo + '</span><input data-r="vo" type="range" min="0" max="1" step="0.05"><b data-r="vov"></b></label>'
+      + '<label class="rw"><span>' + P.nvl + '</span><input data-r="nvt" type="checkbox"></label><button type="button" data-a="nvd" style="display:none;width:100%;margin-top:6px;padding:8px 10px;border-radius:12px;border:0;background:var(--lx-soft);color:var(--lx-fg);font:600 12px system-ui,sans-serif;cursor:pointer"></button>'
+      + '<button type="button" data-a="sv" style="display:none;width:100%;margin-top:6px;padding:8px 10px;border-radius:12px;border:0;background:var(--lx-soft);color:var(--lx-fg);font:600 12px system-ui,sans-serif;cursor:pointer;display:block">' + P.sv + '</button>'
       + '<label class="rw"><span>' + P.vc + '</span><select data-r="vc"></select></label><div data-r="nv" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(176,60,40,.12);font-size:12px;line-height:1.5">' + P.nv + '</div>';
     document.body.appendChild(pn);
     function gset(k, v) { var G = {}; try { G = JSON.parse(parent.localStorage.getItem('li-dock') || '{}') || {}; } catch (e) {} G[k] = v; try { parent.localStorage.setItem('li-dock', JSON.stringify(G)); } catch (e) {} }
     function gget() { var G = {}; try { G = JSON.parse(parent.localStorage.getItem('li-dock') || '{}') || {}; } catch (e) {} return G; }
     function q(r) { return pn.querySelector('[data-r="' + r + '"]'); }
     function fillVoices() {
+      var Gv = gget(); if (Gv.neural && parent.NT && parent.NT.glue && LS.lg) {
+        var NN = parent.NT, op = NN.glue.options(LS.lg), sl0 = q('vc'), TT = function (a, e) { return UI === 'ar' ? a : e; };
+        if (op.length) { var k0 = 'n|' + LS.lg + '|' + op.map(function (o) { return o.val; }).join(','); if (sl0.__k !== k0) { sl0.innerHTML = ''; op.forEach(function (o) { var x = document.createElement('option'); x.value = o.val; x.textContent = NN.glue.label(o, TT); sl0.appendChild(x); }); sl0.__k = k0; } sl0.value = NN.glue.pick(LS.lg).val; q('nv').style.display = 'none'; return; }
+      }
       var sel = q('vc'), G = gget(), vs = []; try { vs = window.speechSynthesis.getVoices() || []; } catch (e) {}
       var f = LS.lg ? vs.filter(function (v) { return (v.lang || '').toLowerCase().indexOf(LS.lg) === 0; }) : []; if (!f.length) f = vs;
       q('nv').style.display = (vs.length && LS.lg && !vs.some(function (v) { return (v.lang || '').toLowerCase().indexOf(LS.lg) === 0; })) ? 'block' : 'none'; var key = f.map(function (v) { return v.name; }).join('|'); if (sel.__k === key) { sel.value = G.voice || ''; return; } sel.__k = key;
@@ -1405,24 +1444,43 @@
     }
     function lpanel() {
       lb.classList.toggle('live', !!LS.on && !LS.paused); lb.classList.toggle('on', !!LS.on);
-      if (!LS.on) { pn.classList.remove('mini'); pn.style.display = 'none'; return; }
+      if (!LS.on && !LS.xp && !LS.offer) { pn.classList.remove('mini'); pn.style.display = 'none'; return; }
       pn.style.display = 'block'; pn.classList.toggle('mini', mini); var G = gget(), hx = pn.querySelector('.hx'); hx.innerHTML = mini ? IC.mx : IC.mn; hx.title = mini ? P.mx : P.mn;
       q('sp').value = G.rate || 1; q('spv').textContent = (+(G.rate || 1)).toFixed(1) + '×'; q('vo').value = G.vol == null ? 1 : G.vol; q('vov').textContent = Math.round((G.vol == null ? 1 : G.vol) * 100) + '%';
       q('pg').textContent = P.pg + ' ' + (LS.cur || '') + (LS.q && LS.q.total ? ' / ' + LS.q.total : '') + (LS.q && LS.q.loading && LS.on && !LS.paused ? '  …' : ''); pn.querySelector('[data-a="pp"]').innerHTML = LS.paused ? IC.pl : IC.pa; if (!mini) fillVoices();
       var stE = q('st'), hb = pn.querySelector('[data-a="html"]'), w = LS.wait, nt = LS.note && Date.now() - LS.note.at < 6000 ? LS.note : null;
-      stE.style.display = (w || nt) ? 'block' : 'none'; stE.textContent = w ? P.prep.replace('#', w.n) + (w.s > 2 ? ' · ' + w.s + 's' : '') : (nt ? P.nt.replace('#', nt.n) : ''); hb.style.display = (w && w.s > 40) ? 'block' : 'none';
+      var er = LS.xmsg || LS.err; stE.style.display = (w || nt || er) ? 'block' : 'none'; stE.textContent = er ? er : (w ? P.prep.replace('#', w.n) + (w.s > 2 ? ' · ' + w.s + 's' : '') : (nt ? P.nt.replace('#', nt.n) : ''));
+      var svb = pn.querySelector('[data-a="sv"]'); if (svb) svb.textContent = LS.xp ? P.xs : P.sv; var nvt = pn.querySelector('[data-r="nvt"]'); if (nvt) nvt.checked = nvOn(); var nvd = pn.querySelector('[data-a="nvd"]'); if (nvd) { var NN = parent.NT, pk = NN && NN.glue && LS.lg && (NN.langPacks[LS.lg] || [])[0]; var need = nvOn() && pk && !NN.glue.options(LS.lg).length && !LS.dl; nvd.style.display = need ? 'block' : 'none'; if (need) nvd.textContent = P.nvd + ' (' + (NN.packs.size(pk) / 1048576).toFixed(1) + ' MB)'; } hb.style.display = (w && w.s > 40) ? 'block' : 'none';
     }
-    function lrestart(n) { if (!LS.on) return; LS.paused = false; var tok = ++LS.tok; try { window.speechSynthesis.cancel(); } catch (e) {} LS.cur = n; lpanel(); setTimeout(function () { if (LS.on && tok === LS.tok) lpage(n, tok); }, 120); }
-    function lstart() { if (LS.on) { lstop(); return; } if (!window.speechSynthesis) return; LS.on = true; window.__liListening = true; mini = false; try { localStorage.setItem('li-pl-mini', '0'); } catch (x) {} LS.paused = false; var tok = ++LS.tok; lsay(true); LS.cur = (window.__pcur && window.__pcur()) || 1; lpanel(); lpage(LS.cur, tok); }
+    function lrestart(n) { if (!LS.on) return; LS.paused = false; var tok = ++LS.tok; nstop(); try { window.speechSynthesis.cancel(); } catch (e) {} LS.cur = n; lpanel(); setTimeout(function () { if (LS.on && tok === LS.tok) lpage(n, tok); }, 120); }
+    function lstart() { if (LS.on) { lstop(); return; } if (!window.speechSynthesis) return; LS.on = true; LS.offer = false; LS.xmsg = ''; LS.err = ''; LS.nbrowser = false; if (nvOn()) { try { var AC0 = window.AudioContext || window.webkitAudioContext; LS.ctx = LS.ctx || new AC0(); LS.ctx.resume(); } catch (x) {} } window.__liListening = true; mini = false; try { localStorage.setItem('li-pl-mini', '0'); } catch (x) {} LS.paused = false; var tok = ++LS.tok; lsay(true); LS.cur = (window.__pcur && window.__pcur()) || 1; lpanel(); lpage(LS.cur, tok); }
     var plt = 0; function plLater(f) { clearTimeout(plt); plt = setTimeout(f, 450); }
     pn.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button[data-a]') : null; if (!b) return; var a = b.getAttribute('data-a'), n = LS.cur || 1;
-      if (a === 'html') { try { parent.postMessage({ liBook: 1, type: 'pdf-to-html', tr: '' }, '*'); } catch (x) {} } else if (a === 'x') lstop(); else if (a === 'mn') { mini = !mini; try { localStorage.setItem('li-pl-mini', mini ? '1' : '0'); } catch (x) {} lpanel(); } else if (a === 'pv') lrestart(Math.max(1, n - 1)); else if (a === 'nx') lrestart(Math.min((LS.q && LS.q.total) || 1e6, n + 1));
-      else if (a === 'pp') { if (LS.paused) lrestart(n); else { LS.paused = true; LS.tok++; try { window.speechSynthesis.cancel(); } catch (x) {} lpanel(); } }
+      if (a === 'html') { try { parent.postMessage({ liBook: 1, type: 'pdf-to-html', tr: '' }, '*'); } catch (x) {} } else if (a === 'sv') pdfExport(); else if (a === 'nvd') nvDl(); else if (a === 'x') { LS.offer = false; LS.xmsg = ''; if (LS.xp) LS.xp.abort(); lstop(); } else if (a === 'mn') { mini = !mini; try { localStorage.setItem('li-pl-mini', mini ? '1' : '0'); } catch (x) {} lpanel(); } else if (a === 'pv') lrestart(Math.max(1, n - 1)); else if (a === 'nx') lrestart(Math.min((LS.q && LS.q.total) || 1e6, n + 1));
+      else if (a === 'pp') { if (LS.paused) lrestart(n); else { LS.paused = true; LS.tok++; nstop(); try { window.speechSynthesis.cancel(); } catch (x) {} lpanel(); } }
     });
     q('sp').addEventListener('input', function () { gset('rate', +this.value); q('spv').textContent = (+this.value).toFixed(1) + '×'; plLater(function () { if (LS.on && !LS.paused) lrestart(LS.cur || 1); }); });
     q('vo').addEventListener('input', function () { gset('vol', +this.value); q('vov').textContent = Math.round(this.value * 100) + '%'; plLater(function () { if (LS.on && !LS.paused) lrestart(LS.cur || 1); }); });
-    q('vc').addEventListener('change', function () { gset('voice', this.value); if (LS.on && !LS.paused) lrestart(LS.cur || 1); });
+    q('vc').addEventListener('change', function () { if (nvOn() && parent.NT && parent.NT.glue && LS.lg && this.value.indexOf('|') > 0) parent.NT.glue.setSel(LS.lg, this.value); else gset('voice', this.value); if (LS.on && !LS.paused) lrestart(LS.cur || 1); });
+    pn.addEventListener('change', function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-r') === 'nvt') { gset('neural', !!t.checked); if (t.checked) { LS.err = P.nl; lpanel(); parent.liNtLoad().then(function () { LS.err = ''; lpanel(); if (LS.on) lrestart(LS.cur || 1); }, function (x) { LS.err = P.nf + ' (' + (x && x.message) + ')'; lpanel(); }); } else { LS.err = ''; if (LS.on) lrestart(LS.cur || 1); else lpanel(); } } });
+    function nvDl() {
+      var N = parent.NT, id = N && LS.lg && (N.langPacks[LS.lg] || [])[0]; if (!id || LS.dl) return; var mb = (N.packs.size(id) / 1048576).toFixed(1) + ' MB'; if (!confirm(P.dlq + ' ' + mb)) return;
+      LS.dl = true; N.packs.install(id, function (a, b) { LS.err = P.nvd + ' ' + Math.round(a / Math.max(1, b) * 100) + '%'; lpanel(); }).then(function () { return N.glue.refresh(); }).then(function () { LS.dl = false; LS.err = ''; lpanel(); if (LS.on) lrestart(LS.cur || 1); }, function (e) { LS.dl = false; LS.err = P.dlf + ' (' + (e && (e.message || e.code)) + ')'; lpanel(); });
+    }
+    function pdfExport() {
+      if (LS.xp) { LS.xp.abort(); return; }
+      var ctl = new AbortController(), Gx = gget(), N = null, sink = null, pg = 1, total = 0, lg = 'en'; LS.xp = ctl; LS.offer = true; LS.xmsg = P.nl; lpanel();
+      var fin = function (m) { LS.xp = null; LS.xmsg = m; lpanel(); };
+      parent.liNtLoad().then(function (n) { N = n; return getDoc(); }).then(function (d) { total = d.numPages; return (function find(i) { if (i > total) return Promise.resolve(''); return ptext(i).then(function (t) { return t ? t : find(i + 1); }); })(1); })
+        .then(function (t0) { lg = llang(t0 || ''); return N.exporter.source(lg, { neural: !!Gx.neural, voice: Gx.voice, rate: Gx.rate }); })
+        .then(function (src) { return N.exporter.canAac(src.sr).then(function (r) { return N.exporter.sink((window.__LI && window.__LI.title) || document.title || 'book', r ? 'm4a' : 'wav'); }).then(function (sk) {
+          if (!sk) { fin(P.xc); return; } sink = sk;
+          return N.exporter.run({ sink: sk, synth: src.synth, signal: ctl.signal, total: total, onProgress: function () {}, next: function () { return (function nx() { if (pg > total) return Promise.resolve(null); var n = pg++; LS.xmsg = P.xp.replace('#', n + ' / ' + total); lpanel(); return ptext(n).then(function (t) { return t ? { text: t } : nx(); }); })(); } })
+            .then(function (r) { return sk.close(true).then(function () { fin(r.partial ? P.xf + ' (' + (r.error || '') + ')' : P.xd + (sk.path ? ': ' + sk.path : '')); }); });
+        }); })
+        .catch(function (e) { if (sink) { try { sink.close(false); } catch (x) {} } var c = e && e.code; fin(c === 'abort' ? P.xc : c === 'nosource' ? P.xn : P.xf + (e && e.message ? ' (' + String(e.message).slice(0, 100) + ')' : '')); });
+    }
     try { window.speechSynthesis.addEventListener('voiceschanged', function () { if (LS.on) fillVoices(); }); } catch (e) {}
     lb.addEventListener('click', function (e) { e.stopPropagation(); if (LS.on && mini) { mini = false; try { localStorage.setItem('li-pl-mini', '0'); } catch (x) {} lpanel(); return; } lstart(); });
     window.__liPdfListen = lstart;

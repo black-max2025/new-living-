@@ -48,6 +48,46 @@ app.whenReady().then(() => {
 });
 
 // ---------- window ----------
+// ---- neural voice packs: GitHub release files have no CORS header, so the main process downloads them (host allow-list) ----
+ipcMain.handle('nt:fetch', async (_e, u) => {
+  const h = new URL(u).hostname;
+  if (!(h === 'github.com' || h.endsWith('.githubusercontent.com') || h === 'huggingface.co' || h.endsWith('.hf.co'))) throw Object.assign(new Error('host not allowed'), { code: 'http' });
+  const r = await net.fetch(u, { redirect: 'follow' });
+  if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { code: 'http' });
+  return new Uint8Array(await r.arrayBuffer());
+});
+// ---- save a book as an audio file: the user picks name and place, the page streams the encoded bytes in ----
+const EXP = new Map(); let expN = 0;
+ipcMain.handle('exp:open', async (_e, name, ext) => {
+  const safe = String(name || 'book').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'book';
+  const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('music'), safe + '.' + ext), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+  if (r.canceled || !r.filePath) return null;
+  const id = 'x' + (++expN); EXP.set(id, { fd: fs.openSync(r.filePath, 'w'), path: r.filePath }); return { id, path: r.filePath };
+});
+ipcMain.handle('exp:write', (_e, id, u8) => { const x = EXP.get(id); if (!x) throw new Error('closed'); fs.writeSync(x.fd, Buffer.from(u8.buffer ? u8 : new Uint8Array(u8))); return true; });
+ipcMain.handle('exp:patch', (_e, id, pos, u8) => { const x = EXP.get(id); if (!x) throw new Error('closed'); fs.writeSync(x.fd, Buffer.from(u8.buffer ? u8 : new Uint8Array(u8)), 0, u8.length, pos); return true; });
+ipcMain.handle('exp:close', (_e, id, ok) => { const x = EXP.get(id); if (!x) return false; try { fs.closeSync(x.fd); } catch (e) {} EXP.delete(id); if (!ok) { try { fs.unlinkSync(x.path); } catch (e) {} } return true; });
+// ---- the normal (browser) voice as audio data: the same Windows speech voices, written to a wave file by the system speech engine ----
+const { execFile } = require('child_process');
+function ps(script, args, input) {
+  return new Promise((res, rej) => {
+    const p = execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script].concat(args || []), { windowsHide: true, maxBuffer: 1 << 26, encoding: 'buffer', timeout: 120000 }, (err, so, se) => err ? rej(new Error(String(se || err.message).slice(0, 200))) : res(so));
+    if (input != null) { p.stdin.end(Buffer.from(input, 'utf8')); }
+  });
+}
+ipcMain.handle('sapi:voices', async () => {
+  try { const o = await ps("Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name + '|' + $_.VoiceInfo.Culture.Name }"); return String(o).split(/\r?\n/).filter(Boolean).map(l => { const a = l.split('|'); return { name: a[0], lang: a[1] }; }); } catch (e) { return []; }
+});
+ipcMain.handle('sapi:synth', async (_e, text, voice, rate, lang) => {
+  const tmp = path.join(os.tmpdir(), 'li-sapi-' + process.pid + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.wav');
+  const sp = Math.max(-10, Math.min(10, Math.round(Math.log2(rate || 1) * 8)));
+  const script = "$t=[Console]::In.ReadToEnd(); Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; $v='" + voice.replace(/'/g, "''") + "'; $l='" + lang.replace(/[^A-Za-z-]/g, '') + "'; $ok=$false; " +
+    "if($v){ foreach($i in $s.GetInstalledVoices()){ if($i.Enabled -and ($v -eq $i.VoiceInfo.Name -or $v.StartsWith($i.VoiceInfo.Name))){ $s.SelectVoice($i.VoiceInfo.Name); $ok=$true; break } } } " +
+    "if(-not $ok -and $l){ foreach($i in $s.GetInstalledVoices()){ if($i.Enabled -and $i.VoiceInfo.Culture.Name.StartsWith($l)){ $s.SelectVoice($i.VoiceInfo.Name); $ok=$true; break } } } " +
+    "if(-not $ok){ [Console]::Error.Write('no voice for language'); exit 3 } $s.Rate=" + sp + "; $s.SetOutputToWaveFile('" + tmp.replace(/'/g, "''") + "'); $s.Speak($t); $s.Dispose()";
+  try { await ps(script, [], text); const b = fs.readFileSync(tmp); try { fs.unlinkSync(tmp); } catch (e) {} return new Uint8Array(b); }
+  catch (e) { try { fs.unlinkSync(tmp); } catch (x) {} throw new Error(e.message); }
+});
 ipcMain.handle('win:fs', () => { if (win) win.setFullScreen(!win.isFullScreen()); });
 // reading aloud must go on when the screen turns off: stop the system from suspending the app while a voice is speaking
 let awakeId = -1;

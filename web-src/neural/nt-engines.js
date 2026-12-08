@@ -25,7 +25,7 @@
     st.synth = function (text, opt) {
       opt = opt || {}; var voice = st.voices[opt.voice] ? opt.voice : NT.voices[lang][0].id, g = G().run(lang, text), ph = g.ph, ids = [0], map = [], i;
       for (i = 0; i < ph.length; i++) { var id = st.vocab[ph[i]]; if (id !== undefined) { map[i] = ids.length; ids.push(id); } else map[i] = -1; }
-      if (ids.length < 2) return Promise.resolve({ pcm: new Float32Array(0), sr: st.sr, words: [], timing: 'phoneme' });
+      if (ids.length < 2) return Promise.resolve({ pcm: new Float32Array(0), sr: st.sr, words: [], timing: 'phoneme', empty: true });
       ids.push(10); ids.push(0);
       var pack = st.voices[voice], row = Math.min(ids.length - 1, pack.length / 256 - 1), style = pack.slice(row * 256, row * 256 + 256);
       return st.session.run({ input_ids: T('int64', i64(ids), [1, ids.length]), style: T('float32', style, [1, 256]), speed: T('float32', new Float32Array([opt.speed || 1]), [1]) }).then(function (o) {
@@ -86,17 +86,22 @@
         });
       }, Promise.resolve()).then(function () { return out; });
     };
+    // Persian / presentation-form letters and marks that books contain are folded to the plain Arabic letters the model knows
+    function arNorm(t) {
+      return t.replace(/\uFDF2/g, 'الله').replace(/[\u0640\u0653-\u0655\u06D6-\u06ED\u200C-\u200F]/g, '').replace(/[\u06CC\u06D2\u06D3]/g, 'ي').replace(/[\u06A9\u06AA]/g, 'ك').replace(/\u06A4/g, 'ف').replace(/\u067E/g, 'ب').replace(/\u0686/g, 'ج').replace(/\u0698/g, 'ز').replace(/\u06AF/g, 'ك')
+        .replace(/[\u06C0\u06C1\u06BE\u06D5]/g, 'ه').replace(/[\u06F0-\u06F9]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0x6F0 + 0x660); });
+    }
     st.synth = function (text, opt) {
       opt = opt || {}; var N = G().N.ar, items = [], re = /\S+/g, m, srcWords = [];
       while ((m = re.exec(text))) {
         var tok = m[0], punct = '', k;
         for (k = tok.length - 1; k >= 0 && !/[\p{L}\p{N}]/u.test(tok[k]); k--) if (NT.ar.PAUSE.indexOf(tok[k]) >= 0) punct = tok[k];
-        var core = tok.replace(/[^ء-ْٰٱ٠-٩\d]/g, ''); if (!core) { if (punct && items.length) items[items.length - 1].punct = items[items.length - 1].punct || punct; continue; }
+        var core = arNorm(tok).replace(/[^ء-ْٰٱ٠-٩\d]/g, ''); if (!core) { if (punct && items.length) items[items.length - 1].punct = items[items.length - 1].punct || punct; continue; }
         var id = srcWords.length; srcWords.push({ s: m.index + tok.search(/[\p{L}\p{N}]/u), e: m.index + tok.length - (function () { var c = 0; for (var q = tok.length - 1; q >= 0 && !/[\p{L}\p{N}]/u.test(tok[q]); q--) c++; return c; })() });
         var parts = /[\d٠-٩]/.test(core) ? G().numWords('ar', core.replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })).join(' ').split(' ') : [core];
         parts.forEach(function (p, pi) { items.push({ w: p, id: id, punct: pi === parts.length - 1 ? punct : '' }); });
       }
-      if (!items.length) return Promise.resolve({ pcm: new Float32Array(0), sr: st.sr, words: [], timing: 'phoneme' });
+      if (!items.length) return Promise.resolve({ pcm: new Float32Array(0), sr: st.sr, words: [], timing: 'phoneme', empty: true });
       var phrases = [], cur = []; items.forEach(function (it) { cur.push(it); if (it.punct) { phrases.push({ items: cur, punct: it.punct }); cur = []; } }); if (cur.length) phrases.push({ items: cur, punct: '' });
       return st.diacritize(phrases.map(function (p) { return p.items.map(function (i) { return i.w; }).join(' '); })).then(function (dia) {
         var ph = phrases.map(function (p, i) { var ws = (dia[i] || '').split(' ').filter(Boolean); if (ws.length !== p.items.length) ws = p.items.map(function (x) { return x.w; }); return { words: ws.map(function (w, j) { return { w: w, id: p.items[j].id }; }), punct: p.punct }; });

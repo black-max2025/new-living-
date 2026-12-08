@@ -76,5 +76,12 @@
     var s = saved && vs.filter(function (v) { return v.name === saved; })[0]; if (s) return s;
     return vs.map(function (v, i) { return [v, rank(v, lg), i]; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; })[0][0];
   }
+  // Loads the neural voice scripts once (into the window that owns this file, so every reader frame shares one set of loaded models)
+  var ntp = null, NT_FILES = ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines', 'nt-play', 'nt-glue', 'nt-export'];
+  root.liNtLoad = function () {
+    if (root.NT && root.NT.glue && root.NT.exporter) return Promise.resolve(root.NT);
+    if (ntp) return ntp;
+    return (ntp = NT_FILES.reduce(function (p, n) { return p.then(function () { return new Promise(function (ok, no) { var s = root.document.createElement('script'); s.src = 'neural/' + n + '.js'; s.onload = ok; s.onerror = function () { no(new Error('load ' + n)); }; root.document.head.appendChild(s); }); }); }, Promise.resolve()).then(function () { return root.NT.glue.refresh().then(function () { return root.NT; }); }, function (e) { ntp = null; throw e; }));
+  };
   root.liTtsPrep = { prepare: prepare, chunks: chunks, lang: lang, pickVoice: pickVoice, rank: rank };
 })(typeof window !== 'undefined' ? window : globalThis);

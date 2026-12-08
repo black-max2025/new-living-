@@ -1,0 +1,148 @@
+/* Save a book as one real audio file.
+   PCM (from a neural engine, or from the system speech engine) -> AAC (WebCodecs) -> M4A written piece by piece to a sink; if this device has no AAC encoder the
+   file is a 16-bit WAV instead (said plainly in the result). Nothing is kept in memory except the small frame table, so long books do not use the memory up. */
+(function (root) {
+  'use strict';
+  var NT = root.NT = root.NT || {}, X = NT.exporter = {};
+  function u32(n) { return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]; }
+  function u16(n) { return [(n >>> 8) & 255, n & 255]; }
+  function str(s) { return Array.prototype.map.call(s, function (c) { return c.charCodeAt(0); }); }
+  function cat(parts) { var n = 0, i; parts.forEach(function (p) { n += p.length; }); var o = new Uint8Array(n), k = 0; parts.forEach(function (p) { o.set(p, k); k += p.length; }); return o; }
+  function box(type, parts) { var body = cat(parts.map(function (p) { return p instanceof Uint8Array ? p : new Uint8Array(p); })); return cat([new Uint8Array(u32(body.length + 8).concat(str(type))), body]); }
+  var Z = function (n) { return new Uint8Array(n); };
+
+  // ---- M4A muxer (one AAC track; mdat first with a 64-bit size patched at the end, moov last) ----
+  function M4A(sink, sr, asc) {
+    var m = { sink: sink, sr: sr, sizes: [], chunks: [], off: 0, cur: [], curBytes: 0, FPC: 20 };
+    var ftyp = box('ftyp', [str('M4A '), u32(0), str('M4A '), str('mp42'), str('isom')]);
+    m.begin = function () { var hdr = new Uint8Array(u32(1).concat(str('mdat'), u32(0), u32(0))); m.mdatPos = ftyp.length; m.off = ftyp.length + 16; return sink.write(ftyp).then(function () { return sink.write(hdr); }); };
+    m.flushChunk = function () { if (!m.cur.length) return Promise.resolve(); var d = cat(m.cur); m.chunks.push({ off: m.off, n: m.cur.length }); m.off += d.length; m.cur = []; return sink.write(d); };
+    m.frame = function (u8) { m.sizes.push(u8.length); m.cur.push(u8); if (m.cur.length >= m.FPC) return m.flushChunk(); return Promise.resolve(); };
+    m.finish = function () {
+      return m.flushChunk().then(function () {
+        var n = m.sizes.length, dur = n * 1024, ms = Math.round(dur / sr * 1000), mdatSize = m.off - m.mdatPos;
+        var mvhd = box('mvhd', [Z(4), u32(0), u32(0), u32(1000), u32(ms), u32(0x10000), u16(0x100), Z(10), new Uint8Array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 0, 0, 0]), Z(24), u32(2)]);
+        var tkhd = box('tkhd', [u32(3), u32(0), u32(0), u32(1), u32(0), u32(ms), Z(8), u16(0), u16(0), u16(0x100), u16(0), new Uint8Array([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 0, 0, 0]), u32(0), u32(0)]);
+        var mdhd = box('mdhd', [u32(0), u32(0), u32(0), u32(sr), u32(dur), u16(0x55c4), u16(0)]);
+        var hdlr = box('hdlr', [u32(0), u32(0), str('soun'), Z(12), new Uint8Array(str('SoundHandler').concat([0]))]);
+        var smhd = box('smhd', [u32(0), u16(0), u16(0)]);
+        var dinf = box('dinf', [box('dref', [u32(0), u32(1), box('url ', [u32(1)])])]);
+        var dsi = Array.prototype.slice.call(new Uint8Array(asc));
+        var dec = [0x40, 0x15].concat([0, 0, 0], u32(0), u32(0), [0x05, dsi.length], dsi);   // object type, stream type, buffer size, max / avg bitrate, decoder specific info
+        var esd = [0x03, 3 + 2 + dec.length + 3, 0, 0, 0, 0x04, dec.length].concat(dec, [0x06, 1, 2]);
+        var esds = box('esds', [u32(0), new Uint8Array(esd)]);
+        var mp4a = box('mp4a', [Z(6), u16(1), Z(8), u16(1), u16(16), u16(0), u16(0), u32(sr * 65536 >>> 0 > 0xFFFFFFFF ? 0 : (sr << 16) >>> 0), esds]);
+        var stsd = box('stsd', [u32(0), u32(1), mp4a]);
+        var stts = box('stts', [u32(0), u32(1), u32(n), u32(1024)]);
+        var sc = [], prev = -1; m.chunks.forEach(function (c, i) { if (c.n !== prev) { sc.push(u32(i + 1), u32(c.n), u32(1)); prev = c.n; } });
+        var stsc = box('stsc', [u32(0), u32(sc.length / 3), cat(sc)]);
+        var szs = new Uint8Array(n * 4); m.sizes.forEach(function (z, i) { szs.set(u32(z), i * 4); });
+        var stsz = box('stsz', [u32(0), u32(0), u32(n), szs]);
+        var co = new Uint8Array(m.chunks.length * 4); m.chunks.forEach(function (c, i) { co.set(u32(c.off), i * 4); });
+        var stco = box('stco', [u32(0), u32(m.chunks.length), co]);
+        var stbl = box('stbl', [stsd, stts, stsc, stsz, stco]), minf = box('minf', [smhd, dinf, stbl]), mdia = box('mdia', [mdhd, hdlr, minf]), trak = box('trak', [tkhd, mdia]);
+        var moov = box('moov', [mvhd, trak]);
+        return sink.write(moov).then(function () { return sink.patch ? sink.patch(m.mdatPos + 8, new Uint8Array(u32(0).concat(u32(mdatSize)))) : null; });
+      });
+    };
+    return m;
+  }
+
+  // ---- WAV fallback ----
+  function wavHeader(sr, bytes) { return new Uint8Array(str('RIFF').concat(u32le(36 + bytes), str('WAVEfmt '), u32le(16), [1, 0, 1, 0], u32le(sr), u32le(sr * 2), [2, 0, 16, 0], str('data'), u32le(bytes))); }
+  function u32le(n) { return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]; }
+  function pcm16(f) { var o = new Uint8Array(f.length * 2), v = new DataView(o.buffer); for (var i = 0; i < f.length; i++) v.setInt16(i * 2, Math.max(-1, Math.min(1, f[i])) * 32767, true); return o; }
+
+  // read a PCM wave file (what the system speech engine writes) -> {pcm: Float32Array, sr}
+  X.wavToPcm = function (u8) {
+    var v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), p = 12, sr = 22050, ch = 1, bits = 16, data = null;
+    while (p + 8 <= u8.length) { var id = String.fromCharCode(u8[p], u8[p + 1], u8[p + 2], u8[p + 3]), n = v.getUint32(p + 4, true); if (id === 'fmt ') { ch = v.getUint16(p + 10, true); sr = v.getUint32(p + 12, true); bits = v.getUint16(p + 22, true); } else if (id === 'data') { data = [p + 8, Math.min(n, u8.length - p - 8)]; break; } p += 8 + n + (n & 1); }
+    if (!data || bits !== 16) throw new Error('unsupported wave data'); var cnt = Math.floor(data[1] / (2 * ch)), out = new Float32Array(cnt);
+    for (var i = 0; i < cnt; i++) { var s = 0; for (var c = 0; c < ch; c++) s += v.getInt16(data[0] + (i * ch + c) * 2, true); out[i] = s / ch / 32768; } return { pcm: out, sr: sr };
+  };
+  function resample(f, a, b) { if (a === b) return f; var n = Math.floor(f.length * b / a), o = new Float32Array(n), r = a / b; for (var i = 0; i < n; i++) { var x = i * r, k = x | 0, t = x - k; o[i] = f[k] * (1 - t) + (f[Math.min(k + 1, f.length - 1)] * t); } return o; }
+
+  X.canAac = function (sr) {
+    if (!root.AudioEncoder || !root.AudioData) return Promise.resolve(0);
+    var cand = [sr, 48000, 44100], i = 0;
+    return (function next() { if (i >= cand.length) return 0; var r = cand[i++]; return root.AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: r, numberOfChannels: 1, bitrate: 64000 }).then(function (x) { return x && x.supported ? r : next(); }, next); })();
+  };
+
+
+  // where the sound comes from: the neural voice the user chose, or the normal voice where the system can hand over real audio data
+  X.source = function (lang, G) {
+    G = G || {};
+    if (G.neural) return NT.glue.prepare(lang).then(function (x) { return { sr: x.eng.sr || 24000, kind: 'neural', synth: function (t) { return x.eng.synth(t, { voice: x.voice, speed: G.rate || 1, first: false }); } }; });
+    var D = root.liDesk && root.liDesk.sapiSynth ? root.liDesk : null;
+    if (D) return Promise.resolve({ sr: 22050, kind: 'system', synth: function (t) { return D.sapiSynth(t, G.voice || '', G.rate || 1, lang).then(function (u8) { return X.wavToPcm(new Uint8Array(u8)); }); } });
+    if (root.liNativeSynth) return Promise.resolve({ sr: 22050, kind: 'system', synth: function (t) { return root.liNativeSynth(t, G.voice || '', G.rate || 1, lang).then(function (u8) { return X.wavToPcm(u8); }); } });
+    return Promise.reject({ code: 'nosource' });
+  };
+  // where the file goes: the user picks name and place (save dialog on Windows, the system document picker on Android)
+  X.sink = function (name, ext) {
+    var D = root.liDesk && root.liDesk.expOpen ? root.liDesk : null;
+    if (D) return D.expOpen(name, ext).then(function (h) { if (!h) return null; return { path: h.path, write: function (u8) { return D.expWrite(h.id, u8); }, patch: function (pos, u8) { return D.expPatch(h.id, pos, u8); }, close: function (ok) { return D.expClose(h.id, ok); } }; });
+    if (root.liNativeSink) return root.liNativeSink(name, ext);
+    return Promise.reject({ code: 'nosink' });
+  };
+
+  // run({ sink, sr, synth(text) -> {pcm, sr}, next() -> Promise<{text}|null>, total, onProgress(done, total), signal, gap, unitGap })
+  // result: { format:'m4a'|'wav', seconds, pieces, partial?:true, error? }
+  X.run = function (o) {
+    var done = 0, bytes = 0, aborted = false, firstSr = 0, enc = null, mux = null, outSr = 0, fmt = 'wav', pend = [], encErr = null, ts = 0, secs = 0, failErr = null;
+    function check() { if (o.signal && o.signal.aborted) { aborted = true; throw Object.assign(new Error('cancelled'), { code: 'abort' }); } }
+    function silence(sec) { return new Float32Array(Math.round(sec * (outSr || firstSr || 24000))); }
+    function pushPcm(f) {
+      secs += f.length / (firstSr || 24000);
+      if (fmt === 'm4a') {
+        var g = resample(f, firstSr, outSr), p = Promise.resolve(), step = outSr * 2;
+        for (var i = 0; i < g.length; i += step) (function (part) { p = p.then(function () { return waitQ().then(function () { enc.encode(new root.AudioData({ format: 'f32', sampleRate: outSr, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round(ts / outSr * 1e6), data: part })); ts += part.length; return drain(); }); }); })(g.subarray(i, Math.min(g.length, i + step)));
+        return p;
+      }
+      var b = pcm16(f); bytes += b.length; return o.sink.write(b);
+    }
+    function waitQ() { return new Promise(function (ok) { (function w() { if (encErr || enc.encodeQueueSize < 8) ok(); else setTimeout(w, 15); })(); }); }
+    function drain() { if (encErr) return Promise.reject(encErr); var a = pend; pend = []; return a.reduce(function (p, u) { return p.then(function () { return mux.frame(u); }); }, Promise.resolve()); }
+    function begin(sr) {
+      firstSr = sr; return X.canAac(sr).then(function (r) {
+        if (!r) { fmt = 'wav'; outSr = sr; return o.sink.write(wavHeader(sr, 0)); }
+        fmt = 'm4a'; outSr = r; var asc = null;
+        return new Promise(function (ok, no) {
+          enc = new root.AudioEncoder({ output: function (ch, meta) { var u = new Uint8Array(ch.byteLength); ch.copyTo(u); if (meta && meta.decoderConfig && meta.decoderConfig.description && !asc) { asc = meta.decoderConfig.description; mux = M4A(o.sink, outSr, asc); mux.begin().then(function () { pend.push(u); ok(); }, no); } else if (mux) pend.push(u); else pend.push(u); }, error: function (e) { encErr = e; no(e); } });
+          enc.configure({ codec: 'mp4a.40.2', sampleRate: outSr, numberOfChannels: 1, bitrate: 64000 });
+          // the first encoded frame carries the decoder config; feed a short silence to get it, then continue normally
+          var z = new Float32Array(outSr / 5); enc.encode(new root.AudioData({ format: 'f32', sampleRate: outSr, numberOfFrames: z.length, numberOfChannels: 1, timestamp: 0, data: z })); ts += z.length; enc.flush().catch(no);
+        }).then(function () { return drain(); });
+      });
+    }
+    function piece(text) {
+      var parts = NT.chunks(text, 220), p = Promise.resolve();
+      parts.forEach(function (c) {
+        p = p.then(function () {
+          check(); var t = text.slice(c.s, c.e);
+          function go(k) { return Promise.resolve().then(function () { return o.synth(t); }).catch(function (e) { if (k < 1) return go(k + 1); throw e; }); }
+          return go(0).then(function (r) {
+            if (!r || !r.pcm || !r.pcm.length) { if (r && (r.empty || !/[\p{L}\p{N}]/u.test(t))) return; throw new Error('empty audio'); }
+            var go2 = firstSr ? Promise.resolve() : begin(r.sr); return go2.then(function () { return pushPcm(r.pcm); }).then(function () { return pushPcm(silence(o.gap || 0.16)); });
+          });
+        });
+      }); return p;
+    }
+    function loop() {
+      check(); return o.next().then(function (u) {
+        if (!u) return; return piece(u.text).then(function () { done++; o.onProgress && o.onProgress(done, o.total || 0); return pushPcm(silence(o.unitGap || 0.45)); }).then(loop);
+      });
+    }
+    function finish() {
+      if (!firstSr) return Promise.reject(Object.assign(new Error('nothing was spoken'), { code: 'empty' }));
+      var p = fmt === 'm4a' ? enc.flush().then(function () { return drain(); }).then(function () { return mux.finish(); }) : (o.sink.patch ? o.sink.patch(0, wavHeader(firstSr, bytes)) : Promise.resolve());
+      return p.then(function () { try { enc && enc.close(); } catch (e) {} return { format: fmt, seconds: Math.round(secs), pieces: done }; });
+    }
+    return loop().then(finish, function (e) {
+      if (e && e.code === 'abort') throw e;
+      failErr = e; // keep what was already made: close the file as a valid, shorter file and report where it stopped
+      if (!firstSr) throw e;
+      return finish().then(function (r) { r.partial = true; r.error = String(e && e.message || e).slice(0, 160); r.at = done; return r; });
+    });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
