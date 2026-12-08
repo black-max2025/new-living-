@@ -112,8 +112,14 @@
       });
     }
     if (!f.cors && http && cap.isNativePlatform && cap.isNativePlatform()) return viaNative();
-    return fetch(f.url, { signal: signal, cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { code: 'http' });
+    function get(k) {
+      return fetch(f.url, { signal: signal, cache: 'no-store' }).then(function (r) {
+        if (!r.ok && k < 3 && (r.status >= 500 || r.status === 405 || r.status === 429)) return new Promise(function (ok) { setTimeout(ok, 800 * (k + 1)); }).then(function () { return get(k + 1); });
+        return r;
+      });
+    }
+    return get(0).then(function (r) {
+      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status + ' ' + f.key), { code: 'http' });
       var out = new Uint8Array(f.size), n = 0, rd = r.body.getReader();
       return (function pump() { return rd.read().then(function (x) { if (x.done) { if (n !== f.size) throw Object.assign(new Error('size ' + n + ' != ' + f.size), { code: 'hash' }); return out.buffer; } if (n + x.value.length > f.size) throw Object.assign(new Error('size'), { code: 'hash' }); out.set(x.value, n); n += x.value.length; prog(n); return pump(); }); })();
     }).catch(function (e) {
