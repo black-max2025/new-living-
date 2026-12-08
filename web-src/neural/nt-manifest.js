@@ -203,8 +203,8 @@
    {
     "name": "vocab.json",
     "url": "arbo-vocab.json",
-    "size": 1489,
-    "sha256": "2f463e209782e9a97c84c29bb7e6267a5eb9569db525e6b83d170d4a5ff73721",
+    "size": 1374,
+    "sha256": "c3137e254f41f591408bc32c8738043194586cc733c54f0dc39ecba3ee8a267d",
     "cors": true,
     "local": true
    },

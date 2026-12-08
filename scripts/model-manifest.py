@@ -56,7 +56,7 @@ for f in OUT["arbo"]["files"]:
         f["url"] = "https://raw.githubusercontent.com/ARBO-TEAM/arboTTS/%s/%s" % (csha, rp); f["cors"] = True
         print("raw url identical to release asset:", f["name"], csha)
     elif f["name"] == "vocab.json":
-        import shutil; shutil.copy("arbo/vocab.json", "arbo-vocab.json")  # 1 KB, MIT: shipped inside the app (same origin, no CORS problem)
+        import shutil; shutil.copy("arbo/vocab.json", "arbo-vocab.json"); open("arbo-vocab.json","wb").write(open("arbo-vocab.json","rb").read().replace(b"\r\n", b"\n")); f["size"] = os.path.getsize("arbo-vocab.json"); f["sha256"] = sha("arbo-vocab.json")  # 1 KB, MIT: shipped inside the app (same origin, no CORS problem)
         f["url"] = "arbo-vocab.json"; f["cors"] = True; f["local"] = True
     else:
         f["cors"] = False
