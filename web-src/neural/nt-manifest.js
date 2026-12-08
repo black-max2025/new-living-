@@ -202,10 +202,11 @@
    },
    {
     "name": "vocab.json",
-    "url": "https://github.com/ARBO-TEAM/arboTTS/releases/download/v2.4.0/vocab.json",
+    "url": "arbo-vocab.json",
     "size": 1489,
     "sha256": "2f463e209782e9a97c84c29bb7e6267a5eb9569db525e6b83d170d4a5ff73721",
-    "cors": false
+    "cors": true,
+    "local": true
    },
    {
     "name": "arbotts_v2_omar_int8.onnx",
