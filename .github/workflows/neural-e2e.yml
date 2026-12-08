@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       only: { description: 'comma list of packs (empty = all)', default: '' }
+      langs: { description: 'dock test languages (empty = all)', default: '' }
 permissions: { contents: read }
 jobs:
   e2e:
@@ -17,7 +18,7 @@ jobs:
         run: node scripts/neural/e2e.js
       - name: Reader dock e2e (UI, download, play, highlight, fallback)
         if: always()
-        env: { NT_OUT: '${{ github.workspace }}/neural-out' }
+        env: { NT_OUT: '${{ github.workspace }}/neural-out', NT_LANGS: '${{ inputs.langs }}' }
         run: node scripts/neural/dock-e2e.js
       - name: ASR intelligibility
         if: always()

@@ -33,12 +33,12 @@ const srv = http.createServer((q, r) => {
     const msg = await pg.evaluate(() => (document.querySelector('.li-pn') || {}).textContent || ''), sp = await pg.evaluate(() => window.__sp.length);
     ck('no neural pack for the book language: message shown and browser voice reads', /No neural voice exists/.test(msg) && sp > 0, msg.slice(0, 160)); await pg.close(); }
 
-  for (const k of Object.keys(BOOKS)) {
+  for (const k of Object.keys(BOOKS).filter(k => !process.env.NT_LANGS || process.env.NT_LANGS.split(',').includes(k))) {
     const [lang, text, pack] = BOOKS[k], S = { lang: k, pack }; out.push(S);
     // UI language deliberately different from the book language: the voice must follow the BOOK
     const ui = k === 'ar' ? 'en' : 'ar', pg = await open(lang, text, ui, true); await pg.waitForTimeout(300);
     await pg.click('#dkL'); await pg.waitForSelector(`[data-a="nvdl"][data-v="${pack}"]`, { timeout: 30000 });
-    const t0 = Date.now(); await pg.click(`[data-a="nvdl"][data-v="${pack}"]`); await pg.waitForSelector(`[data-a="nvdel"][data-v="${pack}"]`, { timeout: 180000 }); S.dl_s = (Date.now() - t0) / 1000;
+    const t0 = Date.now(); await pg.click(`[data-a="nvdl"][data-v="${pack}"]`); await pg.waitForSelector(`[data-a="nvdel"][data-v="${pack}"]`, { timeout: 120000 }).catch(async e => { console.log('DL-STUCK panel:', (await pg.evaluate(() => (document.querySelector('.li-pn') || {}).textContent || '')).slice(-500), pg.errs); throw e; }); S.dl_s = (Date.now() - t0) / 1000;
     ck(`${k}: pack downloaded from the panel`, true, S.dl_s.toFixed(1) + 's');
     const nvsel = await pg.$('select[data-a="nvvoice"]'); S.voices = nvsel ? await nvsel.evaluate(s => [].map.call(s.options, o => o.textContent)) : [];
     ck(`${k}: voice list shown`, S.voices.length >= 1, S.voices.join(' | '));
