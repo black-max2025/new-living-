@@ -26,7 +26,7 @@ try {
 } catch (e) { console.warn('OCR files not added:', e.message); }
 // PaddleOCR reader inside the page (Android): ONNX Runtime Web files. The shared reading code must be the same file the Windows reader process uses.
 if (fs.readFileSync(path.join(src, 'pp-core.mjs'), 'utf8') !== fs.readFileSync(path.join(root, 'windows', 'pp-core.mjs'), 'utf8')) { console.error('web-src/pp-core.mjs and windows/pp-core.mjs differ: keep them identical.'); process.exit(1); }
-if (!desktop) {
+{ // ONNX Runtime Web: PDF reader on the phone, neural voices on both phone and Windows
   const od = path.join(root, 'node_modules', 'onnxruntime-web', 'dist'), dst = path.join(out, 'ort');
   if (!fs.existsSync(path.join(od, 'ort.wasm.min.js'))) { console.error('onnxruntime-web not found — run "npm install" first.'); process.exit(1); }
   fs.mkdirSync(dst, { recursive: true });

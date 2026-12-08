@@ -41,6 +41,8 @@ app.whenReady().then(() => {
     if (!inside(ROOT, f)) return new Response('', { status: 404 }); // a plain startsWith would also accept a sibling folder such as "<ROOT>-other"
     return net.fetch(url.pathToFileURL(f).toString());
   });
+  // Voice packs hosted as GitHub release files send no CORS header: allow the page to read exactly those files (voice pack download manager)
+  session.defaultSession.webRequest.onHeadersReceived({ urls: ['https://github.com/ARBO-TEAM/*', 'https://*.githubusercontent.com/*'] }, (d, cb) => { const h = d.responseHeaders || {}; Object.keys(h).forEach(k => { if (k.toLowerCase() === 'access-control-allow-origin') delete h[k]; }); h['access-control-allow-origin'] = ['*']; cb({ responseHeaders: h }); });
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(['notifications', 'fullscreen', 'clipboard-sanitized-write'].includes(perm)));
   createWindow();
 });

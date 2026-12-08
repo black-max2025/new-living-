@@ -28,7 +28,7 @@ const srv = http.createServer((q, r) => {
   });
   await page.goto(base + '/');
   await page.evaluate(() => { window.__ntOrtBase = '/ort/'; });
-  for (const f of ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines']) await page.addScriptTag({ url: '/neural/' + f + '.js' });
+  for (const f of ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines', 'nt-play']) await page.addScriptTag({ url: '/neural/' + f + '.js' });
   const report = await page.evaluate(async ({ DATA, only }) => {
     const R = { packs: [], synth: [], errors: [] };
     function wav(pcm, sr) { const n = pcm.length, b = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); }; w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true); return b.buffer; }
@@ -60,6 +60,26 @@ const srv = http.createServer((q, r) => {
     }
     return R;
   }, { DATA, only });
+  // ---- playback layer: queue order, audio-clock word highlight, pause/resume, cancel (real engine, real AudioContext) ----
+  const play = await page.evaluate(async () => {
+    const R = {}; const doc = document; doc.body.innerHTML = '<p id="p1">The old library was quiet. The rain tapped softly on the windows.</p><p id="p2">Maria opened the book and began to read aloud.</p>';
+    const units = [doc.getElementById('p1'), doc.getElementById('p2')], tx = i => units[i].textContent.replace(/\s+/g, ' ').trim();
+    const ctx = new AudioContext(); await ctx.resume(); const eng = NT.makeEngine('kitten-en'); await eng.load();
+    R.hl = NT.hl.ok(window); const ev = [], words = [], sents = []; let t0 = null;
+    await new Promise((ok, no) => {
+      const P = NT.player({ ctx, engine: eng, voice: 'eleanor', speed: 1, count: 2, text: tx, hooks: {
+        unit: i => ev.push('unit' + i), chunk: (i, s, e) => { sents.push(tx(i).slice(s, e)); const r = NT.hl.range(units[i], s, e); NT.hl.set(window, 'li-sent', r); },
+        word: (i, s, e) => { words.push(tx(i).slice(s, e)); const r = NT.hl.range(units[i], s, e); NT.hl.set(window, 'li-word', r); R.lastWordHL = r ? r.toString() : null; },
+        done: i => ev.push('done' + i), end: () => { ev.push('end'); ok(); }, error: e => no(e) } });
+      t0 = performance.now(); P.start(0); setTimeout(() => { P.pause().then(() => { R.pausedState = ctx.state; setTimeout(() => { P.resume(); }, 600); }); }, 2500); setTimeout(() => no(new Error('timeout 40s')), 40000);
+    });
+    R.events = ev; R.words = words; R.sentences = sents; R.total_s = (performance.now() - t0) / 1000;
+    // cancel test: start, stop at once, nothing may keep firing
+    let late = 0; const P2 = NT.player({ ctx, engine: eng, voice: 'eleanor', speed: 1, count: 2, text: tx, hooks: { unit: () => late++, chunk: () => late++, word: () => late++, end: () => late++ } });
+    P2.start(0); P2.stop(); await new Promise(r => setTimeout(r, 2500)); R.afterStop = late;
+    return R;
+  }).catch(e => ({ error: String(e && e.message || e) }));
+  console.log('PLAYBACK', JSON.stringify(play)); if (play.error || play.afterStop || !play.events || play.events.slice(-1)[0] !== 'end') report.errors.push('playback: ' + JSON.stringify(play).slice(0, 300));
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
   fs.writeFileSync(path.join(OUT, 'texts.json'), JSON.stringify(DATA, null, 1));
   console.log('PACKS'); report.packs.forEach(p => console.log(' ', p.id, (p.size / 1048576).toFixed(1) + 'MB', 'install', p.install_s && p.install_s.toFixed(1) + 's', 'installed', p.installed, 'load', p.load_s && p.load_s.toFixed(2) + 's', 'voices', (p.voices || []).join('/'), p.error ? 'ERROR ' + p.error : ''));
