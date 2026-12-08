@@ -1,0 +1,18 @@
+name: Model manifest
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  manifest:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install onnx huggingface_hub
+      - name: Build manifest
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python scripts/model-manifest.py
+          cp nt-manifest.js web-src/neural/nt-manifest.js
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add web-src/neural/nt-manifest.js && git commit -m "Generate model manifest (pinned revisions, sizes, SHA-256)" && git pull --rebase -q && git push || true
