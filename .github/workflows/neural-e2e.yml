@@ -1,0 +1,20 @@
+name: Neural voice e2e
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: 'comma list of packs (empty = all)', default: '' }
+permissions: { contents: read }
+jobs:
+  e2e:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install --no-audit --no-fund onnxruntime-web@1.22.0 playwright@1.49.0 && npx playwright install --with-deps chromium
+      - name: e2e (downloads real models, real Chromium)
+        env: { NT_ONLY: '${{ inputs.only }}', NT_OUT: '${{ github.workspace }}/neural-out' }
+        run: node scripts/neural/e2e.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: neural-out, path: neural-out }
