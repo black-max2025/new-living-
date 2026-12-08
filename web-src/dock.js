@@ -214,7 +214,7 @@
     if (!confirm(T('هل تريد تنزيل حزمة الصوت؟ الحجم:', 'Download the voice pack? Size:') + ' ' + mb)) return;
     var ctl = new AbortController(), d = NV.dl[id] = { on: true, done: 0, total: N.packs.size(id), ctl: ctl, err: '' }, tm = 0;
     function soon() { if (tm) return; tm = setTimeout(function () { tm = 0; if (cur === 'L') render(); }, 350); }
-    N.packs.install(id, function (a, b) { d.done = a; d.total = b || d.total; soon(); }, ctl.signal).then(function () { d.on = false; return refreshInst(); }, function (e) { d.on = false; d.err = nvErrText(e); }).then(function () { render(); }); render();
+    N.packs.install(id, function (a, b) { d.done = a; d.total = b || d.total; soon(); }, ctl.signal).then(function () { d.on = false; return refreshInst(); }, function (e) { d.on = false; d.err = nvErrText(e); try { console.warn('neural install', id, e && e.code, e && e.message); } catch (x) {} }).then(function () { render(); }); render();
   }
   function nvDelete(id) {
     var N = NV.N; if (!N) return; if (N.packs.isInUse(id)) { NV.msg = T('هذه الحزمة مستخدمة في القراءة الحالية.', 'This pack is in use by the current reading.'); render(); return; }

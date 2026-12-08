@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
   const base = 'http://localhost:' + srv.address().port, br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), ctx = await br.newContext(), fail = [], out = [];
   const ck = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, x || ''); if (!c) fail.push(n); };
   async function open(lang, text, ui, neural) {
-    const pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(String(e).slice(0, 200))); pg.on('dialog', d => d.accept());
+    const pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(String(e).slice(0, 200))); pg.on('dialog', d => d.accept()); pg.on('console', m => { if (/neural install/.test(m.text())) console.log('  [page]', m.text()); });
     await pg.addInitScript(n => { try { localStorage.setItem('li-dock', JSON.stringify(n ? { neural: true } : {})); } catch (e) {} }, neural);
     await pg.goto(base + '/book?' + Buffer.from(JSON.stringify([lang, text, '', ui])).toString('base64')); await pg.waitForTimeout(500); pg.errs = errs; return pg;
   }
