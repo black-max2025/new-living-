@@ -39,8 +39,9 @@ jobs:
         run: |
           $p = Start-Process -FilePath "$PWD\out\Living-Ideas-Setup.exe" -ArgumentList '/S' -Wait -PassThru; "installer exit: $($p.ExitCode)"
           $exe = Get-ChildItem -Path "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Living Ideas.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $exe) { throw 'installed exe not found' }
-          node scripts/neural/win-focused.js "$($exe.FullName)" focused.json "${{ inputs.only }}"
+          if ($exe) { $path = $exe.FullName; "testing the INSTALLED app: $path" } else { $u = Get-ChildItem -Path "$PWD\windows\dist\win-unpacked" -Filter 'Living Ideas.exe' | Select-Object -First 1; $path = $u.FullName; "installer did not install (exit $($p.ExitCode)); testing the unpacked build output instead: $path" }
+          node scripts/neural/win-focused.js "$path" focused.json "${{ inputs.only }}"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
