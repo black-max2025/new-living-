@@ -1508,6 +1508,7 @@
     try { window.speechSynthesis.addEventListener('voiceschanged', function () { if (LS.on) fillVoices(); }); } catch (e) {}
     lb.addEventListener('click', function (e) { e.stopPropagation(); if (LS.on && mini) { mini = false; try { localStorage.setItem('li-pl-mini', '0'); } catch (x) {} lpanel(); return; } lstart(); });
     window.__liPdfListen = lstart;
+    window.__liPdfInfo = function () { return { on: !!LS.on, paused: !!LS.paused, cur: LS.cur || 1 }; };
     window.addEventListener('message', function (e) { var d = e.data; if (!d || !d.liCmd) return;
       if (d.liCmd === 'spkpp' && LS.on) { var n = LS.cur || 1; if (LS.paused) lrestart(n); else { LS.paused = true; LS.tok++; nstop(); try { window.speechSynthesis.cancel(); } catch (x) {} lpanel(); } }
       else if (d.liCmd === 'xchap') {
