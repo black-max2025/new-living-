@@ -698,7 +698,7 @@ window.__liTest={books:function(){return S.books.map(function(b){return {id:b.id
 var park=null,pkT=0,pkEl=null;
 function parkable(b){return !!(b&&!park&&window.liDesk&&window.liDesk.awake&&(spkOn||plOn)&&b.format!=='audio')}
 function parkNow(b){
-  var kind=b.format==='pdf'?'pframe':'frame',el=$('#'+kind);if(!el)return false;
+  var kind='frame',el=$('#'+kind); /* HTML and PDF books both open in #frame */if(!el)return false;
   var r=el.getBoundingClientRect(),w=r.width>200?r.width:window.innerWidth,h=r.height>200?r.height:window.innerHeight;
   var ph=document.createElement('iframe');ph.id=kind;ph.className=el.className;['title','allow','sandbox'].forEach(function(a){if(el.getAttribute(a)!==null)ph.setAttribute(a,el.getAttribute(a))});
   var sty=el.getAttribute('style')||'';
