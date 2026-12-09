@@ -25,7 +25,7 @@ function pdfBook(pages, outline) {
   const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await page.evaluate(async () => { for (const n of ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines', 'nt-play', 'nt-glue', 'nt-export', 'nt-job']) if (!window.NT || !(NT.job && n === 'nt-job')) { /* loaded by the app itself when needed */ } await window.liNtLoad(); });
   const ev = (f, a) => page.evaluate(f, a);
-  const addBook = async (name, type, b64) => ev(async ({ name, type, b64 }) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const before = S.books.map((b) => b.id); await api.addFile(new File([u], name, { type })); S = await api.state(); const nb = S.books.filter((b) => before.indexOf(b.id) < 0)[0]; return nb ? { id: nb.id, format: nb.format, title: nb.title } : null; }, { name, type, b64: b64 });
+  const addBook = async (name, type, b64) => ev(async ({ name, type, b64 }) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const before = __liTest.books().map((b) => b.id); await api.addFile(new File([u], name, { type })); await __liTest.refresh(); const nb = __liTest.books().filter((b) => before.indexOf(b.id) < 0)[0]; return nb || null; }, { name, type, b64: b64 });
 
   // ================= Indonesian voice downloads (main-process downloader, real URLs) =================
   if (!only || only === 'dl') await guard('dl', async () => {
@@ -43,23 +43,23 @@ function pdfBook(pages, outline) {
   // ================= background playback =================
   async function playTest(label, kind, id) {
     const frameSel = kind === 'pdf' ? '#pframe' : '#frame';
-    await ev((id) => { openBook(id); }, id); await sleep(kind === 'pdf' ? 6000 : 3500);
+    await ev((id) => { __liTest.openBook(id); }, id); await sleep(kind === 'pdf' ? 6000 : 3500);
     const started = await ev(async ({ kind }) => { const f = document.querySelector(kind === 'pdf' ? '#pframe' : '#frame'); f.contentWindow.__mark = 'M1'; if (kind === 'pdf') { document.querySelector('#rlisten').click(); } else { f.contentWindow.__liDock.act('splay'); } return true; }, { kind });
-    let on = false; for (let i = 0; i < 40 && !on; i++) { await sleep(500); on = await ev((kind) => kind === 'pdf' ? plOn : spkOn, kind); } rec(label + ': reading starts', on, '');
-    if (!on) { await ev(() => closeBook()); return; }
+    let on = false; for (let i = 0; i < 40 && !on; i++) { await sleep(500); on = await ev((kind) => kind === 'pdf' ? __liTest.st().pl : __liTest.st().spk, kind); } rec(label + ': reading starts', on, '');
+    if (!on) { await ev(() => __liTest.closeBook()); return; }
     await sleep(2500); const p0 = await ev((kind) => { const f = document.querySelector(kind === 'pdf' ? '#pframe' : '#frame'); return kind === 'pdf' ? { cur: f.contentWindow.__pcur && f.contentWindow.__pcur() } : f.contentWindow.__liDock.state(); }, kind);
-    await ev(() => closeBook()); await sleep(2500);
-    const parked = await ev(async (kind) => { const k = kind === 'pdf' ? 'pk-pframe' : 'pk-frame', f = document.getElementById(k); const o = { parked: !!park, frame: !!f, bar: document.querySelector('#pkbar').classList.contains('on'), mark: f && f.contentWindow.__mark, title: (document.querySelector('#pkbar .pn') || {}).textContent, speaking: speechSynthesis.speaking }; if (kind !== 'pdf' && f) o.state = f.contentWindow.__liDock.state(); return o; }, kind);
+    await ev(() => __liTest.closeBook()); await sleep(2500);
+    const parked = await ev(async (kind) => { const k = kind === 'pdf' ? 'pk-pframe' : 'pk-frame', f = document.getElementById(k); const o = { parked: __liTest.st().park, frame: !!f, bar: document.querySelector('#pkbar').classList.contains('on'), mark: f && f.contentWindow.__mark, title: (document.querySelector('#pkbar .pn') || {}).textContent, speaking: speechSynthesis.speaking }; if (kind !== 'pdf' && f) o.state = f.contentWindow.__liDock.state(); return o; }, kind);
     rec(label + ': audio session survives closing the reader (page kept, mini player shown)', parked.parked && parked.frame && parked.bar && parked.mark === 'M1', JSON.stringify(parked));
     if (kind !== 'pdf') rec(label + ': still speaking in the library', parked.state && parked.state.speaking, JSON.stringify(parked.state));
     await ev(() => document.querySelector('#pkbar [data-c=pp]').click()); await sleep(1500); const pa = await ev(() => (document.querySelector('#pkbar .ps') || {}).textContent); await ev(() => document.querySelector('#pkbar [data-c=pp]').click()); await sleep(1800); const pb = await ev(() => (document.querySelector('#pkbar .ps') || {}).textContent);
     rec(label + ': mini player pause / resume', /وقف|Paused/.test(pa) && /جارٍ|Reading/.test(pb), pa + ' | ' + pb);
-    await ev((id) => openBook(id), id); await sleep(1500);
-    const back = await ev((kind) => { const f = document.querySelector(kind === 'pdf' ? '#pframe' : '#frame'); const o = { mark: f.contentWindow.__mark, park: !!park, reading: kind === 'pdf' ? plOn : spkOn }; if (kind !== 'pdf') o.state = f.contentWindow.__liDock.state(); else o.cur = f.contentWindow.__pcur && f.contentWindow.__pcur(); o.iframesReading = [...document.querySelectorAll('iframe')].filter((x) => { try { return x.contentWindow.__liDock && x.contentWindow.__liDock.state().speaking; } catch (e) { return false; } }).length; return o; }, kind);
+    await ev((id) => __liTest.openBook(id), id); await sleep(1500);
+    const back = await ev((kind) => { const f = document.querySelector(kind === 'pdf' ? '#pframe' : '#frame'); const o = { mark: f.contentWindow.__mark, park: __liTest.st().park, reading: kind === 'pdf' ? __liTest.st().pl : __liTest.st().spk }; if (kind !== 'pdf') o.state = f.contentWindow.__liDock.state(); else o.cur = f.contentWindow.__pcur && f.contentWindow.__pcur(); o.iframesReading = [...document.querySelectorAll('iframe')].filter((x) => { try { return x.contentWindow.__liDock && x.contentWindow.__liDock.state().speaking; } catch (e) { return false; } }).length; return o; }, kind);
     rec(label + ': returning to the book reuses the same page and keeps the position', back.mark === 'M1' && !back.park && back.reading && (kind === 'pdf' || (back.state.speaking && back.state.i >= p0.i)), JSON.stringify({ before: p0, back }));
     if (kind !== 'pdf') rec(label + ': no duplicate playback', back.iframesReading === 1, 'readingFrames=' + back.iframesReading);
-    await ev(() => closeBook()); await sleep(1500); await ev(() => document.querySelector('#pkbar [data-c=st]').click()); await sleep(1800);
-    const st = await ev(() => ({ park: !!park, bar: document.querySelector('#pkbar').classList.contains('on'), speaking: speechSynthesis.speaking })); rec(label + ': Stop ends it and removes the mini player', !st.park && !st.bar && !st.speaking, JSON.stringify(st));
+    await ev(() => __liTest.closeBook()); await sleep(1500); await ev(() => document.querySelector('#pkbar [data-c=st]').click()); await sleep(1800);
+    const st = await ev(() => ({ park: __liTest.st().park, bar: document.querySelector('#pkbar').classList.contains('on'), speaking: speechSynthesis.speaking })); rec(label + ': Stop ends it and removes the mini player', !st.park && !st.bar && !st.speaking, JSON.stringify(st));
   }
   if (!only || only === 'play') await guard('play', async () => {
     const h = await addBook('Play Book.html', 'text/html', Buffer.from(htmlBook(3, 6, 'Play')).toString('base64')); const pd = await addBook('Play Pdf.pdf', 'application/pdf', pdfBook(4, false).toString('base64'));
@@ -85,9 +85,9 @@ function pdfBook(pages, outline) {
       await sleep(2000); info = await jobInfo(book.id); if (!info) continue;
       const txt = await ev(() => (document.querySelector('#expov .xc') || {}).innerText || ''); if (/Calculating|جارٍ حساب/.test(txt)) sawCalc = true; const m = /(Next part in[^·\n]*·?\s*)?Whole book in ([^\n]*)/.exec(txt); if (m) sawEst = m[0];
       mem = Math.max(mem, await ev(() => performance.memory ? performance.memory.usedJSHeapSize : 0));
-      if (opts && opts.concurrent && !readStarted && info.done >= 1) { readStarted = true; await ev((id) => { openBook(id); }, opts.concurrent); await sleep(3000); await ev(() => document.querySelector('#frame').contentWindow.__liDock.act('splay')); await sleep(1500); }
+      if (opts && opts.concurrent && !readStarted && info.done >= 1) { readStarted = true; await ev((id) => { __liTest.openBook(id); }, opts.concurrent); await sleep(3000); await ev(() => document.querySelector('#frame').contentWindow.__liDock.act('splay')); await sleep(1500); }
       if (info.done >= 1 && info.done < info.n && !sawReady) { sawReady = true; const btn = await ev(() => !!document.querySelector('#expov [data-x=sv][data-i="0"]')); rec(label + ': first part offers Save while the rest is still generating', btn, JSON.stringify(info)); const noAll = await ev(() => !document.querySelector('#expov [data-x=svall]')); rec(label + ': whole-book save is NOT offered while incomplete', noAll, ''); await ev(() => document.querySelector('#expov [data-x=sv][data-i="0"]').click()); await sleep(4000); savedCh = fs.readdirSync(SAVE).filter((f) => /- 1 /.test(f))[0] || null; }
-      if (opts && opts.concurrent && readStarted && !navDone && info.done >= 2) { navDone = true; const sp = await ev(() => document.querySelector('#frame').contentWindow.__liDock.state()); await ev(() => { closeBook(); }); await sleep(1500); const after = await jobInfo(book.id); rec(label + ': normal reading continues while the job runs, then library navigation keeps both going', sp.speaking && after && after.state === 'running', JSON.stringify({ sp, after })); await ev(() => document.querySelector('#pkbar [data-c=st]') && document.querySelector('#pkbar [data-c=st]').click()); }
+      if (opts && opts.concurrent && readStarted && !navDone && info.done >= 2) { navDone = true; const sp = await ev(() => document.querySelector('#frame').contentWindow.__liDock.state()); await ev(() => { __liTest.closeBook(); }); await sleep(1500); const after = await jobInfo(book.id); rec(label + ': normal reading continues while the job runs, then library navigation keeps both going', sp.speaking && after && after.state === 'running', JSON.stringify({ sp, after })); await ev(() => document.querySelector('#pkbar [data-c=st]') && document.querySelector('#pkbar [data-c=st]').click()); }
       if (opts && opts.cancelAt && info.done >= opts.cancelAt && info.state === 'running') { await ev(() => document.querySelector('#expov [data-x=cancel]').click()); await sleep(2500); break; }
       if (info.state === 'done' || info.state === 'error') break;
     }

@@ -689,6 +689,9 @@ window.addEventListener('message',function(e){var d=e.data;if(!d||!d.liBook)retu
 
 window.LiExp={open:function(id){if(!window.liNtLoad){return}window.liNtLoad().then(function(){NT.job.open(id)},function(){toast(T('تعذّر تحميل أدوات الصوت.','The audio tools could not be loaded.'))})}};
 window.__liReadActive=function(){return !!(spkOn||plOn||park)};
+// what the audiobook module (loaded on demand) needs from this page, and what the automated Windows test drives
+window.T=function(a,e){return T(a,e)};window.bookById=function(id){return S.books.filter(function(x){return x.id===id})[0]};window.dt=function(b){return dt(b)};window.toast=function(m){toast(m)};window.langName=function(c){return langName(c)};
+window.__liTest={books:function(){return S.books.map(function(b){return {id:b.id,format:b.format,title:b.title}})},refresh:function(){return window.api.state().then(function(s){S=s;return s.books.length})},openBook:function(id){return openBook(id)},closeBook:function(){return closeBook()},st:function(){return {park:!!park,parkId:park&&park.id,spk:!!spkOn,pl:!!plOn,bar:!!(pkEl&&pkEl.classList.contains('on'))}}};
 // ---- Windows: a book that is being read aloud keeps playing when the reader is closed ----
 // The reader page (HTML or PDF) is not destroyed: it is parked off screen, still owned by this library page, and a small player
 // in the library drives it. Opening the same book again brings the very same page back, so position, queue and voice are untouched.
