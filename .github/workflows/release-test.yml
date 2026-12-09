@@ -1,0 +1,84 @@
+name: Testing prerelease (APK + Windows, same commit)
+on:
+  workflow_dispatch:
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: yes | sdkmanager --licenses > /dev/null || true
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/prepare-www.js && npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - run: mkdir out && cp android/app/build/outputs/apk/debug/*.apk out/Living-Ideas-TEST-debug.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: out }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - shell: bash
+        run: for i in 1 2 3 4; do npm install --no-audit --no-fund && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - run: node scripts/prepare-www.js --desktop
+      - working-directory: windows
+        shell: bash
+        run: for i in 1 2 3 4; do npm install --no-audit --no-fund && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - shell: bash
+        run: gcc -O2 -municode -o windows/native/li-runner.exe windows/native/li-runner.c -lpsapi -lwinmm
+      - working-directory: windows
+        shell: bash
+        run: for i in 1 2 3 4; do npm run dist && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir out; cp windows/dist/Living-Ideas-Setup-*.exe out/Living-Ideas-Setup.exe
+          P=$(ls windows/dist/Living-Ideas-Portable-*.exe | head -1); mkdir pz; cp "$P" pz/; (cd pz && 7z a -tzip ../out/Living-Ideas-Portable.zip . >/dev/null)
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: win, path: out }
+  publish:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: Checksums and testing prerelease
+        run: |
+          mkdir rel; cp dl/apk/* dl/win/* rel/
+          cp scripts/neural/release-docs.js /dev/null || true
+          node scripts/neural/release-docs.js >/dev/null; cp DEPENDENCY-LICENSES.md rel/
+          (cd rel && sha256sum Living-Ideas-TEST-debug.apk Living-Ideas-Setup.exe Living-Ideas-Portable.zip > SHA256SUMS && cat SHA256SUMS)
+          V=$(node -p "require('./windows/package.json').version"); TAG="test-v$V-${GITHUB_SHA::7}"
+          cat > NOTES.md <<EOF
+          # TESTING BUILD - not a stable release
+          Built for live testing by the owner. Nothing in this build has been run or tested by automated tests; no runtime check on real devices was done.
+
+          Source commit: ${GITHUB_SHA}
+
+          ## Files
+          - Windows installer: Living-Ideas-Setup.exe (run it, installs for the current user)
+          - Windows portable: Living-Ideas-Portable.zip (unzip anywhere, run the exe inside)
+          - Android: Living-Ideas-TEST-debug.apk (DEBUG-signed test APK; allow installing from this source; it may need the old stable app removed first because the signing key differs)
+          - SHA256SUMS: checksums of the three files
+
+          ## Audio export
+          AAC-LC mono M4A at 48 kbps by default. If the device cannot encode AAC, Ogg/Opus at about 24 kbps. WAV only if you turn on the WAV option. If neither compressor exists, nothing is saved and you are told.
+          EOF
+          sed -i 's/^          //' NOTES.md
+          gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title "TESTING BUILD $V (${GITHUB_SHA::7})" --notes-file NOTES.md rel/*
+          gh release view "$TAG" --json url,isDraft,isPrerelease -q '.url+" draft="+(.isDraft|tostring)+" prerelease="+(.isPrerelease|tostring)'
