@@ -1508,6 +1508,9 @@
     try { window.speechSynthesis.addEventListener('voiceschanged', function () { if (LS.on) fillVoices(); }); } catch (e) {}
     lb.addEventListener('click', function (e) { e.stopPropagation(); if (LS.on && mini) { mini = false; try { localStorage.setItem('li-pl-mini', '0'); } catch (x) {} lpanel(); return; } lstart(); });
     window.__liPdfListen = lstart;
+    window.addEventListener('message', function (e) { var d = e.data; if (!d || !d.liCmd) return;
+      if (d.liCmd === 'spkpp' && LS.on) { var n = LS.cur || 1; if (LS.paused) lrestart(n); else { LS.paused = true; LS.tok++; nstop(); try { window.speechSynthesis.cancel(); } catch (x) {} lpanel(); } }
+      else if (d.liCmd === 'spkq' && LS.on !== undefined) { try { parent.postMessage({ liBook: 1, type: 'spk-info', info: { on: !!LS.on, paused: !!LS.paused, cur: LS.cur || 1, total: (LS.q && LS.q.total) || 0 } }, '*'); } catch (x) {} } });
     window.addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'plisten') lstart(); });
     window.addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'trmenu') sample().then(function (s) { SRC = SRC || detect(s); showMenu(); }); });
     document.addEventListener('click', function (e) { if (!ui.contains(e.target)) menu.style.display = 'none'; }, true);

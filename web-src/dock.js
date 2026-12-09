@@ -522,7 +522,9 @@
   var snapT = null;
   function bodyScrolled() { if (!PG.on) return; clearTimeout(snapT); snapT = setTimeout(function () { var n = PG.pos(); if (Math.abs(Math.abs(D.body.scrollLeft) - n * PG.step) > 2) PG.go(n); else PG.status(); }, 160); }
   addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'theme' && d.vars) { var v = d.vars, st = root.style; st.setProperty('--li-card', v['--card'] || ''); st.setProperty('--li-surf', v['--surf'] || v['--card'] || ''); st.setProperty('--li-ink', v['--text'] || ''); st.setProperty('--li-line', v['--line'] || ''); st.setProperty('--li-btn', v['--btn-bg'] || v['--bg'] || ''); st.setProperty('--li-acc', v['--accent'] || v['--text'] || ''); st.setProperty('--li-onacc', v['--card'] || '#fff'); st.setProperty('--li-shade', v['--shade'] || ''); root.setAttribute('data-li-motion', d.motion || 'gentle'); }
-    if (d && d.liCmd === 'spkstop') { try { endSpeak(); } catch (x) {} } });
+    if (d && d.liCmd === 'spkstop') { try { endSpeak(); } catch (x) {} }
+    if (d && d.liCmd === 'spkpp' && S.on) { try { act('splay'); } catch (x) {} }
+    if (d && d.liCmd === 'spkq') { P({ type: 'spk-info', info: { on: !!S.on, paused: !!S.paused, cur: (S.i | 0) + 1, total: units.length } }); } });
   function init() {
     mount(); applyType(); wake(); D.body.addEventListener('scroll', bodyScrolled, { passive: true });
     try { if (SSf() && SSf().onvoiceschanged !== undefined) SSf().onvoiceschanged = function () { if (cur === 'L') render(); }; } catch (e) {}
