@@ -479,7 +479,7 @@
   // ---------- actions ----------
   function act(a, v) {
     if (a === 'splay' && S.on && S.neural) { if (S.paused) { S.paused = false; NV.pl && NV.pl.resume(); } else { S.paused = true; NV.pl && NV.pl.pause(); } render(); return; }
-    if (a === 'nvtog') { G.neural = !G.neural; saveG(); if (!G.neural && S.neural) { var at = S.i; endSpeak(); } render(); return; }
+    if (a === 'nvtog') { G.neural = !G.neural; saveG(); if (G.neural) { collect(); loadNT().then(function (N) { N.glue.warm(bookLang()); }, function () {}); } if (!G.neural && S.neural) { var at = S.i; endSpeak(); } render(); return; }
     if (a === 'xpgo') { exportBook(); return; }
     if (a === 'xpcancel') { if (XP.ctl) XP.ctl.abort(); return; }
     if (a === 'nvdl') { nvDownload(v); return; }

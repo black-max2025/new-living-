@@ -154,6 +154,80 @@ public class MainActivity extends BridgeActivity {
     } });
   }
 
+  // ---- save a book as an audio file: the system document picker lets the user choose name and place; bytes are streamed in piece by piece ----
+  private static final int RQ_EXPORT = 7311;
+  private android.os.ParcelFileDescriptor expPfd; private java.nio.channels.FileChannel expCh; private android.net.Uri expUri;
+  private void jsCall(final String js) {
+    runOnUiThread(new Runnable() { public void run() { try { getBridge().getWebView().evaluateJavascript(js, null); } catch (Exception ignored) {} } });
+  }
+  private synchronized void expCloseNow(boolean ok) {
+    try { if (expCh != null) expCh.close(); } catch (Exception ignored) {}
+    try { if (expPfd != null) expPfd.close(); } catch (Exception ignored) {}
+    if (!ok && expUri != null) { try { android.provider.DocumentsContract.deleteDocument(getContentResolver(), expUri); } catch (Exception ignored) {} }
+    expCh = null; expPfd = null; expUri = null;
+  }
+  @Override
+  protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (requestCode != RQ_EXPORT) return;
+    String shown = null;
+    try {
+      if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+        expCloseNow(true);
+        expUri = data.getData(); expPfd = getContentResolver().openFileDescriptor(expUri, "rw");
+        expCh = new java.io.FileOutputStream(expPfd.getFileDescriptor()).getChannel(); expCh.truncate(0);
+        shown = expUri.getLastPathSegment();
+      }
+    } catch (Exception e) { expCloseNow(false); shown = null; }
+    jsCall("window.__liExpOpened&&window.__liExpOpened(" + (shown == null ? "null" : org.json.JSONObject.quote(shown)) + ")");
+  }
+  private synchronized boolean expPut(String b64, long pos) {
+    try {
+      if (expCh == null) return false; byte[] b = android.util.Base64.decode(b64, android.util.Base64.NO_WRAP); java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(b);
+      if (pos < 0) { while (bb.hasRemaining()) expCh.write(bb); } else { long p = pos; while (bb.hasRemaining()) p += expCh.write(bb, p); }
+      return true;
+    } catch (Exception e) { return false; }
+  }
+
+  // ---- the phone's own speech engine as audio data (for saving a book read with the normal voice): one piece of text -> a wave file -> back to the page ----
+  private TextToSpeech expTts; private boolean expTtsOk = false; private final java.util.ArrayList<Runnable> expQueue = new java.util.ArrayList<Runnable>();
+  private void expSynth(final String id, final String text, final String voice, final double rate, final String lang) {
+    final Runnable job = new Runnable() { public void run() {
+      try {
+        Voice pick = null;
+        if (voice != null && voice.length() > 0 && Build.VERSION.SDK_INT >= 21) { Set<Voice> vs = expTts.getVoices(); if (vs != null) for (Voice v : vs) { if (voice.equals(v.getName())) { pick = v; break; } } }
+        if (pick != null) expTts.setVoice(pick); else if (lang != null && lang.length() > 0) expTts.setLanguage(new Locale(lang));
+        expTts.setSpeechRate((float) (rate <= 0 ? 1 : rate));
+        java.io.File f = new java.io.File(getCacheDir(), "li-synth-" + id + ".wav"); if (f.exists()) f.delete();
+        int r = expTts.synthesizeToFile(text, null, f, id);
+        if (r != TextToSpeech.SUCCESS) jsCall("window.__liSynthDone&&window.__liSynthDone(" + org.json.JSONObject.quote(id) + ",null,'synthesizeToFile failed')");
+      } catch (Exception e) { jsCall("window.__liSynthDone&&window.__liSynthDone(" + org.json.JSONObject.quote(id) + ",null," + org.json.JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
+    } };
+    runOnUiThread(new Runnable() { public void run() {
+      if (expTts != null && expTtsOk) { job.run(); return; }
+      expQueue.add(job);
+      if (expTts != null) return;
+      expTts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() { @Override public void onInit(int status) {
+        expTtsOk = status == TextToSpeech.SUCCESS;
+        if (!expTtsOk) { expTts = null; for (int i = 0; i < expQueue.size(); i++) { } expQueue.clear(); jsCall("window.__liSynthDone&&window.__liSynthDone('*',null,'speech engine not available')"); return; }
+        expTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+          @Override public void onStart(String uid) {}
+          @Override public void onDone(final String uid) {
+            net.execute(new Runnable() { public void run() {
+              java.io.File f = new java.io.File(getCacheDir(), "li-synth-" + uid + ".wav");
+              try {
+                java.io.FileInputStream in = new java.io.FileInputStream(f); byte[] b = new byte[(int) f.length()]; int n = 0; while (n < b.length) { int k = in.read(b, n, b.length - n); if (k < 0) break; n += k; } in.close(); f.delete();
+                jsCall("window.__liSynthDone&&window.__liSynthDone(" + org.json.JSONObject.quote(uid) + ",'" + android.util.Base64.encodeToString(b, 0, n, android.util.Base64.NO_WRAP) + "',null)");
+              } catch (Exception e) { jsCall("window.__liSynthDone&&window.__liSynthDone(" + org.json.JSONObject.quote(uid) + ",null," + org.json.JSONObject.quote(String.valueOf(e.getMessage())) + ")"); }
+            } });
+          }
+          @Override public void onError(String uid) { jsCall("window.__liSynthDone&&window.__liSynthDone(" + org.json.JSONObject.quote(uid) + ",null,'speech engine error')"); }
+        });
+        java.util.ArrayList<Runnable> q = new java.util.ArrayList<Runnable>(expQueue); expQueue.clear(); for (Runnable r : q) r.run();
+      } });
+    } });
+  }
+
   private boolean online() { try { return getSharedPreferences("li", Context.MODE_PRIVATE).getBoolean("online", false); } catch (Exception e) { return false; } }
   private final java.util.concurrent.ExecutorService net = java.util.concurrent.Executors.newFixedThreadPool(3);
 
@@ -427,6 +501,15 @@ public class MainActivity extends BridgeActivity {
         } });
       }
       @JavascriptInterface public void stop() { runOnUiThread(new Runnable() { public void run() { Speaker.I.stop(true); } }); }
+      // audio export (see liNativeSink / liNativeSynth in platform-android.js)
+      @JavascriptInterface public void expOpen(final String name, final String mime) { runOnUiThread(new Runnable() { public void run() {
+        try { android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT); i.addCategory(android.content.Intent.CATEGORY_OPENABLE); i.setType(mime); i.putExtra(android.content.Intent.EXTRA_TITLE, name); startActivityForResult(i, RQ_EXPORT); }
+        catch (Exception e) { jsCall("window.__liExpOpened&&window.__liExpOpened(null)"); }
+      } }); }
+      @JavascriptInterface public boolean expWrite(String b64) { return expPut(b64, -1); }
+      @JavascriptInterface public boolean expPatch(double pos, String b64) { return expPut(b64, (long) pos); }
+      @JavascriptInterface public void expClose(boolean ok) { expCloseNow(ok); }
+      @JavascriptInterface public boolean synthWav(String id, String text, String voice, double rate, String lang) { expSynth(id, text, voice, rate, lang); return true; }
     }, "LiNative");
   }
 

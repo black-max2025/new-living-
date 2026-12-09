@@ -50,3 +50,11 @@ Updated after each milestone. Remote: aviiros/new-living- `main`. Legacy repo is
 - DONE: independent JS pronunciation (en lexicon+BART port, fr/es/it/id rules, Arabic front end port), engines (Kitten Pico INT4, Pico-Voca+CATT-EO, ArboTTS Nano/Omar/Nina) on onnxruntime-web, pack download manager (IndexedDB, SHA-256, cancel/retry/delete, in-use guard), playback queue + audio-clock highlight (`nt-play.js`), reader integration in `dock.js` (off by default, explicit fallback to browser voice), 6-language UI strings, ORT copied for Windows too, GitHub CORS header in the Windows app.
 - CI proof: `neural-e2e.yml` (real Chromium, real model files, ASR word error rate, playback test, reader-dock flow per language). Release: `release-public.yml`.
 - NOT DONE / NOT VERIFIED: de/pt/ru/hi Kitten models (no front end); real phone / real PC speed; packaged Electron playback; Android screen-off neural reading; Omar/Nina download on Android (native HTTP path, GitHub release files have no CORS header).
+
+## Neural voices — fix round (2026-12-09), NOT tested (testing was stopped by the owner)
+- Voice choice: one list of every installed voice per book language (all engines), saved globally per language (`li-nv2`), default when missing; the click on the list no longer clears the choice (bug).
+- Indonesian / GitHub release files: Windows main process downloads them (`nt:fetch`), phone uses native HTTP; no cache header on fetches; Arbo vocab shipped in the app.
+- Arabic "empty audio": text with nothing speakable is skipped, Persian/presentation letters folded, real errors shown (no silent browser switch).
+- PDF reader now uses the same neural engines (utterance queue `NT.speaker`); HTML/EPUB/converted books use `dock.js`.
+- Save book as audio: `neural/nt-export.js` (AAC→M4A, WAV fallback), Windows save dialog + system speech as audio data (PowerShell), Android document picker + phone speech engine (`MainActivity.java`).
+- Speed: engines stay loaded, warm-up sentence, short first piece.

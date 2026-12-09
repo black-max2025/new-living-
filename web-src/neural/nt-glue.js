@@ -40,6 +40,10 @@
       return G.engine(o.pack).then(function (eng) { return { eng: eng, pack: o.pack, voice: o.voice, opt: o }; });
     });
   };
-  G.warm = function (lang) { G.prepare(lang).catch(function () {}); };
+  // load the models and run one tiny sentence once, so the first real sentence does not pay for runtime start-up
+  var SAMPLE = { en: 'Hello.', fr: 'Bonjour.', es: 'Hola.', it: 'Ciao.', id: 'Halo.', ar: 'مرحبا.' }, warmed = {};
+  G.warm = function (lang) {
+    G.prepare(lang).then(function (x) { var k = x.pack + '|' + x.voice; if (warmed[k]) return; warmed[k] = 1; return x.eng.synth(SAMPLE[lang] || SAMPLE.en, { voice: x.voice, speed: 1, first: true }); }).catch(function () {});
+  };
   G.label = function (o, T) { var g = o.g === 'f' ? T('أنثى', 'Female') : o.g === 'm' ? T('ذكر', 'Male') : ''; var nm = o.st ? T('الصوت', 'Voice') + ' ' + o.idx : o.name; return nm + (g ? ' — ' + g : '') + ' · ' + o.engine; };
 })(typeof window !== 'undefined' ? window : globalThis);

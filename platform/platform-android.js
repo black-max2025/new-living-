@@ -276,6 +276,30 @@
 
   // Measurements of the translation (shown in Translation language packs > Diagnostics): the translator's own numbers from the phone side + the page's timings.
   window.__liTrProf = {};
+  // ---- audio export on the phone: the system document picker (user chooses name and place) and the phone's own speech engine as audio data; used by neural/nt-export.js
+  (function () {
+    var pend = {}, nid = 0, openRes = null;
+    function NN() { var n = window.LiNative; return n && n.synthWav && n.expOpen ? n : null; }
+    function b64(u8) { var o = '', i; for (i = 0; i < u8.length; i += 0x8000) o += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(o); }
+    window.liNativeAvail = function () { return !!NN(); };
+    window.__liSynthDone = function (id, data, err) {
+      var ids = id === '*' ? Object.keys(pend) : [id];
+      ids.forEach(function (k) { var p = pend[k]; if (!p) return; delete pend[k]; if (err || !data) p.no(new Error(err || 'no audio')); else { var bin = atob(data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); p.ok(u); } });
+    };
+    window.liNativeSynth = function (text, voice, rate, lang) {
+      return new Promise(function (ok, no) { var n = NN(); if (!n) return no({ code: 'nosource' }); var id = 's' + (++nid); pend[id] = { ok: ok, no: no }; try { n.synthWav(id, text, voice || '', +rate || 1, lang || ''); } catch (e) { delete pend[id]; no(e); } });
+    };
+    window.__liExpOpened = function (shown) { var r = openRes; openRes = null; if (r) r(shown); };
+    window.liNativeSink = function (name, ext) {
+      return new Promise(function (ok, no) {
+        var n = NN(); if (!n) return no({ code: 'nosink' }); openRes = function (shown) {
+          if (shown == null) return ok(null);
+          ok({ path: String(shown).replace(/^.*[\/:]/, ''), write: function (u8) { return n.expWrite(b64(u8)) ? Promise.resolve() : Promise.reject(new Error('write failed')); }, patch: function (pos, u8) { return n.expPatch(pos, b64(u8)) ? Promise.resolve() : Promise.reject(new Error('write failed')); }, close: function (good) { try { n.expClose(!!good); } catch (e) {} return Promise.resolve(); } });
+        };
+        try { n.expOpen(name + '.' + ext, ext === 'm4a' ? 'audio/mp4' : 'audio/x-wav'); } catch (e) { openRes = null; no(e); }
+      });
+    };
+  })();
   window.liTrStatsReset = function () { window.__liTrProf = {}; try { window.LiNative && window.LiNative.trStatsReset && window.LiNative.trStatsReset(); } catch (e) {} };
   window.liTrStatsText = function () {
     var out = [], P = window.__liTrProf || {}, S = null; try { S = JSON.parse(window.LiNative.trStats()); } catch (e) {}

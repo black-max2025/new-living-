@@ -75,14 +75,14 @@
     if (G.neural) return NT.glue.prepare(lang).then(function (x) { return { sr: x.eng.sr || 24000, kind: 'neural', synth: function (t) { return x.eng.synth(t, { voice: x.voice, speed: G.rate || 1, first: false }); } }; });
     var D = root.liDesk && root.liDesk.sapiSynth ? root.liDesk : null;
     if (D) return Promise.resolve({ sr: 22050, kind: 'system', synth: function (t) { return D.sapiSynth(t, G.voice || '', G.rate || 1, lang).then(function (u8) { return X.wavToPcm(new Uint8Array(u8)); }); } });
-    if (root.liNativeSynth) return Promise.resolve({ sr: 22050, kind: 'system', synth: function (t) { return root.liNativeSynth(t, G.voice || '', G.rate || 1, lang).then(function (u8) { return X.wavToPcm(u8); }); } });
+    if (root.liNativeSynth && root.liNativeAvail && root.liNativeAvail()) return Promise.resolve({ sr: 22050, kind: 'system', synth: function (t) { return root.liNativeSynth(t, G.voice || '', G.rate || 1, lang).then(function (u8) { return X.wavToPcm(u8); }); } });
     return Promise.reject({ code: 'nosource' });
   };
   // where the file goes: the user picks name and place (save dialog on Windows, the system document picker on Android)
   X.sink = function (name, ext) {
     var D = root.liDesk && root.liDesk.expOpen ? root.liDesk : null;
     if (D) return D.expOpen(name, ext).then(function (h) { if (!h) return null; return { path: h.path, write: function (u8) { return D.expWrite(h.id, u8); }, patch: function (pos, u8) { return D.expPatch(h.id, pos, u8); }, close: function (ok) { return D.expClose(h.id, ok); } }; });
-    if (root.liNativeSink) return root.liNativeSink(name, ext);
+    if (root.liNativeSink && root.liNativeAvail && root.liNativeAvail()) return root.liNativeSink(name, ext);
     return Promise.reject({ code: 'nosink' });
   };
 
