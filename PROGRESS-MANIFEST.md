@@ -58,3 +58,6 @@ Updated after each milestone. Remote: aviiros/new-living- `main`. Legacy repo is
 - PDF reader now uses the same neural engines (utterance queue `NT.speaker`); HTML/EPUB/converted books use `dock.js`.
 - Save book as audio: `neural/nt-export.js` (AAC→M4A, WAV fallback), Windows save dialog + system speech as audio data (PowerShell), Android document picker + phone speech engine (`MainActivity.java`).
 - Speed: engines stay loaded, warm-up sentence, short first piece.
+
+## Testing prerelease (2026-12-09)
+Compressed export (AAC 48 kbps M4A, Ogg/Opus fallback, WAV only by choice) + prerelease test-v3.27.0-c203404 built from c20340454c7c. Not runtime-tested.
