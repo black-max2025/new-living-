@@ -206,7 +206,19 @@
       render(); return NV.pl.start(from);
     }).catch(function (e) { if (my === NV.tok) neuralFail(e && (e.code === 'nolang' || e.code === 'nopack') ? e.code : 'run', e, from); });
   }
-  function nvErrText(e) { var c = e && e.code; return c === 'abort' ? T('أُلغي التنزيل.', 'Download cancelled.') : c === 'offline' || c === 'network' ? T('فشل التنزيل: لا يوجد اتصال بالإنترنت.', 'Download failed: no internet connection.') : c === 'hash' ? T('فشل التنزيل: ملف لا يطابق بصمته.', 'Download failed: a file did not match its checksum.') : c === 'storage' ? T('فشل التنزيل: مساحة التخزين غير كافية.', 'Download failed: not enough storage space.') : T('فشل التنزيل.', 'Download failed.') + errText(e); }
+  function nvErrText(e) {
+    var c = e && e.code, m = e && e.message ? ' (' + String(e.message).replace(/[<&]/g, '').slice(0, 140) + ')' : '';
+    if (c === 'abort') return T('أُلغي التنزيل.', 'Download cancelled.');
+    if (c === 'offline') return T('فشل التنزيل: لا يوجد اتصال بالإنترنت.', 'Download failed: no internet connection.');
+    if (c === 'network') return T('فشل التنزيل: انقطع الاتصال بالخادم. اضغط إعادة المحاولة.', 'Download failed: the connection to the server broke. Press retry.') + m;
+    if (c === 'timeout') return T('فشل التنزيل: الخادم لم يرسل بيانات لمدة طويلة.', 'Download failed: the server stopped sending data.') + m;
+    if (c === 'http') return T('فشل التنزيل: ردّ الخادم برمز خطأ.', 'Download failed: the server answered with an error.') + m;
+    if (c === 'host') return T('فشل التنزيل: عنوان غير مسموح به.', 'Download failed: address not allowed.') + m;
+    if (c === 'invalid') return T('فشل التنزيل: وصلت صفحة أو ملف ناقص بدل ملف النموذج.', 'Download failed: a web page or an incomplete file arrived instead of the model.') + m;
+    if (c === 'hash') return T('فشل التنزيل: الملف لا يطابق بصمته.', 'Download failed: the file did not match its checksum.') + m;
+    if (c === 'storage') return T('فشل التنزيل: تعذّر الحفظ (مساحة أو صلاحيات).', 'Download failed: could not save it (space or permissions).') + m;
+    return T('فشل التنزيل.', 'Download failed.') + errText(e);
+  }
   function nvDownload(id) {
     var N = NV.N; if (!N || (NV.dl[id] && NV.dl[id].on)) return; var mb = (N.packs.size(id) / 1048576).toFixed(1) + ' MB';
     if (!confirm(T('هل تريد تنزيل حزمة الصوت؟ الحجم:', 'Download the voice pack? Size:') + ' ' + mb)) return;
@@ -225,6 +237,19 @@
     N.glue.prepare(lang).then(function (x) { return x.eng.synth(NT_SAMPLE[lang] || NT_SAMPLE.en, { voice: x.voice, speed: 1, first: true }); }).then(function (r) {
       NV.st = ''; render(); var b = NV.ctx.createBuffer(1, r.pcm.length, r.sr); b.copyToChannel(r.pcm, 0); var s = NV.ctx.createBufferSource(); s.buffer = b; s.connect(NV.ctx.destination); s.start();
     }).catch(function (e) { NV.st = ''; NV.msg = T('تعذّر تشغيل الصوت العصبي.', 'The neural voice failed.') + errText(e); render(); });
+  }
+  // chapters for the audiobook job: real headings only (h1, else h2, else h3); with none, plainly labelled sections of similar length
+  function chapterList() {
+    collect(); var lv = 0, idx = [], i;
+    [1, 2, 3].some(function (L) { var a = []; for (i = 0; i < units.length; i++) if (units[i].tagName === 'H' + L) a.push(i); if (a.length >= 2) { lv = L; idx = a; return true; } return false; });
+    var out = [], tx = units.map(ctext);
+    function chars(a) { var n = 0; a.forEach(function (t) { n += t.length; }); return n; }
+    if (!lv) { var cur = [], n = 0, k = 1; tx.forEach(function (t) { cur.push(t); n += t.length; if (n >= 15000) { out.push({ title: '', texts: cur, kind: 'section' }); cur = []; n = 0; } }); if (cur.length) { if (out.length && n < 3000) out[out.length - 1].texts = out[out.length - 1].texts.concat(cur); else out.push({ title: '', texts: cur, kind: 'section' }); } return { kind: 'sections', chapters: out }; }
+    if (idx[0] > 0) out.push({ title: '', texts: tx.slice(0, idx[0]), kind: 'front' });
+    idx.forEach(function (st, j) { var en = j + 1 < idx.length ? idx[j + 1] : units.length; out.push({ title: tx[st], texts: tx.slice(st, en), kind: 'chapter' }); });
+    var m = []; out.forEach(function (c) { if (m.length && m[m.length - 1].small) { c.texts = m[m.length - 1].texts.concat(c.texts); if (!c.title) c.title = m[m.length - 1].title; m.pop(); } c.small = chars(c.texts) < 80; m.push(c); });
+    m.forEach(function (c) { delete c.small; });
+    return { kind: 'headings', chapters: m.filter(function (c) { return c.texts.length; }) };
   }
   // ---------- save the book as one audio file (neural voice, or the normal voice where the system can give audio data) ----------
   function bookTitle() { var t = ''; try { t = (D.title || (window.__LI && window.__LI.title) || '').trim(); } catch (e) {} return t || 'book'; }
@@ -481,7 +506,7 @@
     if (a === 'splay' && S.on && S.neural) { if (S.paused) { S.paused = false; NV.pl && NV.pl.resume(); } else { S.paused = true; NV.pl && NV.pl.pause(); } render(); return; }
     if (a === 'nvtog') { G.neural = !G.neural; saveG(); if (G.neural) { collect(); loadNT().then(function (N) { N.glue.warm(bookLang()); }, function () {}); } if (!G.neural && S.neural) { var at = S.i; endSpeak(); } render(); return; }
     if (a === 'xpwav') { XPW = !XPW; render(); return; }
-    if (a === 'xpgo') { exportBook(); return; }
+    if (a === 'xpgo') { var Wd = null; try { Wd = parent.liDesk && parent.liDesk.exBegin ? parent : null; } catch (x) {} if (Wd) { P({ type: 'open-export' }); return; } exportBook(); return; }
     if (a === 'xpcancel') { if (XP.ctl) XP.ctl.abort(); return; }
     if (a === 'nvdl') { nvDownload(v); return; }
     if (a === 'nvcancel') { var dd = NV.dl[v]; if (dd && dd.ctl) dd.ctl.abort(); return; }
@@ -524,6 +549,7 @@
   addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'theme' && d.vars) { var v = d.vars, st = root.style; st.setProperty('--li-card', v['--card'] || ''); st.setProperty('--li-surf', v['--surf'] || v['--card'] || ''); st.setProperty('--li-ink', v['--text'] || ''); st.setProperty('--li-line', v['--line'] || ''); st.setProperty('--li-btn', v['--btn-bg'] || v['--bg'] || ''); st.setProperty('--li-acc', v['--accent'] || v['--text'] || ''); st.setProperty('--li-onacc', v['--card'] || '#fff'); st.setProperty('--li-shade', v['--shade'] || ''); root.setAttribute('data-li-motion', d.motion || 'gentle'); }
     if (d && d.liCmd === 'spkstop') { try { endSpeak(); } catch (x) {} }
     if (d && d.liCmd === 'spkpp' && S.on) { try { act('splay'); } catch (x) {} }
+    if (d && d.liCmd === 'xchap') { try { var cl = chapterList(); P({ type: 'xchap-r', kind: cl.kind, chapters: cl.chapters, lang: bookLang() }); } catch (x) { P({ type: 'xchap-r', error: String(x && x.message || x) }); } }
     if (d && d.liCmd === 'spkq') { P({ type: 'spk-info', info: { on: !!S.on, paused: !!S.paused, cur: (S.i | 0) + 1, total: units.length } }); } });
   function init() {
     mount(); applyType(); wake(); D.body.addEventListener('scroll', bodyScrolled, { passive: true });

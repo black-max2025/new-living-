@@ -49,18 +49,67 @@ app.whenReady().then(() => {
 
 // ---------- window ----------
 // ---- neural voice packs: GitHub release files have no CORS header, so the main process downloads them (host allow-list) ----
-ipcMain.handle('nt:fetch', async (_e, u) => {
-  const h = new URL(u).hostname;
-  if (!(h === 'github.com' || h.endsWith('.githubusercontent.com') || h === 'huggingface.co' || h.endsWith('.hf.co'))) throw Object.assign(new Error('host not allowed'), { code: 'http' });
-  const r = await net.fetch(u, { redirect: 'follow' });
-  if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { code: 'http' });
-  return new Uint8Array(await r.arrayBuffer());
+const crypto = require('crypto');
+const NTHOST = (h) => h === 'github.com' || h.endsWith('.githubusercontent.com') || h === 'huggingface.co' || h.endsWith('.huggingface.co') || h.endsWith('.hf.co');
+const ntErr = (code, msg, status) => new Error('NTERR:' + code + ':' + (status ? 'HTTP ' + status + ' ' : '') + String(msg || '').slice(0, 160));
+const NTCACHE = () => path.join(app.getPath('userData'), 'neural-cache');
+// one attempt: follows redirects by hand so every hop is checked against the allow-list, reports progress, rejects with a typed error
+function ntGet(u, id, sender) {
+  return new Promise((res, rej) => {
+    let req, idle = null, done = false; const chunks = []; let n = 0;
+    const fail = (e) => { if (done) return; done = true; clearTimeout(idle); try { req && req.abort(); } catch (x) {} rej(e); };
+    const arm = () => { clearTimeout(idle); idle = setTimeout(() => fail(ntErr('timeout', 'no data for 45 s')), 45000); };
+    try { req = net.request({ url: u, redirect: 'manual', session: session.defaultSession }); } catch (e) { return fail(ntErr('network', e.message)); }
+    req.on('redirect', (code, m, to) => { let h = ''; try { const t = new URL(to); h = t.protocol === 'https:' ? t.hostname : ''; } catch (e) {} if (!NTHOST(h)) return fail(ntErr('host', 'redirect to ' + (h || 'a non-https address') + ' refused')); arm(); req.followRedirect(); });
+    req.on('response', (r) => {
+      arm();
+      if (r.statusCode !== 200) { r.on('data', () => {}); return fail(ntErr('http', '', r.statusCode)); }
+      const ct = String(r.headers['content-type'] || ''); if (/text\/html/i.test(ct)) { r.on('data', () => {}); return fail(ntErr('invalid', 'the server sent a web page instead of the model file')); }
+      r.on('data', (c) => { chunks.push(c); n += c.length; arm(); if (id && sender && !sender.isDestroyed()) sender.send('nt:prog', id, n); });
+      r.on('end', () => { if (done) return; done = true; clearTimeout(idle); res(Buffer.concat(chunks)); });
+      r.on('error', (e) => fail(ntErr('network', e.message))); r.on('aborted', () => fail(ntErr('network', 'connection closed early')));
+    });
+    req.on('error', (e) => fail(ntErr('network', e.message))); arm(); req.end();
+  });
+}
+// verified downloads are kept on disk too (survives a cleared browser store); a failed retry never touches an existing good file
+ipcMain.handle('nt:fetch', async (e, u, ex) => {
+  ex = ex || {}; let h = ''; try { const t = new URL(u); h = t.protocol === 'https:' ? t.hostname : ''; } catch (x) {}
+  if (!NTHOST(h)) throw ntErr('host', 'address not allowed');
+  const dir = NTCACHE(), cf = ex.sha ? path.join(dir, String(ex.sha).replace(/[^a-f0-9]/gi, '') + '.bin') : '';
+  if (cf) { try { const b = fs.readFileSync(cf); if (crypto.createHash('sha256').update(b).digest('hex') === ex.sha) return new Uint8Array(b); try { fs.unlinkSync(cf); } catch (x) {} } catch (x) {} }
+  let last = null;
+  for (let k = 0; k < 4; k++) {
+    try {
+      const b = await ntGet(u, ex.id, e.sender);
+      if (ex.size && b.length !== ex.size) throw ntErr('invalid', 'size ' + b.length + ' instead of ' + ex.size + ' (incomplete or wrong file)');
+      if (ex.sha && crypto.createHash('sha256').update(b).digest('hex') !== ex.sha) throw ntErr('hash', 'the file does not match its checksum');
+      if (cf) { try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(cf + '.part', b); fs.renameSync(cf + '.part', cf); } catch (x) { /* disk cache is optional; the page store keeps the file */ } }
+      return new Uint8Array(b);
+    } catch (x) {
+      last = x; const m = /^NTERR:(\w+):/.exec(x.message || ''), c = m ? m[1] : 'network';
+      if (!(c === 'network' || c === 'timeout' || (c === 'http' && /HTTP (5\d\d|429|408) /.test(x.message)))) break;
+      await new Promise((r) => setTimeout(r, 1200 * (k + 1)));
+    }
+  }
+  throw last && /^NTERR:/.test(last.message || '') ? last : ntErr('network', last && last.message);
 });
+// ---- background audiobook jobs: pieces of work are kept on disk (userData/exports/<job>/) so an interrupted job can resume ----
+const EXROOT = () => path.join(app.getPath('userData'), 'exports');
+const exSafe = (s) => String(s || '').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 90) || 'x';
+const exDir = (j) => path.join(EXROOT(), exSafe(j));
+ipcMain.handle('ex:begin', (_e, j, n) => { fs.mkdirSync(exDir(j), { recursive: true }); fs.writeFileSync(path.join(exDir(j), exSafe(n) + '.part'), Buffer.alloc(0)); return true; });
+ipcMain.handle('ex:append', (_e, j, n, u8) => { fs.appendFileSync(path.join(exDir(j), exSafe(n) + '.part'), Buffer.from(u8.buffer ? u8 : new Uint8Array(u8))); return true; });
+ipcMain.handle('ex:commit', (_e, j, n) => { const f = path.join(exDir(j), exSafe(n)); fs.renameSync(f + '.part', f); return true; });
+ipcMain.handle('ex:read', (_e, j, n, pos, len) => { const fd = fs.openSync(path.join(exDir(j), exSafe(n)), 'r'); try { const b = Buffer.alloc(len); const k = fs.readSync(fd, b, 0, len, pos); return new Uint8Array(b.subarray(0, k)); } finally { fs.closeSync(fd); } });
+ipcMain.handle('ex:list', (_e, j) => { try { return fs.readdirSync(exDir(j)).filter((x) => !x.endsWith('.part')).map((x) => ({ name: x, size: fs.statSync(path.join(exDir(j), x)).size })); } catch (e) { return []; } });
+ipcMain.handle('ex:rm', (_e, j) => { try { fs.rmSync(exDir(j), { recursive: true, force: true }); } catch (e) {} return true; });
+ipcMain.handle('ex:notify', (_e, t, b) => { try { if (Notification.isSupported()) new Notification({ title: String(t), body: String(b), icon: ICON }).show(); } catch (e) {} return true; });
 // ---- save a book as an audio file: the user picks name and place, the page streams the encoded bytes in ----
 const EXP = new Map(); let expN = 0;
 ipcMain.handle('exp:open', async (_e, name, ext) => {
   const safe = String(name || 'book').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'book';
-  const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('music'), safe + '.' + ext), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+  const r = process.env.LI_TEST_SAVE_DIR ? { canceled: false, filePath: path.join(process.env.LI_TEST_SAVE_DIR, safe + '.' + ext) } : await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('music'), safe + '.' + ext), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] }); // LI_TEST_SAVE_DIR: used only by the automated test, to skip the native dialog
   if (r.canceled || !r.filePath) return null;
   const id = 'x' + (++expN); EXP.set(id, { fd: fs.openSync(r.filePath, 'w'), path: r.filePath }); return { id, path: r.filePath };
 });

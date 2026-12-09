@@ -1481,7 +1481,7 @@
     var plt = 0; function plLater(f) { clearTimeout(plt); plt = setTimeout(f, 450); }
     pn.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button[data-a]') : null; if (!b) return; var a = b.getAttribute('data-a'), n = LS.cur || 1;
-      if (a === 'html') { try { parent.postMessage({ liBook: 1, type: 'pdf-to-html', tr: '' }, '*'); } catch (x) {} } else if (a === 'sv') pdfExport(); else if (a === 'nvd') nvDl(); else if (a === 'x') { LS.offer = false; LS.xmsg = ''; if (LS.xp) LS.xp.abort(); lstop(); } else if (a === 'mn') { mini = !mini; try { localStorage.setItem('li-pl-mini', mini ? '1' : '0'); } catch (x) {} lpanel(); } else if (a === 'pv') lrestart(Math.max(1, n - 1)); else if (a === 'nx') lrestart(Math.min((LS.q && LS.q.total) || 1e6, n + 1));
+      if (a === 'html') { try { parent.postMessage({ liBook: 1, type: 'pdf-to-html', tr: '' }, '*'); } catch (x) {} } else if (a === 'sv') { var Wp = null; try { Wp = parent.liDesk && parent.liDesk.exBegin ? parent : null; } catch (x) {} if (Wp) { parent.postMessage({ liBook: 1, type: 'open-export' }, '*'); } else pdfExport(); } else if (a === 'nvd') nvDl(); else if (a === 'x') { LS.offer = false; LS.xmsg = ''; if (LS.xp) LS.xp.abort(); lstop(); } else if (a === 'mn') { mini = !mini; try { localStorage.setItem('li-pl-mini', mini ? '1' : '0'); } catch (x) {} lpanel(); } else if (a === 'pv') lrestart(Math.max(1, n - 1)); else if (a === 'nx') lrestart(Math.min((LS.q && LS.q.total) || 1e6, n + 1));
       else if (a === 'pp') { if (LS.paused) lrestart(n); else { LS.paused = true; LS.tok++; nstop(); try { window.speechSynthesis.cancel(); } catch (x) {} lpanel(); } }
     });
     q('sp').addEventListener('input', function () { gset('rate', +this.value); q('spv').textContent = (+this.value).toFixed(1) + '×'; plLater(function () { if (LS.on && !LS.paused) lrestart(LS.cur || 1); }); });
@@ -1510,6 +1510,22 @@
     window.__liPdfListen = lstart;
     window.addEventListener('message', function (e) { var d = e.data; if (!d || !d.liCmd) return;
       if (d.liCmd === 'spkpp' && LS.on) { var n = LS.cur || 1; if (LS.paused) lrestart(n); else { LS.paused = true; LS.tok++; nstop(); try { window.speechSynthesis.cancel(); } catch (x) {} lpanel(); } }
+      else if (d.liCmd === 'xchap') {
+        var rep = function (m) { try { parent.postMessage(Object.assign({ liBook: 1, type: 'xchap-r' }, m), '*'); } catch (x) {} };
+        getDoc().then(function (dd) {
+          var tot = dd.numPages;
+          return dd.getOutline().catch(function () { return null; }).then(function (ol) {
+            if (!ol || !ol.length) return [];
+            return Promise.all(ol.map(function (it) { var dest = it.dest; return Promise.resolve(typeof dest === 'string' ? dd.getDestination(dest) : dest).then(function (x) { return x && x[0] ? dd.getPageIndex(x[0]).then(function (i) { return { title: String(it.title || '').trim(), page: i + 1 }; }) : null; }).catch(function () { return null; }); }));
+          }).then(function (pts) {
+            var seen = {}, a = (pts || []).filter(function (x) { if (!x || !x.title || seen[x.page]) return false; seen[x.page] = 1; return true; }).sort(function (p, q) { return p.page - q.page; }), chs = [], kind = 'pages';
+            if (a.length >= 2) { kind = 'outline'; if (a[0].page > 1) chs.push({ title: '', from: 1, to: a[0].page - 1, kind: 'front' }); a.forEach(function (x, i) { chs.push({ title: x.title, from: x.page, to: i + 1 < a.length ? a[i + 1].page - 1 : tot, kind: 'chapter' }); }); }
+            else { for (var f = 1; f <= tot; f += 10) chs.push({ title: '', from: f, to: Math.min(tot, f + 9), kind: 'pages' }); }
+            return (function find(i) { if (i > tot) return Promise.resolve(''); return ptext(i).then(function (t) { return t ? t : find(i + 1); }); })(1).then(function (t0) { rep({ kind: kind, total: tot, chapters: chs, lang: llang(t0 || '') }); });
+          });
+        }).catch(function (x) { rep({ error: String(x && x.message || x) }); });
+      }
+      else if (d.liCmd === 'xpage') { ptext(d.n | 0).then(function (t) { parent.postMessage({ liBook: 1, type: 'xpage-r', n: d.n | 0, text: t || '' }, '*'); }, function (x) { parent.postMessage({ liBook: 1, type: 'xpage-r', n: d.n | 0, text: '', error: String(x && x.message || x) }, '*'); }); }
       else if (d.liCmd === 'spkq' && LS.on !== undefined) { try { parent.postMessage({ liBook: 1, type: 'spk-info', info: { on: !!LS.on, paused: !!LS.paused, cur: LS.cur || 1, total: (LS.q && LS.q.total) || 0 } }, '*'); } catch (x) {} } });
     window.addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'plisten') lstart(); });
     window.addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'trmenu') sample().then(function (s) { SRC = SRC || detect(s); showMenu(); }); });

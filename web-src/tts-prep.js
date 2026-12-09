@@ -77,7 +77,7 @@
     return vs.map(function (v, i) { return [v, rank(v, lg), i]; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; })[0][0];
   }
   // Loads the neural voice scripts once (into the window that owns this file, so every reader frame shares one set of loaded models)
-  var ntp = null, NT_FILES = ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines', 'nt-play', 'nt-glue', 'nt-export'];
+  var ntp = null, NT_FILES = ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines', 'nt-play', 'nt-glue', 'nt-export', 'nt-job'];
   root.liNtLoad = function () {
     if (root.NT && root.NT.glue && root.NT.exporter) return Promise.resolve(root.NT);
     if (ntp) return ntp;

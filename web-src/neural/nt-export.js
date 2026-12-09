@@ -108,14 +108,53 @@
     };
   }
 
+  // a private engine for background jobs, so a background job never shares a running model session with the reader's voice
+  var OWN = {};
+  function ownPrepare(lang) {
+    return NT.glue.refresh().then(function () {
+      if (!(NT.langPacks[lang] || []).length) throw { code: 'nolang' };
+      var o = NT.glue.pick(lang); if (!o) throw { code: 'nopack' };
+      if (!OWN[o.pack]) { var e = NT.makeEngine(o.pack); OWN[o.pack] = e.load().then(function () { return e; }, function (x) { delete OWN[o.pack]; throw x; }); }
+      return OWN[o.pack].then(function (eng) { return { eng: eng, pack: o.pack, voice: o.voice, opt: o }; });
+    });
+  }
+  X.freeOwn = function () { OWN = {}; };
   // where the sound comes from: the neural voice the user chose, or the normal voice where the system can hand over real audio data
   X.source = function (lang, G) {
     G = G || {};
-    if (G.neural) return NT.glue.prepare(lang).then(function (x) { return { sr: x.eng.sr || 24000, kind: 'neural', synth: function (t) { return x.eng.synth(t, { voice: x.voice, speed: G.rate || 1, first: false }); } }; });
+    if (G.neural) return (G.own ? ownPrepare(lang) : NT.glue.prepare(lang)).then(function (x) { return { sr: x.eng.sr || 24000, kind: 'neural', label: x.pack + ' · ' + x.voice, synth: function (t) { return x.eng.synth(t, { voice: x.voice, speed: G.rate || 1, first: false }); } }; });
     var D = root.liDesk && root.liDesk.sapiSynth ? root.liDesk : null;
     if (D) return Promise.resolve({ sr: 22050, kind: 'system', synth: function (t) { return D.sapiSynth(t, G.voice || '', G.rate || 1, lang).then(function (u8) { return X.wavToPcm(new Uint8Array(u8)); }); } });
     if (root.liNativeSynth && root.liNativeAvail && root.liNativeAvail()) return Promise.resolve({ sr: 22050, kind: 'system', synth: function (t) { return root.liNativeSynth(t, G.voice || '', G.rate || 1, lang).then(function (u8) { return X.wavToPcm(u8); }); } });
     return Promise.reject({ code: 'nosource' });
+  };
+  // build one finished file from frame files kept by a background job: parts = [{ job, name }] in book order
+  // frame file: [u32 headerLength][json {fmt,rate,asc}] then repeated [u32 length][u32 durationMicroseconds][bytes]
+  X.assemble = function (sink, parts, onPart) {
+    var D = root.liDesk, mux = null, meta = null, p = Promise.resolve(), n = 0, frames = 0;
+    parts.forEach(function (pt, pi) {
+      p = p.then(function () {
+        var pos = 0, buf = new Uint8Array(0), hdr = false;
+        function need(k) { return (function more() { if (buf.length >= k) return Promise.resolve(true); return D.exRead(pt.job, pt.name, pos, 262144).then(function (c) { if (!c.length) return false; pos += c.length; var m = new Uint8Array(buf.length + c.length); m.set(buf); m.set(c, buf.length); buf = m; return more(); }); })(); }
+        function take(k) { var o = buf.subarray(0, k); buf = buf.subarray(k); return o; }
+        // header first, then frames in batches of one read (not one promise per frame, so a long book does not pile up memory)
+        function step() {
+          return D.exRead(pt.job, pt.name, pos, 262144).then(function (c) {
+            if (!c.length) { if (!hdr) throw Object.assign(new Error('empty part'), { code: 'invalid' }); if (buf.length) throw Object.assign(new Error('truncated part'), { code: 'invalid' }); return; }
+            pos += c.length; var m = new Uint8Array(buf.length + c.length); m.set(buf); m.set(c, buf.length); buf = m;
+            var ws = [], go = Promise.resolve();
+            if (!hdr && buf.length >= 4) { var hl = new DataView(buf.buffer, buf.byteOffset, 4).getUint32(0, true); if (buf.length >= 4 + hl) { var hm = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + hl))); buf = buf.subarray(4 + hl); hdr = true;
+              if (!meta) { meta = hm; mux = hm.fmt === 'm4a' ? M4A(sink, hm.rate, new Uint8Array(hm.asc).buffer) : Ogg(sink, hm.rate); go = mux.begin(); } else if (hm.fmt !== meta.fmt || hm.rate !== meta.rate) throw Object.assign(new Error('parts use different formats'), { code: 'invalid' }); } }
+            return go.then(function () {
+              while (hdr && buf.length >= 8) { var v = new DataView(buf.buffer, buf.byteOffset, 8), len = v.getUint32(0, true), d = v.getUint32(4, true); if (buf.length < 8 + len) break; ws.push(mux.frame(buf.slice(8, 8 + len), d)); buf = buf.subarray(8 + len); frames++; }
+              return Promise.all(ws);
+            }).then(step);
+          });
+        }
+        return step().then(function () { onPart && onPart(pi + 1, parts.length); });
+      });
+    });
+    return p.then(function () { if (!mux) throw Object.assign(new Error('nothing to save'), { code: 'empty' }); return mux.finish(); }).then(function () { return { format: meta.fmt, frames: frames }; });
   };
   // where the file goes: the user picks name and place (save dialog on Windows, the system document picker on Android)
   X.sink = function (name, ext) {
@@ -125,6 +164,8 @@
     return Promise.reject({ code: 'nosink' });
   };
 
+  // background jobs keep the encoded frames (not a finished file): chapter files are assembled from them later
+  function rawMux(raw, fmt, rate, asc) { return { begin: function () { return raw.start({ fmt: fmt, rate: rate, asc: asc ? Array.prototype.slice.call(new Uint8Array(asc)) : null }); }, frame: function (u, d) { return raw.frame(u, d || 0); }, finish: function () { return raw.end(); } }; }
   // run({ sink, sr, synth(text) -> {pcm, sr}, next() -> Promise<{text}|null>, total, onProgress(done, total), signal, gap, unitGap })
   // o.want = 'wav' only when the user chose it; o.pick = result of pickFormat (or it is asked here)
   // result: { format:'m4a'|'ogg'|'wav', seconds, pieces, partial?:true, error? }
@@ -151,11 +192,11 @@
         return new Promise(function (ok, no) {
           enc = new root.AudioEncoder({ output: function (ch, meta) {
             var u = new Uint8Array(ch.byteLength); ch.copyTo(u);
-            if (isAac && meta && meta.decoderConfig && meta.decoderConfig.description && !asc) { asc = meta.decoderConfig.description; mux = M4A(o.sink, outSr, asc); mux.begin().then(function () { pend.push({ u: u, d: ch.duration }); ok(); }, no); }
+            if (isAac && meta && meta.decoderConfig && meta.decoderConfig.description && !asc) { asc = meta.decoderConfig.description; mux = o.raw ? rawMux(o.raw, 'm4a', outSr, asc) : M4A(o.sink, outSr, asc); mux.begin().then(function () { pend.push({ u: u, d: ch.duration }); ok(); }, no); }
             else pend.push({ u: u, d: ch.duration });
           }, error: function (e) { encErr = e; no(e); } });
           enc.configure({ codec: isAac ? 'mp4a.40.2' : 'opus', sampleRate: outSr, numberOfChannels: 1, bitrate: r.bitrate || (isAac ? X.BR.aac : X.BR.opus) });
-          if (!isAac) { mux = Ogg(o.sink, outSr); mux.begin().then(ok, no); return; }
+          if (!isAac) { mux = o.raw ? rawMux(o.raw, 'ogg', outSr, null) : Ogg(o.sink, outSr); mux.begin().then(ok, no); return; }
           // AAC: the first encoded frame carries the decoder config; feed a short silence to get it, then continue normally
           var z = new Float32Array(outSr / 5); enc.encode(new root.AudioData({ format: 'f32', sampleRate: outSr, numberOfFrames: z.length, numberOfChannels: 1, timestamp: 0, data: z })); ts += z.length; enc.flush().catch(no);
         }).then(function () { return drain(); });
@@ -166,8 +207,9 @@
       parts.forEach(function (c) {
         p = p.then(function () {
           check(); var t = text.slice(c.s, c.e);
+          var pace = o.pace ? o.pace() : null;
           function go(k) { return Promise.resolve().then(function () { return o.synth(t); }).catch(function (e) { if (k < 1) return go(k + 1); throw e; }); }
-          return go(0).then(function (r) {
+          return Promise.resolve(pace).then(function () { return go(0); }).then(function (r) {
             if (!r || !r.pcm || !r.pcm.length) { if (r && (r.empty || !/[\p{L}\p{N}]/u.test(t))) return; throw new Error('empty audio'); }
             var go2 = firstSr ? Promise.resolve() : begin(r.sr); return go2.then(function () { return pushPcm(r.pcm); }).then(function () { return pushPcm(silence(o.gap || 0.16)); });
           });

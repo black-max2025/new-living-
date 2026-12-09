@@ -113,13 +113,19 @@
       });
     }
     function viaDesk() {
-      return root.liDesk.ntFetch(f.url).then(function (u8) {
+      var id = 'd' + Math.random().toString(36).slice(2), tot = f.size;
+      if (root.liDesk.onNtProg && !NT.__progHook) { NT.__progHook = {}; root.liDesk.onNtProg(function (i, n) { var h = NT.__progHook[i]; if (h) h(n); }); }
+      if (NT.__progHook) NT.__progHook[id] = prog;
+      return root.liDesk.ntFetch(f.url, { size: f.size, sha: f.sha256, id: id }).then(function (u8) {
         var b = u8 instanceof ArrayBuffer ? new Uint8Array(u8) : new Uint8Array(u8.buffer ? u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) : u8);
-        if (b.length !== f.size) throw Object.assign(new Error('size ' + b.length + ' != ' + f.size), { code: 'hash' }); prog(b.length); return b.buffer;
-      });
+        if (b.length !== f.size) throw Object.assign(new Error('size ' + b.length + ' != ' + f.size), { code: 'invalid' }); prog(b.length); return b.buffer;
+      }).catch(function (e) {
+        var m = /NTERR:(\w+):(.*)$/.exec(e && e.message || ''); if (m) throw Object.assign(new Error(m[2] + ' [' + f.key + ']'), { code: m[1] });
+        throw Object.assign(e, { code: (navigator.onLine === false) ? 'offline' : 'network' });
+      }).then(function (r) { if (NT.__progHook) delete NT.__progHook[id]; return r; }, function (e) { if (NT.__progHook) delete NT.__progHook[id]; throw e; });
     }
     // GitHub release files send no CORS header: the Windows app downloads them in its main process, the phone app through its native HTTP layer
-    if (!f.cors && root.liDesk && root.liDesk.ntFetch) return viaDesk().catch(function (e) { if (e && e.code) throw e; throw Object.assign(e, { code: (navigator.onLine === false) ? 'offline' : 'network' }); });
+    if (/^https:/.test(f.url) && root.liDesk && root.liDesk.ntFetch) return viaDesk();
     if (!f.cors && http && cap.isNativePlatform && cap.isNativePlatform()) return viaNative();
     function get(k) {
       return fetch(f.url, { signal: signal }).then(function (r) {

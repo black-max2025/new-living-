@@ -1,0 +1,132 @@
+// Focused Windows test of the REAL built app: background playback, Indonesian voice downloads, chapter / whole-book audio export.
+// usage: node win-focused.js <exe> <out.json> [only: dl|play|export]
+const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'); const { chromium } = require('playwright');
+const [exe, outf, only] = process.argv.slice(2); const SAVE = fs.mkdtempSync(path.join(os.tmpdir(), 'li-save-')); const R = { exe, results: [], notes: [] };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function rec(name, ok, info) { R.results.push({ name, ok: !!ok, info: info == null ? '' : String(info).slice(0, 400) }); console.log((ok ? 'PASS ' : 'FAIL ') + name + (info ? ' :: ' + String(info).slice(0, 300) : '')); fs.writeFileSync(outf, JSON.stringify(R, null, 1)); }
+async function guard(name, fn) { try { await fn(); } catch (e) { rec(name + ' (exception)', false, e && e.message || e); } }
+// ---- test books ----
+const SENT = ['The old library was quiet and the rain tapped softly on the windows.', 'Maria opened the book and began to read aloud to her small brother.', 'The village lay near the sea and the fishermen rose before the sun.', 'Nobody remembered who had first built the lighthouse on the cliff.', 'In the evening the lamps were lit and the harbour shone like gold.', 'A letter arrived on Tuesday and it changed everything for the family.'];
+function htmlBook(n, per, mark) { let b = ''; for (let c = 1; c <= n; c++) { b += '<h1>Chapter ' + c + ' ' + mark + '</h1>'; for (let p = 0; p < per; p++) b += '<p>' + [0, 1, 2].map((k) => SENT[(c + p + k) % SENT.length]).join(' ') + '</p>'; } return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + mark + ' book</title></head><body>' + b + '</body></html>'; }
+function pdfBook(pages, outline) {
+  const objs = []; const add = (s) => { objs.push(s); return objs.length; };
+  add('<< /Type /Catalog /Pages 2 0 R' + (outline ? ' /Outlines ' + (4 + pages * 2) + ' 0 R' : '') + ' >>'); add('PENDING'); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  const pg = []; for (let i = 0; i < pages; i++) { const txt = 'BT /F1 14 Tf 60 700 Td (' + SENT[i % 6] + ') Tj 0 -24 Td (' + SENT[(i + 1) % 6] + ') Tj 0 -24 Td (' + SENT[(i + 2) % 6] + ') Tj ET'; const c = add('<< /Length ' + txt.length + ' >>\nstream\n' + txt + '\nendstream'); pg.push(add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ' + c + ' 0 R >>')); }
+  objs[1] = '<< /Type /Pages /Kids [' + pg.map((x) => x + ' 0 R').join(' ') + '] /Count ' + pages + ' >>';
+  if (outline) { const root = add('<< /Type /Outlines /First ' + (objs.length + 2) + ' 0 R /Last ' + (objs.length + 1 + pages) + ' 0 R /Count ' + pages + ' >>'); for (let i = 0; i < pages; i++) { add('<< /Title (Part ' + (i + 1) + ' of the story) /Parent ' + root + ' 0 R' + (i ? ' /Prev ' + (root + i) + ' 0 R' : '') + (i + 1 < pages ? ' /Next ' + (root + i + 2) + ' 0 R' : '') + ' /Dest [' + pg[i] + ' 0 R /Fit] >>'); } }
+  let out = '%PDF-1.4\n'; const off = []; objs.forEach((o, i) => { off.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; }); const x = out.length; out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF'; return Buffer.from(out, 'latin1');
+}
+(async () => {
+  const port = 9333 + Math.floor(Math.random() * 300), child = spawn(exe, ['--remote-debugging-port=' + port], { stdio: 'ignore', env: Object.assign({}, process.env, { LI_TEST_SAVE_DIR: SAVE }) });
+  let br = null; for (let i = 0; i < 60 && !br; i++) { await sleep(1500); try { br = await chromium.connectOverCDP('http://127.0.0.1:' + port); } catch (e) {} }
+  if (!br) { rec('app starts', false, 'no debugging port'); process.exit(1); }
+  let page = null; for (let i = 0; i < 40 && !page; i++) { await sleep(1000); page = br.contexts().flatMap((c) => c.pages()).find((p) => /^app:\/\//.test(p.url())); }
+  if (!page) { rec('app window', false, 'none'); process.exit(1); } rec('app starts', true, page.url());
+  const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  await page.evaluate(async () => { for (const n of ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines', 'nt-play', 'nt-glue', 'nt-export', 'nt-job']) if (!window.NT || !(NT.job && n === 'nt-job')) { /* loaded by the app itself when needed */ } await window.liNtLoad(); });
+  const ev = (f, a) => page.evaluate(f, a);
+  const addBook = async (name, type, b64) => ev(async ({ name, type, b64 }) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const before = S.books.map((b) => b.id); await api.addFile(new File([u], name, { type })); S = await api.state(); const nb = S.books.filter((b) => before.indexOf(b.id) < 0)[0]; return nb ? { id: nb.id, format: nb.format, title: nb.title } : null; }, { name, type, b64: b64 });
+
+  // ================= Indonesian voice downloads (main-process downloader, real URLs) =================
+  if (!only || only === 'dl') await guard('dl', async () => {
+    for (const id of ['arbo-id', 'arbo-omar', 'arbo-nina']) {
+      const o = await ev(async (id) => { const r = { id }; try { const t = performance.now(); let last = 0, seen = 0; await NT.packs.install(id, (a, b) => { seen++; last = a; }); r.s = +((performance.now() - t) / 1000).toFixed(1); r.installed = await NT.packs.installed(id); r.progressEvents = seen; await NT.glue.refresh(); r.inSelector = NT.glue.options('id').map((x) => x.pack + '/' + x.voice).filter((x) => x.indexOf(id) === 0).length;
+        const e = NT.makeEngine(id); await e.load(); const v = e.voiceList()[0]; const s = await e.synth('Halo, selamat pagi. Ini adalah buku yang sangat menarik.', { voice: v.id, speed: 1, first: true }); let sm = 0; for (const x of s.pcm) sm += x * x; r.audio_s = +(s.pcm.length / s.sr).toFixed(2); r.rms = +Math.sqrt(sm / s.pcm.length).toFixed(4); } catch (e) { r.error = String(e && e.message || e) + ' code=' + (e && e.code); } return r; }, id);
+      rec('Indonesian ' + id + ' download + load + synth', o.installed && o.audio_s > 0.8 && o.rms > 0.01, JSON.stringify(o)); rec('Indonesian ' + id + ' listed in the voice selector', o.inSelector > 0, 'entries=' + o.inSelector);
+    }
+    const re = await ev(async () => { const t = performance.now(); await NT.packs.install('arbo-id', () => {}); const reuse = performance.now() - t; const keys = NT.packDefs()['arbo-id'].files.map((f) => f.key); for (const k of keys) await NT.store.del(k); const t2 = performance.now(); await NT.packs.install('arbo-id', () => {}); return { reuse_ms: Math.round(reuse), fromDiskCache_ms: Math.round(performance.now() - t2), installed: await NT.packs.installed('arbo-id') }; });
+    rec('existing install reused (no download)', re.reuse_ms < 800, JSON.stringify(re)); rec('after the page store is cleared the verified disk copy is reused and installed again', re.installed, JSON.stringify(re));
+    const bad = await ev(async () => { const f = NT.packDefs()['arbo-omar'].files[0]; const o = {}; try { await liDesk.ntFetch(f.url, { size: f.size, sha: '0'.repeat(64) }); o.err = 'none'; } catch (e) { o.hash = e.message.slice(0, 120); } try { await liDesk.ntFetch(f.url + 'x-not-there', { size: 10 }); } catch (e) { o.http = e.message.slice(0, 120); } try { await liDesk.ntFetch('https://example.com/x', {}); } catch (e) { o.host = e.message.slice(0, 120); } o.stillInstalled = await NT.packs.installed('arbo-omar'); try { await NT.packs.install('arbo-omar', () => {}); o.retryOk = await NT.packs.installed('arbo-omar'); } catch (e) { o.retryErr = e.message; } return o; });
+    rec('failures are typed (checksum / HTTP / host) and an existing install survives, retry works', /NTERR:hash|checksum/.test(bad.hash || '') && /HTTP|http/.test(bad.http || '') && /NTERR:host|not allowed/.test(bad.host || '') && bad.stillInstalled && bad.retryOk, JSON.stringify(bad));
+  });
+
+  // ================= background playback =================
+  async function playTest(label, kind, id) {
+    const frameSel = kind === 'pdf' ? '#pframe' : '#frame';
+    await ev((id) => { openBook(id); }, id); await sleep(kind === 'pdf' ? 6000 : 3500);
+    const started = await ev(async ({ kind }) => { const f = document.querySelector(kind === 'pdf' ? '#pframe' : '#frame'); f.contentWindow.__mark = 'M1'; if (kind === 'pdf') { document.querySelector('#rlisten').click(); } else { f.contentWindow.__liDock.act('splay'); } return true; }, { kind });
+    let on = false; for (let i = 0; i < 40 && !on; i++) { await sleep(500); on = await ev((kind) => kind === 'pdf' ? plOn : spkOn, kind); } rec(label + ': reading starts', on, '');
+    if (!on) { await ev(() => closeBook()); return; }
+    await sleep(2500); const p0 = await ev((kind) => { const f = document.querySelector(kind === 'pdf' ? '#pframe' : '#frame'); return kind === 'pdf' ? { cur: f.contentWindow.__pcur && f.contentWindow.__pcur() } : f.contentWindow.__liDock.state(); }, kind);
+    await ev(() => closeBook()); await sleep(2500);
+    const parked = await ev(async (kind) => { const k = kind === 'pdf' ? 'pk-pframe' : 'pk-frame', f = document.getElementById(k); const o = { parked: !!park, frame: !!f, bar: document.querySelector('#pkbar').classList.contains('on'), mark: f && f.contentWindow.__mark, title: (document.querySelector('#pkbar .pn') || {}).textContent, speaking: speechSynthesis.speaking }; if (kind !== 'pdf' && f) o.state = f.contentWindow.__liDock.state(); return o; }, kind);
+    rec(label + ': audio session survives closing the reader (page kept, mini player shown)', parked.parked && parked.frame && parked.bar && parked.mark === 'M1', JSON.stringify(parked));
+    if (kind !== 'pdf') rec(label + ': still speaking in the library', parked.state && parked.state.speaking, JSON.stringify(parked.state));
+    await ev(() => document.querySelector('#pkbar [data-c=pp]').click()); await sleep(1500); const pa = await ev(() => (document.querySelector('#pkbar .ps') || {}).textContent); await ev(() => document.querySelector('#pkbar [data-c=pp]').click()); await sleep(1800); const pb = await ev(() => (document.querySelector('#pkbar .ps') || {}).textContent);
+    rec(label + ': mini player pause / resume', /وقف|Paused/.test(pa) && /جارٍ|Reading/.test(pb), pa + ' | ' + pb);
+    await ev((id) => openBook(id), id); await sleep(1500);
+    const back = await ev((kind) => { const f = document.querySelector(kind === 'pdf' ? '#pframe' : '#frame'); const o = { mark: f.contentWindow.__mark, park: !!park, reading: kind === 'pdf' ? plOn : spkOn }; if (kind !== 'pdf') o.state = f.contentWindow.__liDock.state(); else o.cur = f.contentWindow.__pcur && f.contentWindow.__pcur(); o.iframesReading = [...document.querySelectorAll('iframe')].filter((x) => { try { return x.contentWindow.__liDock && x.contentWindow.__liDock.state().speaking; } catch (e) { return false; } }).length; return o; }, kind);
+    rec(label + ': returning to the book reuses the same page and keeps the position', back.mark === 'M1' && !back.park && back.reading && (kind === 'pdf' || (back.state.speaking && back.state.i >= p0.i)), JSON.stringify({ before: p0, back }));
+    if (kind !== 'pdf') rec(label + ': no duplicate playback', back.iframesReading === 1, 'readingFrames=' + back.iframesReading);
+    await ev(() => closeBook()); await sleep(1500); await ev(() => document.querySelector('#pkbar [data-c=st]').click()); await sleep(1800);
+    const st = await ev(() => ({ park: !!park, bar: document.querySelector('#pkbar').classList.contains('on'), speaking: speechSynthesis.speaking })); rec(label + ': Stop ends it and removes the mini player', !st.park && !st.bar && !st.speaking, JSON.stringify(st));
+  }
+  if (!only || only === 'play') await guard('play', async () => {
+    const h = await addBook('Play Book.html', 'text/html', Buffer.from(htmlBook(3, 6, 'Play')).toString('base64')); const pd = await addBook('Play Pdf.pdf', 'application/pdf', pdfBook(4, false).toString('base64'));
+    rec('test books added', h && pd, JSON.stringify({ h, pd }));
+    const voices = await ev(async () => { await new Promise((r) => setTimeout(r, 1000)); return speechSynthesis.getVoices().length; }); R.notes.push('system speech voices visible to the page: ' + voices);
+    if (h) await guard('play html system', () => playTest('HTML + system voice', 'html', h.id));
+    if (pd) await guard('play pdf system', () => playTest('PDF + system voice', 'pdf', pd.id));
+    // neural
+    const nv = await ev(async () => { try { await NT.packs.install('kitten-en', () => {}); localStorage.setItem('li-dock', JSON.stringify({ neural: true })); await NT.glue.refresh(); return await NT.packs.installed('kitten-en'); } catch (e) { return String(e && e.message); } });
+    if (nv === true) { if (h) await guard('play html neural', async () => { await playTest('HTML + neural voice', 'html', h.id); }); } else rec('neural pack for playback tests', false, nv);
+    await ev(() => localStorage.setItem('li-dock', '{}'));
+  });
+
+  // ================= audio export =================
+  const decode = async (file) => { const b64 = fs.readFileSync(file).toString('base64'); return ev(async (b64) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const ctx = new OfflineAudioContext(1, 44100, 44100); const buf = await ctx.decodeAudioData(u.buffer); const ch = buf.getChannelData(0); let sm = 0; for (const x of ch) sm += x * x; return { dur: buf.duration, rate: buf.sampleRate, rms: Math.sqrt(sm / ch.length), head: [...u.slice(0, 12)].map((x) => String.fromCharCode(x)).join('') }; }, b64); };
+  const jobInfo = (bid) => ev((bid) => { const o = NT.job.state(); const j = Object.values(o.jobs).filter((x) => x.bookId === bid)[0]; return j ? { state: j.state, done: j.chapters.filter((c) => c.done).length, n: j.chapters.length, err: j.err, titles: j.chapters.map((c) => c.title), fmt: j.fmt && j.fmt.fmt, running: o.running } : null; }, bid);
+  async function exportTest(label, book, expectN, opts) {
+    await ev((id) => LiExp.open(id), book.id); await sleep(1500);
+    const shown = await ev(() => !!document.querySelector('#expov') && document.querySelector('#expov').style.display !== 'none'); rec(label + ': export screen opens', shown, '');
+    await ev(() => document.querySelector('#expov [data-x=go]').click());
+    let mem = 0, sawCalc = false, sawEst = '', sawReady = false, savedCh = null, t0 = Date.now(), info = null, navDone = false, readStarted = false;
+    for (let i = 0; i < 1500; i++) {
+      await sleep(2000); info = await jobInfo(book.id); if (!info) continue;
+      const txt = await ev(() => (document.querySelector('#expov .xc') || {}).innerText || ''); if (/Calculating|جارٍ حساب/.test(txt)) sawCalc = true; const m = /(Next part in[^·\n]*·?\s*)?Whole book in ([^\n]*)/.exec(txt); if (m) sawEst = m[0];
+      mem = Math.max(mem, await ev(() => performance.memory ? performance.memory.usedJSHeapSize : 0));
+      if (opts && opts.concurrent && !readStarted && info.done >= 1) { readStarted = true; await ev((id) => { openBook(id); }, opts.concurrent); await sleep(3000); await ev(() => document.querySelector('#frame').contentWindow.__liDock.act('splay')); await sleep(1500); }
+      if (info.done >= 1 && info.done < info.n && !sawReady) { sawReady = true; const btn = await ev(() => !!document.querySelector('#expov [data-x=sv][data-i="0"]')); rec(label + ': first part offers Save while the rest is still generating', btn, JSON.stringify(info)); const noAll = await ev(() => !document.querySelector('#expov [data-x=svall]')); rec(label + ': whole-book save is NOT offered while incomplete', noAll, ''); await ev(() => document.querySelector('#expov [data-x=sv][data-i="0"]').click()); await sleep(4000); savedCh = fs.readdirSync(SAVE).filter((f) => /- 1 /.test(f))[0] || null; }
+      if (opts && opts.concurrent && readStarted && !navDone && info.done >= 2) { navDone = true; const sp = await ev(() => document.querySelector('#frame').contentWindow.__liDock.state()); await ev(() => { closeBook(); }); await sleep(1500); const after = await jobInfo(book.id); rec(label + ': normal reading continues while the job runs, then library navigation keeps both going', sp.speaking && after && after.state === 'running', JSON.stringify({ sp, after })); await ev(() => document.querySelector('#pkbar [data-c=st]') && document.querySelector('#pkbar [data-c=st]').click()); }
+      if (opts && opts.cancelAt && info.done >= opts.cancelAt && info.state === 'running') { await ev(() => document.querySelector('#expov [data-x=cancel]').click()); await sleep(2500); break; }
+      if (info.state === 'done' || info.state === 'error') break;
+    }
+    return { info, mem, sawCalc, sawEst, savedCh, secs: Math.round((Date.now() - t0) / 1000) };
+  }
+  if (!only || only === 'export') await guard('export', async () => {
+    const nv = await ev(async () => { try { await NT.packs.install('kitten-en', () => {}); localStorage.setItem('li-dock', JSON.stringify({ neural: true })); await NT.glue.refresh(); return await NT.packs.installed('kitten-en'); } catch (e) { return String(e && e.message); } });
+    if (nv !== true) { rec('neural pack for export tests', false, nv); return; }
+    const A = await addBook('Alpha Export.html', 'text/html', Buffer.from(htmlBook(4, 3, 'Alpha')).toString('base64')); const C = await addBook('Reader Companion.html', 'text/html', Buffer.from(htmlBook(2, 14, 'Reader')).toString('base64'));
+    const r = await exportTest('HTML whole book', A, 4, { concurrent: C && C.id });
+    rec('HTML whole book: job reaches done with every chapter', r.info && r.info.state === 'done' && r.info.done === r.info.n && r.info.n === 4, JSON.stringify(r.info)); rec('time estimate: "calculating" first, then a real figure', r.sawCalc || r.sawEst, 'calc=' + r.sawCalc + ' est=' + r.sawEst);
+    rec('memory while generating (JS heap max MB)', r.mem > 0 && r.mem < 600 * 1048576, Math.round(r.mem / 1048576) + ' MB; ' + r.secs + ' s for 4 chapters');
+    await ev(() => localStorage.setItem('li-dock', '{}'));
+    await ev(() => { if (!document.querySelector('#expov [data-x=svall]')) {} }); const hasAll = await ev(() => !!document.querySelector('#expov [data-x=svall]')); rec('complete book offers whole-book save', hasAll, '');
+    if (hasAll) { await ev(() => document.querySelector('#expov [data-x=svall]').click()); await sleep(6000); }
+    const files = fs.readdirSync(SAVE).map((f) => ({ f, size: fs.statSync(path.join(SAVE, f)).size })); R.notes.push('saved files: ' + JSON.stringify(files));
+    const full = files.filter((x) => /Alpha/.test(x.f) && !/ - \d /.test(x.f))[0], ch1 = files.filter((x) => / - 1 /.test(x.f))[0];
+    if (full) { const d = await decode(path.join(SAVE, full.f)); rec('full audiobook is a valid, decodable M4A (not WAV), with sound', /ftyp/.test(d.head) && /\.m4a$/.test(full.f) && d.dur > 20 && d.rms > 0.005, JSON.stringify(d) + ' size=' + full.size); R.fullDur = d.dur; }
+    else rec('full audiobook saved', false, JSON.stringify(files));
+    if (ch1 && full) { const d1 = await decode(path.join(SAVE, ch1.f)); rec('saved chapter 1 is complete and shorter than the whole book', d1.dur > 4 && d1.dur < R.fullDur * 0.6, 'chapter=' + d1.dur.toFixed(1) + ' s full=' + R.fullDur.toFixed(1) + ' s'); }
+    // order + completeness: compare the start of the full file with chapter 1, and total with all chapters saved one by one
+    const per = []; for (let i = 1; i <= 4; i++) { await ev((i) => document.querySelector('#expov [data-x=sv][data-i="' + (i - 1) + '"]').click(), i); await sleep(3500); }
+    const all = fs.readdirSync(SAVE).filter((f) => / - \d /.test(f) && /Alpha/.test(f)).sort(); const ds = []; for (const f of all) ds.push(await decode(path.join(SAVE, f)));
+    const sum = ds.reduce((a, d) => a + d.dur, 0); rec('every chapter saved separately; their durations add up to the whole book (nothing missing, nothing duplicated)', all.length === 4 && full && Math.abs(sum - R.fullDur) < 1.0, 'chapters=' + all.length + ' sum=' + sum.toFixed(2) + ' full=' + (R.fullDur || 0).toFixed(2));
+    if (full && all.length === 4) { const o = await ev(async ({ a, b }) => { const dec = async (b64) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); return (await new OfflineAudioContext(1, 44100, 44100).decodeAudioData(u.buffer)).getChannelData(0); }; const F = await dec(a); let off = 0; const out = []; for (const x of b) { const c = await dec(x); const n = Math.min(c.length, 22050 * 2); let dot = 0, e1 = 0, e2 = 0; for (let i = 0; i < n; i++) { const p = F[off + i] || 0; dot += p * c[i]; e1 += p * p; e2 += c[i] * c[i]; } out.push(+(dot / Math.sqrt(e1 * e2 + 1e-12)).toFixed(3)); off += c.length; } return out; }, { a: fs.readFileSync(path.join(SAVE, full.f)).toString('base64'), b: all.map((f) => fs.readFileSync(path.join(SAVE, f)).toString('base64')) }); rec('chapters appear in the whole book in the correct order (waveform match at each chapter start)', o.every((v) => v > 0.9), JSON.stringify(o)); }
+    // cancel + resume on a second book
+    const B = await addBook('Beta Export.html', 'text/html', Buffer.from(htmlBook(5, 2, 'Beta')).toString('base64'));
+    await ev(() => localStorage.setItem('li-dock', JSON.stringify({ neural: true }))); await ev(() => NT.job.hide());
+    const c = await exportTest('Cancel and resume', B, 5, { cancelAt: 2 }); const afterCancel = await jobInfo(B.id);
+    rec('Cancel and resume: cancelled job keeps finished chapters, offers no whole-book save', afterCancel.state === 'cancelled' && afterCancel.done >= 2 && afterCancel.done < 5, JSON.stringify(afterCancel)); const noAll2 = await ev(() => !document.querySelector('#expov [data-x=svall]')); rec('Cancel and resume: an incomplete job is not presentable as the book', noAll2, '');
+    const sizes0 = await ev(async (bid) => { const j = Object.values(NT.job.state().jobs).filter((x) => x.bookId === bid)[0]; return (await liDesk.exList(j.id)).map((f) => f.name + ':' + f.size).sort(); }, B.id);
+    await ev(() => document.querySelector('#expov [data-x=go]').click()); let fin = null; for (let i = 0; i < 400; i++) { await sleep(2000); fin = await jobInfo(B.id); if (fin && (fin.state === 'done' || fin.state === 'error')) break; }
+    const sizes1 = await ev(async (bid) => { const j = Object.values(NT.job.state().jobs).filter((x) => x.bookId === bid)[0]; return (await liDesk.exList(j.id)).map((f) => f.name + ':' + f.size).sort(); }, B.id);
+    rec('Cancel and resume: resume completes and does not redo finished chapters', fin && fin.state === 'done' && sizes0.every((s) => sizes1.indexOf(s) >= 0) && sizes1.length === 5, JSON.stringify({ fin, sizes0, sizes1 }));
+    // PDF
+    const P = await addBook('Gamma Story.pdf', 'application/pdf', pdfBook(3, true).toString('base64'));
+    const pj = await exportTest('PDF whole book', P, 3, {}); rec('PDF: chapters come from the real outline (titles), job complete', pj.info && pj.info.state === 'done' && pj.info.n === 3 && /Part 1 of the story/.test((pj.info.titles || [])[0] || ''), JSON.stringify(pj.info));
+    await ev(() => localStorage.setItem('li-dock', '{}'));
+  });
+  R.pageerrors = errs; rec('no uncaught page errors', errs.length === 0, errs.slice(0, 3).join(' | ')); try { await br.close(); } catch (e) {} try { child.kill(); } catch (e) {}
+  const bad = R.results.filter((x) => !x.ok); console.log('\nSUMMARY ' + (R.results.length - bad.length) + '/' + R.results.length + ' passed'); process.exit(bad.length ? 1 : 0);
+})().catch((e) => { console.error(e); rec('harness', false, e && e.stack); process.exit(2); });

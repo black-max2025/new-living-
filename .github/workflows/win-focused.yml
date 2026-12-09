@@ -1,0 +1,56 @@
+name: Windows focused test and testing build
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: 'dl, play, export or empty for all', default: '' }
+      publish: { description: 'publish the testing prerelease (true/false)', default: 'false' }
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 80
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - shell: bash
+        run: for i in 1 2 3 4; do npm install --no-audit --no-fund && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - run: npm install --no-audit --no-fund playwright@1.49.0
+      - run: node scripts/prepare-www.js --desktop
+      - working-directory: windows
+        shell: bash
+        run: for i in 1 2 3 4; do npm install --no-audit --no-fund && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - shell: bash
+        run: gcc -O2 -municode -o windows/native/li-runner.exe windows/native/li-runner.c -lpsapi -lwinmm
+      - name: Build installer, portable and unpacked app
+        working-directory: windows
+        shell: bash
+        run: for i in 1 2 3 4; do npm run dist && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - name: Collect build files
+        shell: bash
+        run: |
+          mkdir out; cp windows/dist/Living-Ideas-Setup-*.exe out/Living-Ideas-Setup.exe
+          P=$(ls windows/dist/Living-Ideas-Portable-*.exe | head -1); mkdir pz; cp "$P" pz/; (cd pz && 7z a -tzip ../out/Living-Ideas-Portable.zip . >/dev/null)
+          ls -la out windows/dist
+      - uses: actions/upload-artifact@v4
+        with: { name: win-build, path: out }
+      - name: Focused tests on the installed app
+        id: tests
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$PWD\out\Living-Ideas-Setup.exe" -ArgumentList '/S' -Wait -PassThru; "installer exit: $($p.ExitCode)"
+          $exe = Get-ChildItem -Path "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Living Ideas.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw 'installed exe not found' }
+          node scripts/neural/win-focused.js "$($exe.FullName)" focused.json "${{ inputs.only }}"
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: win-focused-report, path: focused.json }
+      - name: Stop app
+        if: always()
+        shell: pwsh
+        run: Get-Process | Where-Object { $_.ProcessName -like 'Living*' } | Stop-Process -Force -ErrorAction SilentlyContinue
+      - name: Fail if tests failed
+        if: steps.tests.outcome != 'success'
+        shell: bash
+        run: echo "focused tests failed"; exit 1

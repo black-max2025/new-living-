@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('liDesk', {
-  ntFetch: (url) => ipcRenderer.invoke('nt:fetch', String(url)),
+  ntFetch: (url, ex) => ipcRenderer.invoke('nt:fetch', String(url), ex || {}),
+  onNtProg: (cb) => { ipcRenderer.on('nt:prog', (_e, id, n) => { try { cb(id, n); } catch (x) {} }); },
+  exBegin: (j, n) => ipcRenderer.invoke('ex:begin', j, n), exAppend: (j, n, u8) => ipcRenderer.invoke('ex:append', j, n, u8), exCommit: (j, n) => ipcRenderer.invoke('ex:commit', j, n),
+  exRead: (j, n, pos, len) => ipcRenderer.invoke('ex:read', j, n, pos, len), exList: (j) => ipcRenderer.invoke('ex:list', j), exRm: (j) => ipcRenderer.invoke('ex:rm', j), exNotify: (t, b) => ipcRenderer.invoke('ex:notify', String(t), String(b)),
   expOpen: (name, ext) => ipcRenderer.invoke('exp:open', String(name || ''), String(ext || 'm4a')),
   expWrite: (id, u8) => ipcRenderer.invoke('exp:write', id, u8),
   expPatch: (id, pos, u8) => ipcRenderer.invoke('exp:patch', id, pos, u8),
