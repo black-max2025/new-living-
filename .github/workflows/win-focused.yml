@@ -58,3 +58,50 @@ jobs:
         if: steps.tests.outcome != 'success'
         shell: bash
         run: echo "focused tests failed"; exit 1
+  publish:
+    needs: win
+    if: inputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: win-build, path: rel }
+      - uses: actions/download-artifact@v4
+        with: { name: win-focused-report, path: rep }
+      - name: Testing prerelease
+        run: |
+          cd rel && sha256sum Living-Ideas-Setup.exe Living-Ideas-Portable.zip > SHA256SUMS && cat SHA256SUMS && cd ..
+          V=$(node -p "require('./windows/package.json').version"); TAG="test-win-v$V-${GITHUB_SHA::7}"; D=$(date -u +%Y-%m-%d)
+          PASSED=$(node -p "const r=require('./rep/focused.json').results;r.filter(x=>x.ok).length+' passed, '+r.filter(x=>!x.ok&&!x.skipped).length+' failed, '+r.filter(x=>x.skipped).length+' not verifiable on the test machine'")
+          cat > NOTES.md <<EOF
+          # WINDOWS TESTING BUILD - not a stable release
+          Source commit: ${GITHUB_SHA}
+          Build date: $D (UTC)
+          Focused test result on the built app (GitHub Windows machine): $PASSED. Test report: scripts/neural/win-focused.js.
+
+          ## Files
+          - Living-Ideas-Setup.exe - installer (installs for the current user)
+          - Living-Ideas-Portable.zip - unzip anywhere and run the exe inside
+          - SHA256SUMS - checksums
+
+          ## What changed
+          - Reading aloud keeps playing when you go back to the library (HTML and PDF books). A small player in the library shows the title, progress, state, play/pause and stop. Opening the same book returns to the same page and position.
+          - Indonesian voices (Nano, Omar, Nina): downloads now run in the app's main process with redirect checks, retries, size and checksum checks, a disk copy that is reused, and clear typed errors. Root cause for Nano: a Windows checkout changed the line endings of its vocabulary file so its size no longer matched.
+          - Audiobook export redesigned: chapter-by-chapter or the whole book, generated in the background by its own engine, separate from normal reading. Finished chapters can be saved at once; the whole book can be saved only when every chapter is complete. Progress and time estimates come from measured speed. Cancel keeps finished chapters and resume skips them.
+          - Audio files: M4A (AAC-LC, 48 kbps, mono) when the app can encode AAC; otherwise Ogg/Opus (about 24 kbps). WAV only if chosen. On the test machine AAC was not available, so Ogg/Opus was used.
+
+          ## Install
+          1. Download the Setup (or the Portable zip) and check the SHA-256 against SHA256SUMS.
+          2. Run the Setup. If Windows shows a blue SmartScreen box, choose More info, then Run anyway (the app is not code-signed).
+          3. Where to find it: book menu, "Audiobook: chapters or the whole book", or the save button inside the reader's reading panel.
+
+          ## Known limits
+          - Reading with the normal Windows voice could not be judged on the test machine (it produces no speech output); the neural-voice reading was tested.
+          - On the test machine the silent installer crashed on its first run and worked on the second; the cause is not known.
+          - The audio export was tested with short books (a few minutes of audio), not a full-length book.
+          EOF
+          sed -i 's/^          //' NOTES.md
+          gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title "WINDOWS TESTING BUILD $V (${GITHUB_SHA::7})" --notes-file NOTES.md rel/*
+          gh release view "$TAG" --json url,isPrerelease,isDraft -q '.url+" prerelease="+(.isPrerelease|tostring)'
