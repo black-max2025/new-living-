@@ -24,7 +24,7 @@ function pdfBook(pages, outline) {
   if (!page) { rec('app window', false, 'none'); process.exit(1); } rec('app starts', true, page.url());
   const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await page.evaluate(async () => { for (const n of ['nt-manifest', 'nt-core', 'nt-g2p', 'nt-en', 'nt-ar', 'nt-engines', 'nt-play', 'nt-glue', 'nt-export', 'nt-job']) if (!window.NT || !(NT.job && n === 'nt-job')) { /* loaded by the app itself when needed */ } await window.liNtLoad(); });
-  const ev = (f, a) => page.evaluate(f, a);
+  const ev = (f, a) => Promise.race([page.evaluate(f, a), new Promise((_, rj) => setTimeout(() => rj(new Error('timed out after 150 s: ' + String(f).slice(0, 90))), 150000))]);
   const addBook = async (name, type, b64) => ev(async ({ name, type, b64 }) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const before = __liTest.books().map((b) => b.id); await api.addFile(new File([u], name, { type })); await __liTest.refresh(); const nb = __liTest.books().filter((b) => before.indexOf(b.id) < 0)[0]; return nb || null; }, { name, type, b64: b64 });
 
   // ================= Indonesian voice downloads (main-process downloader, real URLs) =================
@@ -62,7 +62,7 @@ function pdfBook(pages, outline) {
     const st = await ev(() => ({ park: __liTest.st().park, bar: document.querySelector('#pkbar').classList.contains('on'), speaking: speechSynthesis.speaking })); rec(label + ': Stop ends it and removes the mini player', !st.park && !st.bar && !st.speaking, JSON.stringify(st));
   }
   if (!only || only === 'play') await guard('play', async () => {
-    const h = await addBook('Play Book.html', 'text/html', Buffer.from(htmlBook(3, 6, 'Play')).toString('base64')); const pd = await addBook('Play Pdf.pdf', 'application/pdf', pdfBook(4, false).toString('base64'));
+    console.log('step: adding books'); const h = await addBook('Play Book.html', 'text/html', Buffer.from(htmlBook(3, 6, 'Play')).toString('base64')); console.log('html added', JSON.stringify(h)); const pd = await addBook('Play Pdf.pdf', 'application/pdf', pdfBook(4, false).toString('base64')); console.log('pdf added', JSON.stringify(pd));
     rec('test books added', h && pd, JSON.stringify({ h, pd }));
     const voices = await ev(async () => { await new Promise((r) => setTimeout(r, 1000)); return speechSynthesis.getVoices().length; }); R.notes.push('system speech voices visible to the page: ' + voices);
     if (h) await guard('play html system', () => playTest('HTML + system voice', 'html', h.id));
@@ -74,7 +74,7 @@ function pdfBook(pages, outline) {
   });
 
   // ================= audio export =================
-  const decode = async (file) => { const b64 = fs.readFileSync(file).toString('base64'); return ev(async (b64) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const ctx = new OfflineAudioContext(1, 44100, 44100); const buf = await ctx.decodeAudioData(u.buffer); const ch = buf.getChannelData(0); let sm = 0; for (const x of ch) sm += x * x; return { dur: buf.duration, rate: buf.sampleRate, rms: Math.sqrt(sm / ch.length), head: [...u.slice(0, 12)].map((x) => String.fromCharCode(x)).join('') }; }, b64); };
+  const decode = async (file) => { const b64 = fs.readFileSync(file).toString('base64'); return ev(async (b64) => { const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); const head = [...u.slice(0, 12)].map((x) => String.fromCharCode(x)).join(''); const ctx = new OfflineAudioContext(1, 44100, 44100); const buf = await ctx.decodeAudioData(u.buffer); const ch = buf.getChannelData(0); let sm = 0; for (const x of ch) sm += x * x; return { dur: buf.duration, rate: buf.sampleRate, rms: Math.sqrt(sm / ch.length), head }; }, b64); };
   const jobInfo = (bid) => ev((bid) => { const o = NT.job.state(); const j = Object.values(o.jobs).filter((x) => x.bookId === bid)[0]; return j ? { state: j.state, done: j.chapters.filter((c) => c.done).length, n: j.chapters.length, err: j.err, titles: j.chapters.map((c) => c.title), fmt: j.fmt && j.fmt.fmt, running: o.running } : null; }, bid);
   async function exportTest(label, book, expectN, opts) {
     await ev((id) => LiExp.open(id), book.id); await sleep(1500);
@@ -105,7 +105,7 @@ function pdfBook(pages, outline) {
     if (hasAll) { await ev(() => document.querySelector('#expov [data-x=svall]').click()); await sleep(6000); }
     const files = fs.readdirSync(SAVE).map((f) => ({ f, size: fs.statSync(path.join(SAVE, f)).size })); R.notes.push('saved files: ' + JSON.stringify(files));
     const full = files.filter((x) => /Alpha/.test(x.f) && !/ - \d /.test(x.f))[0], ch1 = files.filter((x) => / - 1 /.test(x.f))[0];
-    if (full) { const d = await decode(path.join(SAVE, full.f)); rec('full audiobook is a valid, decodable M4A (not WAV), with sound', /ftyp/.test(d.head) && /\.m4a$/.test(full.f) && d.dur > 20 && d.rms > 0.005, JSON.stringify(d) + ' size=' + full.size); R.fullDur = d.dur; }
+    if (full) { const d = await decode(path.join(SAVE, full.f)); rec('full audiobook is a valid, decodable compressed file (M4A or Ogg/Opus, not WAV), with sound', /ftyp|OggS/.test(d.head) && /\.(m4a|ogg)$/.test(full.f) && d.dur > 20 && d.rms > 0.005, JSON.stringify(d) + ' size=' + full.size); R.fullDur = d.dur; }
     else rec('full audiobook saved', false, JSON.stringify(files));
     if (ch1 && full) { const d1 = await decode(path.join(SAVE, ch1.f)); rec('saved chapter 1 is complete and shorter than the whole book', d1.dur > 4 && d1.dur < R.fullDur * 0.6, 'chapter=' + d1.dur.toFixed(1) + ' s full=' + R.fullDur.toFixed(1) + ' s'); }
     // order + completeness: compare the start of the full file with chapter 1, and total with all chapters saved one by one

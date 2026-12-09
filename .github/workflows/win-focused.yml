@@ -7,7 +7,7 @@ on:
 jobs:
   win:
     runs-on: windows-latest
-    timeout-minutes: 80
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +35,7 @@ jobs:
         with: { name: win-build, path: out }
       - name: Focused tests on the installed app
         id: tests
+        timeout-minutes: 35
         shell: pwsh
         run: |
           Get-PSDrive C,D | Format-Table Name,Free | Out-String | Write-Host
