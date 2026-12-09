@@ -37,7 +37,10 @@ jobs:
         id: tests
         shell: pwsh
         run: |
+          Get-PSDrive C,D | Format-Table Name,Free | Out-String | Write-Host
+          Get-Item "$PWD\out\Living-Ideas-Setup.exe" | Select Length | Out-String | Write-Host
           $p = Start-Process -FilePath "$PWD\out\Living-Ideas-Setup.exe" -ArgumentList '/S' -Wait -PassThru; "installer exit: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2} -MaxEvents 4 -ErrorAction SilentlyContinue | Select TimeCreated,Message | Format-List | Out-String | Write-Host; $p = Start-Process -FilePath "$PWD\out\Living-Ideas-Setup.exe" -ArgumentList '/S' -Wait -PassThru; "second try exit: $($p.ExitCode)"; $q = Start-Process -FilePath "$PWD\out\Living-Ideas-Setup.exe" -ArgumentList '/S','/D=C:\LivingProbe' -Wait -PassThru; "install to C:\LivingProbe exit: $($q.ExitCode)"; Get-ChildItem C:\LivingProbe -ErrorAction SilentlyContinue | Select -First 6 Name | Out-String | Write-Host }
           $exe = Get-ChildItem -Path "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Living Ideas.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($exe) { $path = $exe.FullName; "testing the INSTALLED app: $path" } else { $u = Get-ChildItem -Path "$PWD\windows\dist\win-unpacked" -Filter 'Living Ideas.exe' | Select-Object -First 1; $path = $u.FullName; "installer did not install (exit $($p.ExitCode)); testing the unpacked build output instead: $path" }
           node scripts/neural/win-focused.js "$path" focused.json "${{ inputs.only }}"
