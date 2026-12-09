@@ -62,12 +62,51 @@
   };
   function resample(f, a, b) { if (a === b) return f; var n = Math.floor(f.length * b / a), o = new Float32Array(n), r = a / b; for (var i = 0; i < n; i++) { var x = i * r, k = x | 0, t = x - k; o[i] = f[k] * (1 - t) + (f[Math.min(k + 1, f.length - 1)] * t); } return o; }
 
-  X.canAac = function (sr) {
+  // which compressed format this device can really make: asked of the encoder itself, never assumed
+  function canEnc(codec, cand, bitrate) {
     if (!root.AudioEncoder || !root.AudioData) return Promise.resolve(0);
-    var cand = [sr, 48000, 44100], i = 0;
-    return (function next() { if (i >= cand.length) return 0; var r = cand[i++]; return root.AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: r, numberOfChannels: 1, bitrate: 64000 }).then(function (x) { return x && x.supported ? r : next(); }, next); })();
+    var i = 0;
+    return (function next() { if (i >= cand.length) return 0; var r = cand[i++]; return root.AudioEncoder.isConfigSupported({ codec: codec, sampleRate: r, numberOfChannels: 1, bitrate: bitrate }).then(function (x) { return x && x.supported ? r : next(); }, next); })();
+  }
+  X.BR = { aac: 48000, aacHigh: 64000, opus: 24000 };
+  // want: 'wav' only when the user asked for it; otherwise AAC (M4A) first, then Opus (Ogg); null = no compressor here
+  X.pickFormat = function (sr, want, high) {
+    if (want === 'wav') return Promise.resolve({ fmt: 'wav', rate: sr });
+    var br = high ? X.BR.aacHigh : X.BR.aac;
+    return canEnc('mp4a.40.2', [sr, 48000, 44100], br).then(function (r) {
+      if (r) return { fmt: 'm4a', rate: r, bitrate: br };
+      return canEnc('opus', [48000, 24000, 16000], X.BR.opus).then(function (q) { return q ? { fmt: 'ogg', rate: q, bitrate: X.BR.opus } : null; });
+    });
   };
+  X.canAac = function (sr) { return canEnc('mp4a.40.2', [sr, 48000, 44100], X.BR.aac); };
 
+  // Ogg container for Opus (RFC 3533 / RFC 7845): header pages, then data pages of up to 30 packets, last page flagged end of stream
+  var CRC = (function () { var t = new Uint32Array(256); for (var i = 0; i < 256; i++) { var r = i << 24; for (var k = 0; k < 8; k++) r = (r & 0x80000000) ? ((r << 1) ^ 0x04c11db7) : (r << 1); t[i] = r >>> 0; } return t; })();
+  function Ogg(sink, inRate) {
+    var serial = 0x4c495631, seq = 0, gran = 0, pk = [];
+    function le(n, b) { var a = []; for (var i = 0; i < b; i++) a.push((n >>> (8 * i)) & 255); return a; }
+    function ascii(t) { var a = []; for (var i = 0; i < t.length; i++) a.push(t.charCodeAt(i)); return a; }
+    function page(packets, granule, flags) {
+      var segs = [], len = 0; packets.forEach(function (u) { var n = Math.floor(u.length / 255); for (var i = 0; i < n; i++) segs.push(255); segs.push(u.length % 255); len += u.length; });
+      var out = new Uint8Array(27 + segs.length + len), v = new DataView(out.buffer);
+      out.set(ascii('OggS'), 0); out[4] = 0; out[5] = flags;
+      v.setUint32(6, granule >>> 0, true); v.setUint32(10, Math.floor(granule / 4294967296), true);
+      v.setUint32(14, serial, true); v.setUint32(18, seq++, true); v.setUint32(22, 0, true); out[26] = segs.length;
+      out.set(segs, 27); var pos = 27 + segs.length; packets.forEach(function (u) { out.set(u, pos); pos += u.length; });
+      var c = 0; for (var i = 0; i < out.length; i++) c = ((c << 8) ^ CRC[((c >>> 24) ^ out[i]) & 255]) >>> 0;
+      v.setUint32(22, c, true); return out;
+    }
+    function flush(last) { var a = pk; pk = []; return sink.write(page(a, gran, last ? 4 : 0)); }
+    return {
+      begin: function () {
+        var head = new Uint8Array([].concat(ascii('OpusHead'), [1, 1], le(312, 2), le(inRate, 4), le(0, 2), [0]));
+        var v = ascii('Living Ideas'), tags = new Uint8Array([].concat(ascii('OpusTags'), le(v.length, 4), v, le(0, 4)));
+        return sink.write(page([head], 0, 2)).then(function () { return sink.write(page([tags], 0, 0)); });
+      },
+      frame: function (u, dUs) { gran += dUs ? Math.round(dUs * 0.048) : 960; pk.push(u); return pk.length >= 30 ? flush(false) : Promise.resolve(); },
+      finish: function () { return flush(true); }
+    };
+  }
 
   // where the sound comes from: the neural voice the user chose, or the normal voice where the system can hand over real audio data
   X.source = function (lang, G) {
@@ -87,14 +126,15 @@
   };
 
   // run({ sink, sr, synth(text) -> {pcm, sr}, next() -> Promise<{text}|null>, total, onProgress(done, total), signal, gap, unitGap })
-  // result: { format:'m4a'|'wav', seconds, pieces, partial?:true, error? }
+  // o.want = 'wav' only when the user chose it; o.pick = result of pickFormat (or it is asked here)
+  // result: { format:'m4a'|'ogg'|'wav', seconds, pieces, partial?:true, error? }
   X.run = function (o) {
     var done = 0, bytes = 0, aborted = false, firstSr = 0, enc = null, mux = null, outSr = 0, fmt = 'wav', pend = [], encErr = null, ts = 0, secs = 0, failErr = null;
     function check() { if (o.signal && o.signal.aborted) { aborted = true; throw Object.assign(new Error('cancelled'), { code: 'abort' }); } }
     function silence(sec) { return new Float32Array(Math.round(sec * (outSr || firstSr || 24000))); }
     function pushPcm(f) {
       secs += f.length / (firstSr || 24000);
-      if (fmt === 'm4a') {
+      if (fmt !== 'wav') {
         var g = resample(f, firstSr, outSr), p = Promise.resolve(), step = outSr * 2;
         for (var i = 0; i < g.length; i += step) (function (part) { p = p.then(function () { return waitQ().then(function () { enc.encode(new root.AudioData({ format: 'f32', sampleRate: outSr, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round(ts / outSr * 1e6), data: part })); ts += part.length; return drain(); }); }); })(g.subarray(i, Math.min(g.length, i + step)));
         return p;
@@ -102,15 +142,21 @@
       var b = pcm16(f); bytes += b.length; return o.sink.write(b);
     }
     function waitQ() { return new Promise(function (ok) { (function w() { if (encErr || enc.encodeQueueSize < 8) ok(); else setTimeout(w, 15); })(); }); }
-    function drain() { if (encErr) return Promise.reject(encErr); var a = pend; pend = []; return a.reduce(function (p, u) { return p.then(function () { return mux.frame(u); }); }, Promise.resolve()); }
+    function drain() { if (encErr) return Promise.reject(encErr); var a = pend; pend = []; return a.reduce(function (p, x) { return p.then(function () { return mux.frame(x.u, x.d); }); }, Promise.resolve()); }
     function begin(sr) {
-      firstSr = sr; return X.canAac(sr).then(function (r) {
-        if (!r) { fmt = 'wav'; outSr = sr; return o.sink.write(wavHeader(sr, 0)); }
-        fmt = 'm4a'; outSr = r; var asc = null;
+      firstSr = sr; return (o.pick ? Promise.resolve(o.pick) : X.pickFormat(sr, o.want)).then(function (r) {
+        if (!r) throw Object.assign(new Error('no audio compressor on this device'), { code: 'nocodec' });
+        if (r.fmt === 'wav') { fmt = 'wav'; outSr = sr; return o.sink.write(wavHeader(sr, 0)); }
+        fmt = r.fmt; outSr = r.rate; var asc = null, isAac = fmt === 'm4a';
         return new Promise(function (ok, no) {
-          enc = new root.AudioEncoder({ output: function (ch, meta) { var u = new Uint8Array(ch.byteLength); ch.copyTo(u); if (meta && meta.decoderConfig && meta.decoderConfig.description && !asc) { asc = meta.decoderConfig.description; mux = M4A(o.sink, outSr, asc); mux.begin().then(function () { pend.push(u); ok(); }, no); } else if (mux) pend.push(u); else pend.push(u); }, error: function (e) { encErr = e; no(e); } });
-          enc.configure({ codec: 'mp4a.40.2', sampleRate: outSr, numberOfChannels: 1, bitrate: 64000 });
-          // the first encoded frame carries the decoder config; feed a short silence to get it, then continue normally
+          enc = new root.AudioEncoder({ output: function (ch, meta) {
+            var u = new Uint8Array(ch.byteLength); ch.copyTo(u);
+            if (isAac && meta && meta.decoderConfig && meta.decoderConfig.description && !asc) { asc = meta.decoderConfig.description; mux = M4A(o.sink, outSr, asc); mux.begin().then(function () { pend.push({ u: u, d: ch.duration }); ok(); }, no); }
+            else pend.push({ u: u, d: ch.duration });
+          }, error: function (e) { encErr = e; no(e); } });
+          enc.configure({ codec: isAac ? 'mp4a.40.2' : 'opus', sampleRate: outSr, numberOfChannels: 1, bitrate: r.bitrate || (isAac ? X.BR.aac : X.BR.opus) });
+          if (!isAac) { mux = Ogg(o.sink, outSr); mux.begin().then(ok, no); return; }
+          // AAC: the first encoded frame carries the decoder config; feed a short silence to get it, then continue normally
           var z = new Float32Array(outSr / 5); enc.encode(new root.AudioData({ format: 'f32', sampleRate: outSr, numberOfFrames: z.length, numberOfChannels: 1, timestamp: 0, data: z })); ts += z.length; enc.flush().catch(no);
         }).then(function () { return drain(); });
       });
@@ -135,7 +181,7 @@
     }
     function finish() {
       if (!firstSr) return Promise.reject(Object.assign(new Error('nothing was spoken'), { code: 'empty' }));
-      var p = fmt === 'm4a' ? enc.flush().then(function () { return drain(); }).then(function () { return mux.finish(); }) : (o.sink.patch ? o.sink.patch(0, wavHeader(firstSr, bytes)) : Promise.resolve());
+      var p = fmt !== 'wav' ? enc.flush().then(function () { return drain(); }).then(function () { return mux.finish(); }) : (o.sink.patch ? o.sink.patch(0, wavHeader(firstSr, bytes)) : Promise.resolve());
       return p.then(function () { try { enc && enc.close(); } catch (e) {} return { format: fmt, seconds: Math.round(secs), pieces: done }; });
     }
     return loop().then(finish, function (e) {

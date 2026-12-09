@@ -157,6 +157,7 @@
   function endSpeak(done) { neuralStop(); S.on = false; S.paused = false; S.tok++; cancelSpeech(); mark(null); if (done) { bset('li-spk', '0'); if (S.stop === Infinity && !XP.on) { XP.offer = true; XP.msg = ''; cur = 'L'; } } render(); }
   // ---------- Neural voice (optional, off by default). The voice the user picks is kept per language; models stay loaded in memory ----------
   var NV = { tok: 0, ctx: null, pl: null, use: null, msg: '', st: '', dl: {}, N: null, bits: {} };
+  var XPW = false; // WAV only when the user chooses it
   var XP = { on: false, done: 0, total: 0, msg: '', ctl: null, ok: false, offer: false };
   var LANG_NAME = { ar: 'العربية', en: 'English', fr: 'Français', es: 'Español', it: 'Italiano', id: 'Indonesia' };
   var NT_SAMPLE = { en: 'Hello, this is a preview of this voice.', fr: 'Bonjour, ceci est un aperçu de cette voix.', es: 'Hola, esta es una muestra de esta voz.', it: 'Ciao, questa è un’anteprima di questa voce.', id: 'Halo, ini adalah contoh suara ini.', ar: 'مرحبا، هذه تجربة لهذا الصوت.' };
@@ -234,20 +235,19 @@
     var sink = null, N = null, tm = 0, k = 0;
     function soon() { if (tm) return; tm = setTimeout(function () { tm = 0; if (cur === 'L') render(); }, 400); }
     loadNT().then(function (n) { N = n; return N.exporter.source(lang, { neural: !!G.neural, voice: G.voice, rate: G.rate }); }).then(function (src) {
-      return N.exporter.canAac(src.sr).then(function (r) { return N.exporter.sink(bookTitle(), r ? 'm4a' : 'wav'); }).then(function (sk) {
+      return N.exporter.pickFormat(src.sr, XPW ? 'wav' : '').then(function (pk) { if (!pk) throw { code: 'nocodec' }; return N.exporter.sink(bookTitle(), pk.fmt).then(function (sk) { if (sk) sk.pick = pk; return sk; }); }).then(function (sk) {
         if (!sk) { XP.on = false; XP.msg = T('أُلغي الحفظ.', 'Saving was cancelled.'); render(); return; } sink = sk;
-        return N.exporter.run({ sink: sk, synth: src.synth, signal: XP.ctl.signal, total: list.length, next: function () { return Promise.resolve(k < list.length ? { text: list[k++] } : null); }, onProgress: function (d) { XP.done = d; soon(); } }).then(function (r) {
+        return N.exporter.run({ sink: sk, pick: sk.pick, synth: src.synth, signal: XP.ctl.signal, total: list.length, next: function () { return Promise.resolve(k < list.length ? { text: list[k++] } : null); }, onProgress: function (d) { XP.done = d; soon(); } }).then(function (r) {
           return sk.close(true).then(function () {
             XP.on = false; XP.ok = !r.partial; var where = sk.path ? ' ' + sk.path : '';
-            XP.msg = r.partial ? T('الملف الصوتي غير مكتمل: توقف عند الجزء', 'The audio file is incomplete: it stopped at part') + ' ' + r.at + '/' + list.length + errText({ message: r.error }) + ' — ' + T('يمكنك المحاولة مرة أخرى.', 'you can try again.') : T('تم حفظ الملف الصوتي:', 'Audio file saved:') + where;
-            if (r.format === 'wav') XP.msg += ' ' + T('هذا الجهاز لا يملك ضاغط صوت، لذلك حُفظ الملف بصيغة WAV (حجمه كبير).', 'This device has no audio compressor, so the file was saved as WAV (large).'); render();
+            XP.msg = r.partial ? T('الملف الصوتي غير مكتمل: توقف عند الجزء', 'The audio file is incomplete: it stopped at part') + ' ' + r.at + '/' + list.length + errText({ message: r.error }) + ' — ' + T('يمكنك المحاولة مرة أخرى.', 'you can try again.') : T('تم حفظ الملف الصوتي:', 'Audio file saved:') + where; render();
           });
         });
       });
     }).catch(function (e) {
       XP.on = false; var c = e && e.code;
       if (sink) { try { sink.close(false); } catch (x) {} }
-      XP.msg = c === 'abort' ? T('أُلغي الحفظ.', 'Saving was cancelled.') : c === 'nosource' ? T('هذا الجهاز لا يستطيع حفظ الصوت العادي كملف. فعّل الصوت العصبي لحفظ الكتاب.', 'This device cannot save the normal voice as an audio file. Turn on the neural voice to save the book.') : c === 'empty' ? T('لم يُنتَج أي صوت لهذا الكتاب.', 'No sound was produced for this book.') : (c === 'nolang' || c === 'nopack') ? T('لا يوجد صوت عصبي منزّل للغة هذا الكتاب.', 'No neural voice is downloaded for this book language.') : T('تعذّر إنشاء الملف الصوتي.', 'The audio file could not be made.') + errText(e);
+      XP.msg = c === 'abort' ? T('أُلغي الحفظ.', 'Saving was cancelled.') : c === 'nosource' ? T('هذا الجهاز لا يستطيع حفظ الصوت العادي كملف. فعّل الصوت العصبي لحفظ الكتاب.', 'This device cannot save the normal voice as an audio file. Turn on the neural voice to save the book.') : c === 'nocodec' ? T('هذا الجهاز لا يملك ضاغط صوت (AAC أو Opus). لم يُحفظ شيء. يمكنك اختيار حفظ WAV (حجمه كبير) إن أردت.', 'This device has no audio compressor (AAC or Opus). Nothing was saved. You can choose WAV (large file) if you want.') : c === 'empty' ? T('لم يُنتَج أي صوت لهذا الكتاب.', 'No sound was produced for this book.') : (c === 'nolang' || c === 'nopack') ? T('لا يوجد صوت عصبي منزّل للغة هذا الكتاب.', 'No neural voice is downloaded for this book language.') : T('تعذّر إنشاء الملف الصوتي.', 'The audio file could not be made.') + errText(e);
       render();
     });
   }
@@ -278,7 +278,7 @@
     var h = '<h4>' + T('حفظ الكتاب كملف صوتي', 'Save the book as an audio file') + '</h4>';
     if (XP.offer) h += '<div class="hint" role="status">' + T('انتهت قراءة الكتاب كاملًا. يمكنك الآن حفظه كملف صوتي.', 'The whole book has been read. You can now save it as an audio file.') + '</div>';
     if (XP.on) h += '<div class="row" style="justify-content:space-between"><span>' + T('جارٍ تجهيز الملف الصوتي', 'Preparing the audio file') + ' ' + XP.done + ' / ' + XP.total + ' (' + Math.round(XP.done / Math.max(1, XP.total) * 100) + '%)</span>' + chip('xpcancel', '1', T('إلغاء', 'Cancel'), false) + '</div>';
-    else h += '<div class="row">' + chip('xpgo', '1', (XP.msg && !XP.ok ? T('إعادة المحاولة', 'Retry') : T('حفظ الكتاب كملف صوتي', 'Save the book as an audio file')), !!XP.offer) + '</div>';
+    else h += '<div class="row">' + chip('xpwav', '1', T('WAV بلا ضغط (حجم كبير)', 'WAV, uncompressed (large)') + ': ' + (XPW ? T('نعم', 'Yes') : T('لا', 'No')), XPW) + '</div><div class="row">' + chip('xpgo', '1', (XP.msg && !XP.ok ? T('إعادة المحاولة', 'Retry') : T('حفظ الكتاب كملف صوتي', 'Save the book as an audio file')), !!XP.offer) + '</div>';
     if (XP.msg) h += '<div class="hint" role="' + (XP.ok ? 'status' : 'alert') + '" dir="auto"' + (XP.ok ? '' : ' style="color:#b3261e"') + '>' + XP.msg + '</div>';
     return h;
   }
@@ -480,6 +480,7 @@
   function act(a, v) {
     if (a === 'splay' && S.on && S.neural) { if (S.paused) { S.paused = false; NV.pl && NV.pl.resume(); } else { S.paused = true; NV.pl && NV.pl.pause(); } render(); return; }
     if (a === 'nvtog') { G.neural = !G.neural; saveG(); if (G.neural) { collect(); loadNT().then(function (N) { N.glue.warm(bookLang()); }, function () {}); } if (!G.neural && S.neural) { var at = S.i; endSpeak(); } render(); return; }
+    if (a === 'xpwav') { XPW = !XPW; render(); return; }
     if (a === 'xpgo') { exportBook(); return; }
     if (a === 'xpcancel') { if (XP.ctl) XP.ctl.abort(); return; }
     if (a === 'nvdl') { nvDownload(v); return; }
