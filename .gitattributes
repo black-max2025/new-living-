@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# keep the voice-model files byte-exact: a Windows checkout must not change their line endings (their size and checksum are verified)
+web-src/neural/* -text
+*.onnx binary
