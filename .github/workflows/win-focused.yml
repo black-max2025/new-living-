@@ -32,7 +32,12 @@ jobs:
           P=$(ls windows/dist/Living-Ideas-Portable-*.exe | head -1); mkdir pz; cp "$P" pz/; (cd pz && 7z a -tzip ../out/Living-Ideas-Portable.zip . >/dev/null)
           ls -la out windows/dist
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with: { name: win-build, path: out }
+      - name: Test-only tool ffmpeg for decoding the produced audio (not shipped)
+        if: ${{ inputs.only == 'long' }}
+        shell: pwsh
+        run: choco install ffmpeg -y --no-progress | Select-Object -Last 3
       - name: Focused tests on the installed app
         id: tests
         timeout-minutes: 35
@@ -49,6 +54,7 @@ jobs:
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with: { name: win-focused-report, path: focused.json }
       - name: Stop app
         if: always()
