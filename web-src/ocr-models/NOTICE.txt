@@ -1,0 +1,7 @@
+Arabic text recognizer for the page reader (OCR)
+Model: medyas/arabic_PP-OCRv6_small_rec  (https://huggingface.co/medyas/arabic_PP-OCRv6_small_rec)
+Licence: Apache-2.0 (the model page states it is inherited from PaddleOCR); full text in LICENSE-Apache-2.0.txt
+Based on PaddleOCR / PP-OCRv6 small, Copyright PaddlePaddle Authors, Apache-2.0.
+Change made here: the published Paddle inference export was converted to ONNX (opset 14) with paddle2onnx (Apache-2.0); no retraining, no weight change.
+Files: medyas-ar-rec.onnx (12466872 bytes, sha256 0e8c13a49b73e8dfa268546b280ea82fc0fb1b382b32e8a10e6dfa04effc6def), medyas-ar-rec.yml (settings and character list, copied unchanged).
+The old recognizer (PaddlePaddle arabic_PP-OCRv5_mobile_rec) stays in the app as the automatic fallback.
