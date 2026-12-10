@@ -1,0 +1,47 @@
+name: Arabic OCR model evaluation (no integration)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-hosny-amiri fonts-noto-core fontconfig
+      - run: pip install pillow numpy opencv-python-headless rapidfuzz huggingface_hub onnxruntime
+      - run: python scripts/ocr-bench/make_pages.py data/pages && python scripts/ocr-bench/prep.py data/pages/raw data/variants
+      - name: Current engine models (same files the app downloads)
+        run: |
+          mkdir -p models bench results && python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          import shutil
+          m = [('PP-OCRv6_small_det_onnx','ppocrv6-small-det'),('PP-OCRv6_small_rec_onnx','ppocrv6-small-rec'),('PP-OCRv5_mobile_det_onnx','ppocrv5-mobile-det'),('arabic_PP-OCRv5_mobile_rec_onnx','ppocrv5-arabic-rec')]
+          for r,n in m:
+              for f,e in [('inference.onnx','onnx'),('inference.yml','yml')]:
+                  shutil.copy(hf_hub_download('PaddlePaddle/'+r, f), f'models/{n}.{e}')
+          PY
+          ls -l models
+      - name: Convert the new model to ONNX (paddlepaddle + paddle2onnx, both Apache-2.0)
+        run: |
+          pip install paddlepaddle paddle2onnx 2>&1 | tail -2
+          pip list 2>/dev/null | grep -i -E "paddle|onnx"
+          python scripts/ocr-eval/convert.py
+      - run: cp windows/pp-core.mjs bench/ && cp scripts/ocr-eval/bench_ocr2.mjs bench/ && cd bench && npm i --no-audit --no-fund onnxruntime-node pngjs yaml
+      - name: A current / B new model alone / C current plus new model on weak lines
+        run: |
+          V=raw,deskew; M=data/variants/manifest.json
+          taskset -c 0,1 node bench/bench_ocr2.mjs $M results/A_current.json models $V A_current
+          if [ -f models/medyas-rec.onnx ]; then
+            REC=models/medyas-rec.onnx,models/medyas-rec.yml taskset -c 0,1 node bench/bench_ocr2.mjs $M results/B_new.json models $V B_new
+            for T in 0.6 0.8 0.9; do REC2=models/medyas-rec.onnx,models/medyas-rec.yml MINCONF=$T taskset -c 0,1 node bench/bench_ocr2.mjs $M results/C_combined_$T.json models $V C_combined_$T; done
+          fi
+      - run: python scripts/ocr-bench/metrics.py data/pages results report && ls -l models/*.onnx
+      - name: Keep the small result files in the repo
+        run: |
+          mkdir -p docs/ocr-eval && cp report.md report.json docs/ocr-eval/ && cp models/medyas-rec.yml docs/ocr-eval/ 2>/dev/null || true
+          git config user.name "ocr-eval"; git config user.email "ocr-eval@users.noreply.github.com"
+          git add docs/ocr-eval && git commit -m "OCR evaluation results (A current / B new / C combined) [skip ci]" && git pull -q --rebase origin main && git push origin HEAD:main || true
