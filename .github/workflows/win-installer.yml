@@ -1,0 +1,33 @@
+name: Windows installer test
+on: { workflow_dispatch: {} }
+jobs:
+  inst:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - shell: bash
+        run: for i in 1 2 3 4; do npm install --no-audit --no-fund && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - run: node scripts/prepare-www.js --desktop
+      - working-directory: windows
+        shell: bash
+        run: for i in 1 2 3 4; do npm install --no-audit --no-fund && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - shell: bash
+        run: gcc -O2 -municode -o windows/native/li-runner.exe windows/native/li-runner.c -lpsapi -lwinmm
+      - working-directory: windows
+        shell: bash
+        run: for i in 1 2 3 4; do npm run dist && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - name: Stable Setup for the upgrade test
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download v3.27.0-e4ad78f --repo "$GITHUB_REPOSITORY" -p Living-Ideas-Setup.exe -D old
+      - name: Installer tests
+        shell: pwsh
+        run: |
+          $s = (Get-ChildItem windows/dist/Living-Ideas-Setup-*.exe | Select-Object -First 1).FullName
+          ./scripts/ci/win-installer-test.ps1 -Setup $s -OldSetup "$PWD\old\Living-Ideas-Setup.exe"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: installer-report, path: installer-report.json }
