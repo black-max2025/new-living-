@@ -1,0 +1,18 @@
+name: Windows speech diagnosis
+on: { workflow_dispatch: {} }
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install --no-audit --no-fund playwright@1.49.0
+      - run: npx playwright install chromium
+      - name: Why there is no system speech on this machine
+        run: node scripts/ci/speech-probe.js
+      - name: Audio devices and service state
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_SoundDevice | Select-Object Name,Status | Format-Table | Out-String | Write-Host
+          Get-Service Audiosrv | Select-Object Status,Name | Out-String | Write-Host
