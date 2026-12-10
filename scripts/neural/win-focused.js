@@ -132,6 +132,64 @@ function pdfBook(pages, outline) {
     const pj = await exportTest('PDF whole book', P, 3, {}); rec('PDF: chapters come from the real outline (titles), job complete', pj.info && pj.info.state === 'done' && pj.info.n === 3 && /Part 1 of the story/.test((pj.info.titles || [])[0] || ''), JSON.stringify(pj.info));
     await ev(() => localStorage.setItem('li-dock', '{}'));
   });
+
+  // ================= long book (synthetic test data, not a real book) =================
+  const { execFileSync, execSync } = require('child_process');
+  function sample() { try { const o = execSync('powershell -NoProfile -Command "$p = Get-Process | Where-Object { $_.ProcessName -like \'Living*\' }; [pscustomobject]@{ws=($p | Measure-Object WorkingSet64 -Sum).Sum; cpu=($p | Measure-Object CPU -Sum).Sum; n=$p.Count} | ConvertTo-Json -Compress"', { timeout: 20000 }).toString(); return JSON.parse(o); } catch (e) { return null; } }
+  function prose(ch, nChars) { // varied English prose from word lists; deterministic
+    let seed = ch * 7919 + 13; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+    const subj = ['The old keeper', 'Her younger brother', 'A traveller from the north', 'The captain of the ship', 'Nobody in the village', 'The schoolteacher', 'An unexpected guest', 'The river', 'The whole family', 'Their neighbour'];
+    const verb = ['remembered', 'carried', 'watched', 'followed', 'questioned', 'repaired', 'abandoned', 'described', 'measured', 'welcomed'];
+    const obj = ['the narrow road to the harbour', 'a letter written many years before', 'the small stone bridge', 'the lamps along the cliff', 'a story about the winter market', 'the quiet orchard behind the house', 'a map folded inside an old book', 'the bell above the chapel door', 'the bread that was left on the table', 'the voices carried over the water'];
+    const tail = ['before the morning came', 'while the rain kept falling', 'as if nothing had changed', 'with more patience than anyone expected', 'until the last light faded', 'and then said nothing more', 'though the others disagreed', 'long after the festival ended'];
+    let s = ''; while (s.length < nChars) { const k = rnd(5); const a = subj[rnd(10)] + ' ' + verb[rnd(10)] + ' ' + obj[rnd(10)] + ' ' + tail[rnd(8)] + '.'; s += (k === 0 ? '</p><p>' : ' ') + a; } return s;
+  }
+  function longBook(n, per) { let b = ''; for (let c = 1; c <= n; c++) b += '<h1>Chapter ' + c + '</h1><p>' + prose(c, per) + '</p>'; return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Synthetic Long Test Book</title></head><body>' + b + '</body></html>'; }
+  const FF = (() => { for (const c of ['ffprobe', 'C:\\ProgramData\\chocolatey\\bin\\ffprobe.exe']) { try { execFileSync(c, ['-version'], { stdio: 'ignore' }); return c; } catch (e) {} } return null; })();
+  const probe = (f) => { try { const j = JSON.parse(execFileSync(FF, ['-v', 'error', '-show_entries', 'format=duration,format_name,size:format_tags:stream=codec_name,channels,sample_rate,bit_rate', '-of', 'json', f]).toString()); return j; } catch (e) { return { err: String(e.message).slice(0, 200) }; } };
+  const pcm = (f, ss, d) => { const b = execFileSync(FF.replace('ffprobe', 'ffmpeg'), ['-v', 'error', '-ss', String(ss), '-t', String(d), '-i', f, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], { maxBuffer: 1 << 26 }); return new Float32Array(b.buffer, b.byteOffset, Math.floor(b.length / 4)); };
+  if (only === 'long') await guard('long', async () => {
+    rec('ffprobe available (external player/analyser)', !!FF, FF || 'missing');
+    const CH = +(process.env.LONG_CHAPTERS || 24), PER = +(process.env.LONG_CHARS || 2500);
+    const nv = await ev(async () => { try { await NT.packs.install('kitten-en', () => {}); localStorage.setItem('li-dock', JSON.stringify({ neural: true })); await NT.glue.refresh(); return await NT.packs.installed('kitten-en'); } catch (e) { return String(e && e.message); } }); if (nv !== true) { rec('neural pack', false, nv); return; }
+    const html = longBook(CH, PER); const L = await addBook('Synthetic Long Test Book.html', 'text/html', Buffer.from(html).toString('base64')); const Cc = await addBook('Companion Reader.html', 'text/html', Buffer.from(htmlBook(2, 40, 'Comp')).toString('base64'));
+    R.long = { chars: html.replace(/<[^>]+>/g, '').length, chapters: CH, bytes: Buffer.byteLength(html) }; console.log('long book', JSON.stringify(R.long));
+    await ev(() => { window.__hb = { max: 0, last: performance.now() }; setInterval(() => { const n = performance.now(); window.__hb.max = Math.max(window.__hb.max, n - window.__hb.last - 100); window.__hb.last = n; }, 100); });
+    await ev((id) => LiExp.open(id), L.id); await sleep(1500); await ev(() => document.querySelector('#expov [data-x=go]').click());
+    const t0 = Date.now(), ws = [], cpuS = []; let prev = sample(), info = null, did = { read: false, nav: false, cancel: false, resumed: false }, cancelInfo = null, lag = 0;
+    for (let i = 0; i < 1500; i++) {
+      await sleep(5000); info = await jobInfo(L.id); const s = sample(); if (s && prev) { ws.push(s.ws / 1048576); cpuS.push({ t: Date.now(), c: s.cpu }); } prev = s || prev; if (!info) continue;
+      if (i % 12 === 0) console.log('progress', JSON.stringify({ min: Math.round((Date.now() - t0) / 60000), done: info.done, n: info.n, state: info.state, wsMB: s && Math.round(s.ws / 1048576) }));
+      if (!did.read && info.done >= Math.ceil(CH * 0.25)) { did.read = true; await ev((id) => __liTest.openBook(id), Cc.id); await sleep(3000); await ev(() => document.querySelector('#frame').contentWindow.__liDock.act('splay')); await sleep(45000); const sp = await ev(() => document.querySelector('#frame').contentWindow.__liDock.state()); const j2 = await jobInfo(L.id); rec('long: normal neural reading plays for 45 s while the long job runs and the job keeps going', sp.speaking && j2.state === 'running', JSON.stringify({ sp, done: j2.done })); }
+      if (did.read && !did.nav && info.done >= Math.ceil(CH * 0.4)) { did.nav = true; await ev(() => __liTest.closeBook()); await sleep(1500); await ev(() => { const b = document.querySelector('#pkbar [data-c=st]'); if (b) b.click(); NT.job.hide(); }); await sleep(2000); const j3 = await jobInfo(L.id); rec('long: leaving the reader and closing the export screen does not stop the job', j3.state === 'running', JSON.stringify(j3)); await ev((id) => LiExp.open(id), L.id); }
+      if (did.nav && !did.cancel && info.done >= Math.ceil(CH * 0.5) && info.state === 'running') { did.cancel = true; await ev(() => document.querySelector('#expov [data-x=cancel]').click()); await sleep(4000); cancelInfo = await jobInfo(L.id); const sz = await ev(async (bid) => { const j = Object.values(NT.job.state().jobs).filter((x) => x.bookId === bid)[0]; return (await liDesk.exList(j.id)).map((f) => f.name + ':' + f.size).sort(); }, L.id); did.sz0 = sz; rec('long: cancel at about half keeps the finished chapters and offers no whole-book save', cancelInfo.state === 'cancelled' && cancelInfo.done >= Math.ceil(CH * 0.5) - 1 && !(await ev(() => !!document.querySelector('#expov [data-x=svall]'))), JSON.stringify(cancelInfo)); await ev(() => document.querySelector('#expov [data-x=go]').click()); did.resumed = true; }
+      if (info.state === 'done' || info.state === 'error') break;
+    }
+    const wall = (Date.now() - t0) / 1000; const hb = await ev(() => window.__hb.max);
+    rec('long: job reaches done with every chapter', info && info.state === 'done' && info.done === CH, JSON.stringify(info));
+    const sz1 = await ev(async (bid) => { const j = Object.values(NT.job.state().jobs).filter((x) => x.bookId === bid)[0]; return (await liDesk.exList(j.id)).map((f) => f.name + ':' + f.size).sort(); }, L.id);
+    rec('long: resume did not regenerate the chapters finished before the cancel', did.sz0 && did.sz0.every((x) => sz1.indexOf(x) >= 0) && sz1.length === CH, 'before=' + (did.sz0 || []).length + ' after=' + sz1.length);
+    const mx = Math.max(...ws), avg = ws.reduce((a, b) => a + b, 0) / ws.length; let cpuAvg = null; if (cpuS.length > 2) { const cores = os.cpus().length; cpuAvg = ((cpuS[cpuS.length - 1].c - cpuS[0].c) / ((cpuS[cpuS.length - 1].t - cpuS[0].t) / 1000) / cores) * 100; }
+    R.long.wall_s = Math.round(wall); R.long.peakWS_MB = Math.round(mx); R.long.avgWS_MB = Math.round(avg); R.long.firstWS_MB = Math.round(ws[0]); R.long.lastWS_MB = Math.round(ws[ws.length - 1]); R.long.cpuAvgPct = cpuAvg && +cpuAvg.toFixed(1); R.long.cores = os.cpus().length; R.long.uiStallMaxMs = Math.round(hb);
+    rec('long: RAM stays bounded (no growth trend): peak / first / last MB', mx < 2500 && ws[ws.length - 1] < ws[Math.min(ws.length - 1, 6)] * 2.2, JSON.stringify({ peak: Math.round(mx), first: Math.round(ws[0]), mid: Math.round(ws[Math.floor(ws.length / 2)]), last: Math.round(ws[ws.length - 1]) }));
+    rec('long: UI event-loop stall stays small (max ms)', hb < 3000, Math.round(hb) + ' ms');
+    // save everything: each chapter and the whole book
+    for (let i = 0; i < CH; i++) { await ev((i) => document.querySelector('#expov [data-x=sv][data-i="' + i + '"]').click(), i); await sleep(1800); }
+    await ev(() => document.querySelector('#expov [data-x=svall]').click()); await sleep(30000);
+    const files = fs.readdirSync(SAVE).map((f) => ({ f, size: fs.statSync(path.join(SAVE, f)).size })); const chF = files.filter((x) => / - \d+ /.test(x.f)).sort((a, b) => parseInt(/ - (\d+) /.exec(a.f)[1]) - parseInt(/ - (\d+) /.exec(b.f)[1])); const full = files.filter((x) => /Synthetic/.test(x.f) && !/ - \d+ /.test(x.f))[0];
+    rec('long: whole book and every chapter saved', !!full && chF.length === CH, 'chapters=' + chF.length + ' full=' + (full && full.size));
+    if (FF && full) {
+      const pf = probe(path.join(SAVE, full.f)); const dur = +pf.format.duration; R.long.audio_s = Math.round(dur); R.long.fileMB = +(full.size / 1048576).toFixed(1); R.long.codec = pf.streams && pf.streams[0] && pf.streams[0].codec_name; R.long.channels = pf.streams && pf.streams[0] && pf.streams[0].channels; R.long.container = pf.format.format_name; R.long.tags = pf.format.tags || {};
+      let dec = ''; try { execFileSync(FF.replace('ffprobe', 'ffmpeg'), ['-v', 'error', '-i', path.join(SAVE, full.f), '-f', 'null', '-'], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 24 }); } catch (e) { dec = String(e.stderr || e.message).slice(0, 300); }
+      rec('long: external analyser (ffprobe/ffmpeg) opens and fully decodes the final file without errors', !dec && dur > 600 && /ogg|mov|mp4/.test(pf.format.format_name) && (R.long.channels === 1), JSON.stringify({ container: R.long.container, codec: R.long.codec, ch: R.long.channels, seconds: Math.round(dur), MB: R.long.fileMB, tags: R.long.tags, decodeErr: dec }));
+      let sum = 0; const starts = []; for (const c of chF) { starts.push(sum); sum += +probe(path.join(SAVE, c.f)).format.duration; }
+      rec('long: duration of the whole book equals the sum of all chapters (nothing lost or repeated)', Math.abs(sum - dur) < 2.0, 'sum=' + sum.toFixed(2) + ' full=' + dur.toFixed(2));
+      const cors = []; for (const k of [0, 3, 7, 11, 15, 19, CH - 1]) { if (k >= CH) continue; const a = pcm(path.join(SAVE, full.f), starts[k] + 0.4, 1.5), b = pcm(path.join(SAVE, chF[k].f), 0.4, 1.5); let best = -1; const n = Math.min(a.length, b.length) - 3200; for (let lg = -1600; lg <= 1600; lg += 4) { let d = 0, e1 = 0, e2 = 0; for (let i = 1600; i < n; i += 2) { const x = a[i + lg] || 0, y = b[i]; d += x * y; e1 += x * x; e2 += y * y; } const r = d / Math.sqrt(e1 * e2 + 1e-12); if (r > best) best = r; } cors.push(+best.toFixed(3)); }
+      rec('long: chapters sit in the whole book in the right order (sound match at chapter starts)', cors.length >= 5 && cors.every((v) => v > 0.9), JSON.stringify(cors));
+    }
+    await ev(() => localStorage.setItem('li-dock', '{}'));
+  });
+
   R.pageerrors = errs; rec('no uncaught page errors', errs.length === 0, errs.slice(0, 3).join(' | ')); try { await br.close(); } catch (e) {} try { child.kill(); } catch (e) {}
   const bad = R.results.filter((x) => !x.ok && !x.skipped), sk = R.results.filter((x) => x.skipped).length; console.log('skipped (not verifiable here): ' + sk); console.log('\nSUMMARY ' + (R.results.length - bad.length) + '/' + R.results.length + ' passed'); process.exit(bad.length ? 1 : 0);
 })().catch((e) => { console.error(e); rec('harness', false, e && e.stack); process.exit(2); });
