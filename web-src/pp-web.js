@@ -8,7 +8,20 @@
     det5: ['PP-OCRv5_mobile_det_onnx', 4826518], recar: ['arabic_PP-OCRv5_mobile_rec_onnx', 7998947]
   };
   var Y = { det6: 'PP-OCRv6_small_det_onnx', rec6: 'PP-OCRv6_small_rec_onnx', det5: 'PP-OCRv5_mobile_det_onnx', recar: 'arabic_PP-OCRv5_mobile_rec_onnx' };
-  var SPEC = { autoDet: 'latin' /* auto mode finds the lines once, with the Latin-pack detector (CI: small and degraded Arabic text is found far better than with the Arabic-pack one) */, pipelines: { latin: { det: 'det6', detYml: 'det6', rec: 'rec6', recYml: 'rec6' }, arabic: { det: 'det5', detYml: 'det5', rec: 'recar', recYml: 'recar', reverse: true } } };
+  var SPEC_OLD = { autoDet: 'latin' /* auto mode finds the lines once, with the Latin-pack detector (CI: small and degraded Arabic text is found far better than with the Arabic-pack one) */, pipelines: { latin: { det: 'det6', detYml: 'det6', rec: 'rec6', recYml: 'rec6' }, arabic: { det: 'det5', detYml: 'det5', rec: 'recar', recYml: 'recar', reverse: true } } };
+  // Arabic recognizer that ships inside the app (medyas/arabic_PP-OCRv6_small_rec as ONNX, Apache-2.0): a local file, no download, works offline. If it cannot be read, loaded or run, the older
+  // v5 Arabic recognizer (downloaded with the bundle) is used instead (pp-core: spec.fallback).
+  var LOCAL = { recmed: 'ocr-models/medyas-ar-rec' };
+  var SPEC_NEW = { autoDet: SPEC_OLD.autoDet, pipelines: { latin: SPEC_OLD.pipelines.latin, arabic: { det: 'det5', detYml: 'det5', rec: 'recmed', recYml: 'recmed', reverse: true } }, fallback: SPEC_OLD };
+  function curSpec() { return buffers.recmed && confs.recmed ? SPEC_NEW : SPEC_OLD; }
+  function loadLocal() {
+    var get = function (ext, text) { return fetch(new URL(LOCAL.recmed + ext, document.baseURI).href).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return text ? r.text() : r.arrayBuffer(); }); };
+    return Promise.all([get('.onnx'), get('.yml', true)]).then(function (r) {
+      if (!r[0] || r[0].byteLength < 1000000) throw new Error('model file too small');
+      confs.recmed = parseYml(r[1]); if (!confs.recmed.PostProcess.character_dict || confs.recmed.PostProcess.character_dict.length < 100) throw new Error('character list missing');
+      buffers.recmed = r[0];
+    }).catch(function (e) { delete buffers.recmed; delete confs.recmed; try { console.warn('OCR: the built-in Arabic recognizer is not available, using the older one: ' + e); } catch (x) {} });
+  }
   var ort = null, core = null, reader = null, sessions = {}, confs = {}, charsC = {}, buffers = {}, chain = Promise.resolve();
   function url(k, f) { return HF + F[k][0] + '/resolve/main/' + f; }
   function cache() { return (window.caches && caches.open) ? caches.open(VER) : Promise.reject(new Error('no-cache')); }
@@ -80,7 +93,7 @@
     }).then(function (m) {
       core = m;
       var ensure = function (k) { return buffers[k] ? Promise.resolve() : Promise.all([fetchTo(k, 'inference.onnx', F[k][1]), fetchTo(k, 'inference.yml', 0)]).then(function (r) { buffers[k] = r[0]; confs[k] = parseYml(new TextDecoder().decode(r[1])); }); };
-      return Promise.all(Object.keys(F).map(ensure)).then(function () {
+      return Promise.all(Object.keys(F).map(ensure)).then(loadLocal).then(function () {
         reader = core.makeReader({
           Tensor: ort.Tensor,
           session: function (k) { return sessions[k] || (sessions[k] = ort.InferenceSession.create(buffers[k], { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }).catch(function (e) { if (!ort.env.wasm.proxy) throw e; ort.env.wasm.proxy = false; return ort.InferenceSession.create(buffers[k], { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); })); },
@@ -100,7 +113,7 @@
   function page(cv, lang) {
     var run = function () {
       return init().then(function () {
-        return reader(image(cv), lang || 'auto', optX ? Object.assign({}, SPEC, optX) : SPEC);
+        return reader(image(cv), lang || 'auto', optX ? Object.assign({}, curSpec(), optX) : curSpec());
       }).then(function (r) { last = { ms: r.ms, dets: r.dets, recLines: r.recLines, recovered: r.recovered, lines: r.lines, script: r.script, w: r.w, h: r.h }; return r.md; });
     };
     var p = chain.then(run, run); chain = p.catch(function () {}); return p;
@@ -109,7 +122,7 @@
   function lines(cv, lang) {
     var run = function () {
       return init().then(function () {
-        return reader(image(cv), lang || 'auto', optX ? Object.assign({}, SPEC, optX) : SPEC);
+        return reader(image(cv), lang || 'auto', optX ? Object.assign({}, curSpec(), optX) : curSpec());
       }).then(function (r) { return { w: r.w, h: r.h, rows: r.rows || [], script: r.script }; });
     };
     var p = chain.then(run, run); chain = p.catch(function () {}); return p;

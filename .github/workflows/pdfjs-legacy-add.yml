@@ -1,0 +1,21 @@
+name: Add the legacy build of pdf.js 3.11.174 (for old Android WebView)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          mkdir -p /tmp/pj && cd /tmp/pj && npm pack pdfjs-dist@3.11.174 >/dev/null && tar xzf pdfjs-dist-3.11.174.tgz
+          cd -
+          cmp /tmp/pj/package/build/pdf.min.js web-src/pdfjs/pdf.min.js && echo "SAME: the shipped files are the official modern build 3.11.174" || echo "DIFFERENT from the official modern build"
+          cmp /tmp/pj/package/build/pdf.worker.min.js web-src/pdfjs/pdf.worker.min.js && echo "SAME worker" || echo "DIFFERENT worker"
+          mkdir -p web-src/pdfjs/legacy
+          cp /tmp/pj/package/legacy/build/pdf.min.js web-src/pdfjs/legacy/pdf.min.js
+          cp /tmp/pj/package/legacy/build/pdf.worker.min.js web-src/pdfjs/legacy/pdf.worker.min.js
+          ls -l web-src/pdfjs/legacy; for p in '??=' '||=' '&&=' 'structuredClone'; do echo "$p: $(grep -o -F -- "$p" web-src/pdfjs/legacy/pdf.min.js | wc -l) / worker $(grep -o -F -- "$p" web-src/pdfjs/legacy/pdf.worker.min.js | wc -l)"; done
+          git config user.name "pdfjs-add"; git config user.email "pdfjs-add@users.noreply.github.com"
+          git add web-src/pdfjs/legacy && git commit -m "Add pdf.js 3.11.174 legacy build (Apache-2.0, same version as the shipped modern build) [skip ci]" && git pull -q --rebase origin main && git push origin HEAD:main

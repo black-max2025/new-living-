@@ -34,6 +34,7 @@
   G.release = function (pack) { delete engines[pack]; };
   // -> { eng, pack, voice, opt } or rejects with {code:'nolang'|'nopack'|...}
   G.prepare = function (lang) {
+    if (!NT.simd()) return Promise.reject({ code: 'nosimd' });
     return G.refresh().then(function () {
       if (!(NT.langPacks[lang] || []).length) throw { code: 'nolang' };
       var o = G.pick(lang); if (!o) throw { code: 'nopack' };

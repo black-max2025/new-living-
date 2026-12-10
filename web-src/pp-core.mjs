@@ -230,7 +230,19 @@ export function makeReader(env) {
   }
   // img = { w, h, data (RGBA) } or { w, h, gray (1 byte per pixel) }; lang = auto | ar | latin
   // spec.detLong / spec.recPad / spec.noRecover / spec.autoDet: only for measuring (the defaults are what the app uses)
+  // spec.fallback = a complete older spec (same shape, without a fallback of its own). If the first recognizer cannot be loaded or run (file missing or damaged, a runtime that cannot run it),
+  // the page is read again with the fallback and the first one is not tried again until the app restarts. The result says so in `fellBack`.
+  let primaryBad = null;
   return async function readPage(img, lang, spec) {
+    if (spec.fallback) {
+      if (!primaryBad) {
+        try { return await readOnce(img, lang, spec); } catch (e) { primaryBad = String(e && e.message || e).slice(0, 160); try { console.warn('OCR: first recognizer failed, using the older one: ' + primaryBad); } catch (x) { /* no console */ } }
+      }
+      const r = await readOnce(img, lang, Object.assign({}, spec.fallback, { fallback: null })); r.fellBack = primaryBad; return r;
+    }
+    return readOnce(img, lang, spec);
+  };
+  async function readOnce(img, lang, spec) {
     const t0 = Date.now(), long = spec.detLong || DET_LONG, m = Math.max(img.w, img.h);
     let r = await core(img, lang, spec, long), dets = r.dets, recLines = r.recLines, recovered = false;
     // recovery: small text or a weak read on a page bigger than the first detector size -> read again with the detector at 1600 and keep the better read
@@ -240,7 +252,7 @@ export function makeReader(env) {
     }
     const items = r.items;
     return { md: toMarkdown(items, r.script === 'arabic'), lines: items.length, script: r.script, ms: Date.now() - t0, w: img.w, h: img.h, dets, recLines, recovered, rows: items.map((x) => ({ t: x.text, b: x.box })) };
-  };
+  }
 }
 // dictionary of a recognizer from its settings: blank first, space last
 export const charsOf = (conf) => [''].concat(((conf.PostProcess || {}).character_dict || []).map(String), [' ']);

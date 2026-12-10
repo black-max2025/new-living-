@@ -146,8 +146,13 @@
 
   // ---------- ONNX Runtime Web (same files the PDF reader uses) ----------
   var ortp = null;
+  // Real run-time check: can this WebView run WebAssembly SIMD? (ONNX Runtime Web 1.22 only ships SIMD builds; old Android System WebView versions, before Chrome 91, cannot run them.)
+  NT.simd = function () {
+    try { return typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; }
+  };
   NT.ort = function () {
     if (ortp) return ortp; var base = root.__ntOrtBase || 'ort/';
+    if (!NT.simd()) return Promise.reject(Object.assign(new Error('WebAssembly SIMD is not supported by this WebView'), { code: 'nosimd' }));
     return (ortp = (root.ort ? Promise.resolve() : NT.util.loadScript(base + 'ort.wasm.min.js')).then(function () {
       var o = root.ort; o.env.wasm.wasmPaths = new URL(base, document.baseURI).href; o.env.wasm.numThreads = 1; o.env.wasm.proxy = true; return o;
     }));

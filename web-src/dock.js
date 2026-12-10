@@ -174,9 +174,9 @@
   function errText(err) { var m = err && (err.message || err.code); return m ? ' (' + String(m).replace(/[<&]/g, '').slice(0, 140) + ')' : ''; }
   function neuralFail(code, err, from) {
     var at = NV.pl ? NV.pl.pos().i : from; neuralStop(); S.on = false; S.paused = false; S.tok++; mark(null); NV.st = ''; cur = 'L';
-    if (code === 'nolang' || code === 'nopack') {
+    if (code === 'nolang' || code === 'nopack' || code === 'nosimd') {
       // no neural voice exists / was downloaded for this book language: say so and read with the browser voice (never with another language's neural voice)
-      var msg = code === 'nolang' ? T('لا يوجد صوت عصبي للغة هذا الكتاب. سيُستخدم صوت المتصفح.', 'No neural voice exists for this book language. The browser voice is used.') : T('حزمة الصوت لهذه اللغة غير منزّلة. سيُستخدم صوت المتصفح.', 'The voice pack for this language is not downloaded. The browser voice is used.');
+      var msg = code === 'nosimd' ? T('الصوت العصبي غير متاح على هذا الجهاز: مكوّن WebView قديم ولا يدعم WebAssembly SIMD. حدّث «Android System WebView» من المتجر. سيُستخدم صوت المتصفح.', 'Neural voices are not available on this device: its WebView is too old (no WebAssembly SIMD). Update Android System WebView in the store. The browser voice is used.') : code === 'nolang' ? T('لا يوجد صوت عصبي للغة هذا الكتاب. سيُستخدم صوت المتصفح.', 'No neural voice exists for this book language. The browser voice is used.') : T('حزمة الصوت لهذه اللغة غير منزّلة. سيُستخدم صوت المتصفح.', 'The voice pack for this language is not downloaded. The browser voice is used.');
       var hasBV = false; try { hasBV = NATIVE_TTS || !!voiceFor(bookLang()); } catch (e) {}
       if (hasBV && SSf()) { NV.msg = msg; startBrowser(at); return; }
       NV.msg = msg.replace(/ ?(سيُستخدم|The browser voice is used\.).*$/, '') + ' ' + T('ولا يوجد صوت في المتصفح لهذه اللغة أيضًا. توقفت القراءة.', 'No browser voice exists for this language either. Reading stopped.'); render(); return;
@@ -204,7 +204,7 @@
           error: function (e) { if (my === NV.tok) neuralFail('run', e, S.i); }
         } });
       render(); return NV.pl.start(from);
-    }).catch(function (e) { if (my === NV.tok) neuralFail(e && (e.code === 'nolang' || e.code === 'nopack') ? e.code : 'run', e, from); });
+    }).catch(function (e) { if (my === NV.tok) neuralFail(e && (e.code === 'nolang' || e.code === 'nopack' || e.code === 'nosimd') ? e.code : 'run', e, from); });
   }
   function nvErrText(e) {
     var c = e && e.code, m = e && e.message ? ' (' + String(e.message).replace(/[<&]/g, '').slice(0, 140) + ')' : '';
@@ -504,7 +504,7 @@
   // ---------- actions ----------
   function act(a, v) {
     if (a === 'splay' && S.on && S.neural) { if (S.paused) { S.paused = false; NV.pl && NV.pl.resume(); } else { S.paused = true; NV.pl && NV.pl.pause(); } render(); return; }
-    if (a === 'nvtog') { G.neural = !G.neural; saveG(); if (G.neural) { collect(); loadNT().then(function (N) { N.glue.warm(bookLang()); }, function () {}); } if (!G.neural && S.neural) { var at = S.i; endSpeak(); } render(); return; }
+    if (a === 'nvtog') { G.neural = !G.neural; saveG(); if (G.neural) { collect(); loadNT().then(function (N) { if (!N.simd()) { G.neural = false; saveG(); NV.msg = T('الصوت العصبي غير متاح على هذا الجهاز: مكوّن WebView قديم ولا يدعم WebAssembly SIMD. حدّث «Android System WebView» من المتجر. يبقى صوت المتصفح.', 'Neural voices are not available on this device: its WebView is too old (no WebAssembly SIMD). Update Android System WebView in the store. The browser voice stays on.'); render(); return; } N.glue.warm(bookLang()); }, function () {}); } if (!G.neural && S.neural) { var at = S.i; endSpeak(); } render(); return; }
     if (a === 'xpwav') { XPW = !XPW; render(); return; }
     if (a === 'xpgo') { var Wd = null; try { Wd = parent.liDesk && parent.liDesk.exBegin ? parent : null; } catch (x) {} if (Wd) { P({ type: 'open-export' }); return; } exportBook(); return; }
     if (a === 'xpcancel') { if (XP.ctl) XP.ctl.abort(); return; }

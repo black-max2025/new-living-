@@ -1,6 +1,7 @@
 // The list of local AI models: the catalog (sizes and fingerprints are the real ones from the model pages), any the person added from this computer, and the settings.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { llamaDir, fileOk } from './ai-engine.mjs';
 
 const NQ = 'https://huggingface.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B-GGUF/resolve/main/', PP = 'https://huggingface.co/PaddlePaddle/';
@@ -74,6 +75,13 @@ export function resolve(cache, kind) {
 }
 // PaddleOCR: the files of the built-in bundle, and the spec the reader process starts from (a model added from this computer replaces the recognizer, and the detector if it came with one, of its script)
 export const ppBase = () => CATALOG.find((m) => m.id === 'ppocr');
+// the Arabic recognizer that ships with the app (app/ocr-models next to this file; the build keeps the folder as real files, so the native runtime can open them)
+export function bundledArabic() {
+  try {
+    const d = path.join(path.dirname(fileURLToPath(import.meta.url)), 'app', 'ocr-models'), rec = path.join(d, 'medyas-ar-rec.onnx'), recYml = path.join(d, 'medyas-ar-rec.yml');
+    return fileOk(rec) && fileOk(recYml) ? { rec, recYml } : null;
+  } catch (e) { return null; }
+}
 export function ppSpec(cache, m, threads) {
   const d = llamaDir(cache), f = (n) => path.join(d, n);
   const sp = { threads: Math.max(1, threads || 2), pipelines: {
@@ -81,6 +89,11 @@ export function ppSpec(cache, m, threads) {
     latin5: { det: f('ppocrv5-mobile-det.onnx'), detYml: f('ppocrv5-mobile-det.yml'), rec: f('ppocrv5-latin-rec.onnx'), recYml: f('ppocrv5-latin-rec.yml') },
     arabic: { det: f('ppocrv5-mobile-det.onnx'), detYml: f('ppocrv5-mobile-det.yml'), rec: f('ppocrv5-arabic-rec.onnx'), recYml: f('ppocrv5-arabic-rec.yml'), reverse: true } } };
   if (m && m.custom && m.engine === 'ppocr') { const k = m.script === 'arabic' ? 'arabic' : 'latin', p = sp.pipelines[k]; p.rec = m.rec; p.recYml = m.recYml; if (m.det) { p.det = m.det; p.detYml = m.detYml; } if (k === 'latin') sp.pipelines.latin5 = p; }
+  // Arabic recognizer shipped inside the app (medyas/arabic_PP-OCRv6_small_rec converted to ONNX, Apache-2.0, works without internet). It is tried first; the older v5 Arabic
+  // recognizer (downloaded with the bundle) stays as the automatic fallback. A model the person added by hand for Arabic is left as it is.
+  if (!(m && m.custom && m.script === 'arabic') && bundledArabic()) {
+    const old = JSON.parse(JSON.stringify(sp)), b = bundledArabic(), A = sp.pipelines.arabic; A.rec = b.rec; A.recYml = b.recYml; sp.fallback = old;
+  }
   return sp;
 }
 export function have(cache, m) {
