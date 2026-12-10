@@ -29,7 +29,10 @@ jobs:
           api-level: ${{ inputs.api }}
           arch: x86_64
           target: google_apis
-          ram-size: 3072M
+          ram-size: 4096M
+          cores: 4
+          emulator-boot-timeout: 1500
+          profile: pixel_5
           heap-size: 512M
           disable-animations: true
           script: bash scripts/ci/android-run.sh
