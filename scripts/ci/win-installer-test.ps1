@@ -36,5 +36,16 @@ if ($OldSetup -and (Test-Path $OldSetup)) {
 # 3) uninstall
 $u = Do-Uninstall; $left = Find-App
 Rec "uninstall removes the app" ($u -eq 0 -and -not $left) "exit=$u exeLeft=$([bool]$left)"
+
+# 4) crash diagnosis: which condition makes the 2nd+ install of the same Setup crash?
+Do-Uninstall | Out-Null; Start-Sleep 5
+$tmp = Join-Path $env:RUNNER_TEMP 'setupcopies'; New-Item -ItemType Directory -Force $tmp | Out-Null
+function Diag($label, $exe, $wait) { if ($wait) { Start-Sleep $wait }; Do-Uninstall | Out-Null; Start-Sleep 3; $r = Do-Install $exe; Rec "diag $label" ($r.code -eq 0 -and (Find-App)) "exit=$($r.code) s=$($r.s)" }
+Diag 'A same file, immediate' $Setup 0
+Diag 'B same file again, immediate' $Setup 0
+$c1 = Join-Path $tmp 'Copy1.exe'; Copy-Item $Setup $c1; Diag 'C fresh copy, immediate' $c1 0
+Diag 'D same fresh copy, immediate' $c1 0
+Diag 'E same file after 45 s wait' $Setup 45
+Diag 'F same file after 45 s wait again' $Setup 45
 $res | ConvertTo-Json | Set-Content installer-report.json
 $bad = ($res | Where-Object { -not $_.ok }).Count; "SUMMARY $(($res.Count)-$bad)/$($res.Count) passed"; if ($bad) { exit 1 }
