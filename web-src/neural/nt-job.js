@@ -7,6 +7,8 @@
   'use strict';
   var NT = root.NT = root.NT || {}, J = NT.job = {}, X = NT.exporter, KEY = 'li-expjobs';
   var T = function (a, e) { return typeof root.T === 'function' ? root.T(a, e) : e; };
+  // text with numbers: the translated sentence keeps {n}-style marks that are filled in afterwards
+  var TV = function (a, e, v) { var t = T(a, e); Object.keys(v || {}).forEach(function (k) { t = t.split('{' + k + '}').join(v[k]); }); return t; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var jobs = {}, R = null, ov = null, pill = null, shownId = '', repT = 0, ioBusy = '';
   try { jobs = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { jobs = {}; }
@@ -20,8 +22,8 @@
   function fmtT(ms) {
     if (!isFinite(ms) || ms < 0) return '';
     var m = Math.round(ms / 60000); if (ms < 90000) return T('أقل من دقيقتين', 'under 2 minutes');
-    if (m < 90) return T('نحو ' + m + ' دقيقة', 'about ' + m + ' minutes');
-    var h = Math.floor(m / 60), r = m % 60; return T('نحو ' + h + ' ساعة و' + r + ' دقيقة', 'about ' + h + ' h ' + r + ' min');
+    if (m < 90) return TV('نحو {n} دقيقة', 'about {n} minutes', { n: m });
+    var h = Math.floor(m / 60), r = m % 60; return TV('نحو {h} ساعة و{m} دقيقة', 'about {h} h {m} min', { h: h, m: r });
   }
   function fmtFmt(f) { return !f ? '' : f.fmt === 'm4a' ? 'M4A · AAC-LC · ' + Math.round(f.bitrate / 1000) + ' kbps' : 'Ogg · Opus · ' + Math.round(f.bitrate / 1000) + ' kbps'; }
   function ext(f) { return f && f.fmt === 'ogg' ? 'ogg' : 'm4a'; }
@@ -116,7 +118,7 @@
         }).then(function () {
           c.done = true; c.secs = 0; if (isPdf) c.chars = R.cur.chars; save(); R.cur = null;
           var left = job.chapters.filter(function (x) { return !x.done; }).length;
-          if (left) note(T('الجزء ' + (idx + 1) + ' جاهز للحفظ', 'Part ' + (idx + 1) + ' is ready to save'), chTitle(job, idx), false);
+          if (left) note(TV('الجزء {n} جاهز للحفظ', 'Part {n} is ready to save', { n: idx + 1 }), chTitle(job, idx), false);
           ui(); return chapter();
         });
       }
@@ -133,7 +135,7 @@
     var c = e && e.code, m = String(e && e.message || e || '').slice(0, 140);
     return c === 'nocodec' ? T('هذا الجهاز لا يملك ضاغط صوت (AAC أو Opus). لم يُنشأ شيء.', 'This device has no audio compressor (AAC or Opus). Nothing was made.') : c === 'nolang' || c === 'nopack' ? T('لا يوجد صوت عصبي منزّل للغة هذا الكتاب.', 'No neural voice is downloaded for this book language.') : c === 'nosource' ? T('لا يمكن توليد صوت هذا الكتاب على هذا الجهاز.', 'This device cannot make audio for this book.') : c === 'nochapters' || c === 'source' ? T('تعذّر قراءة نص الكتاب.', 'The text of the book could not be read.') + ' ' + m : T('توقف التوليد:', 'Generation stopped:') + ' ' + m;
   }
-  function chTitle(j, i) { var c = j.chapters[i]; if (c.title) return c.title; return c.kind === 'pages' ? T('الصفحات ', 'Pages ') + c.from + '–' + c.to : c.kind === 'front' ? T('البداية', 'Beginning') : (c.kind === 'section' ? T('القسم ', 'Section ') : T('الجزء ', 'Part ')) + (i + 1); }
+  function chTitle(j, i) { var c = j.chapters[i]; if (c.title) return c.title; return c.kind === 'pages' ? TV('الصفحات {a}–{b}', 'Pages {a}–{b}', { a: c.from, b: c.to }) : c.kind === 'front' ? T('البداية', 'Beginning') : c.kind === 'section' ? TV('القسم {n}', 'Section {n}', { n: i + 1 }) : TV('الجزء {n}', 'Part {n}', { n: i + 1 }); }
   function note(t, b, sys) { try { root.toast && root.toast(t + ' — ' + b); } catch (e) {} if (sys) try { root.liDesk.exNotify(t, b); } catch (e) {} }
 
   // ---- saving ----
@@ -144,7 +146,7 @@
     ioBusy = label; ui(); var sk = null;
     X.sink(safe(j.title) + (idxs.length === 1 ? ' - ' + (idxs[0] + 1) + ' ' + safe(chTitle(j, idxs[0])) : ''), ext(j.fmt)).then(function (s) {
       if (!s) { ioBusy = ''; ui(); return; } sk = s;
-      return X.assemble(s, idxs.map(function (i) { return { job: j.id, name: fname(i) }; }), function (n, t) { ioBusy = T('جارٍ الحفظ ', 'Saving ') + n + ' / ' + t; uiSoon(); }).then(function () { return s.close(true); }).then(function () { ioBusy = ''; note(T('تم الحفظ', 'Saved'), (s.path || '') , true); ui(); });
+      return X.assemble(s, idxs.map(function (i) { return { job: j.id, name: fname(i) }; }), function (n, t) { ioBusy = TV('جارٍ الحفظ {n} / {t}', 'Saving {n} / {t}', { n: n, t: t }); uiSoon(); }).then(function () { return s.close(true); }).then(function () { ioBusy = ''; note(T('تم الحفظ', 'Saved'), (s.path || ''), true); ui(); });
     }).catch(function (e) { ioBusy = ''; if (sk) { try { sk.close(false); } catch (x) {} } root.toast && root.toast(T('تعذّر الحفظ: ', 'Saving failed: ') + String(e && e.message || e).slice(0, 120)); ui(); });
   }
 
@@ -153,7 +155,7 @@
   function ui() {
     var j = jobs[shownId] || null;
     if (!pill) { pill = document.createElement('button'); pill.id = 'exppill'; pill.style.cssText = 'position:fixed;inset-inline-start:12px;bottom:72px;z-index:61;display:none;padding:8px 12px;border-radius:18px;border:1px solid var(--line,#444);background:var(--side,#222);color:var(--text,#fff);cursor:pointer;font:inherit;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.3)'; pill.onclick = function () { J.show(); }; document.body.appendChild(pill); }
-    if (R) { var j2 = R.job, d = j2.chapters.filter(function (c) { return c.done; }).length; pill.style.display = ov && ov.style.display !== 'none' ? 'none' : 'block'; pill.textContent = T('كتاب صوتي: ', 'Audiobook: ') + d + ' / ' + j2.chapters.length; } else pill.style.display = 'none';
+    if (R) { var j2 = R.job, d = j2.chapters.filter(function (c) { return c.done; }).length; pill.style.display = ov && ov.style.display !== 'none' ? 'none' : 'block'; pill.textContent = TV('كتاب صوتي: {n} / {t}', 'Audiobook: {n} / {t}', { n: d, t: j2.chapters.length }); } else pill.style.display = 'none';
     if (!ov || ov.style.display === 'none' || !j) return;
     var running = !!R && R.job === j, done = j.chapters.filter(function (c) { return c.done; }).length, n = j.chapters.length, all = n && done === n;
     var pct = n ? Math.round(100 * (done + (running && R.cur && R.cur.total ? R.cur.done / R.cur.total : 0)) / n) : 0, e = running ? est() : null;
@@ -163,13 +165,13 @@
     if (j.noun === 'sections') h += '<div class="xm">' + T('لم يُعثر على عناوين فصول في هذا الكتاب، فقُسّم إلى أقسام متقاربة الطول. هذه ليست فصولًا حقيقية.', 'No chapter headings were found, so the book is split into sections of similar length. These are not real chapters.') + '</div>';
     if (j.noun === 'pages') h += '<div class="xm">' + T('لا يملك هذا الملف فهرس فصول موثوقًا، فقُسّم إلى مقاطع من عشر صفحات.', 'This file has no reliable chapter outline, so it is split into ranges of ten pages.') + '</div>';
     h += '<div class="xs" role="status">' + (running ? T('جارٍ التوليد في الخلفية. يمكنك متابعة القراءة وتصفح المكتبة.', 'Generating in the background. You can keep reading and browsing the library.') : j.state === 'done' ? T('اكتمل. الكتاب الصوتي جاهز للحفظ كاملًا.', 'Finished. The complete audiobook is ready to save.') : j.state === 'error' ? '<span style="color:#e5736b">' + esc(j.err) + '</span> ' + T('الأجزاء المكتملة محفوظة، ويمكنك المتابعة.', 'Finished parts are kept; you can resume.') : j.state === 'cancelled' ? T('أُلغي. الأجزاء المكتملة محفوظة ويمكن حفظها أو المتابعة.', 'Cancelled. Finished parts are kept; save them or resume.') : j.state === 'interrupted' ? T('انقطع العمل. الأجزاء المكتملة محفوظة ويمكن المتابعة.', 'The work was interrupted. Finished parts are kept; you can resume.') : T('لم يبدأ بعد.', 'Not started yet.')) + '</div>';
-    if (n) h += '<div class="xp"><i style="width:' + pct + '%"></i></div><div class="xm">' + done + ' / ' + n + ' ' + noun + ' · ' + pct + '%' + (n - done ? ' · ' + T('المتبقي ', 'remaining ') + (n - done) : '') + '</div>';
+    if (n) h += '<div class="xp"><i style="width:' + pct + '%"></i></div><div class="xm">' + done + ' / ' + n + ' ' + noun + ' · ' + pct + '%' + (n - done ? ' · ' + TV('المتبقي {n}', '{n} remaining', { n: n - done }) : '') + '</div>';
     if (running) {
-      h += '<div class="xm">' + (e && e.ready ? (R.cur && done + 1 < n ? T('الجزء التالي خلال ', 'Next part in ') + fmtT(e.next) + ' · ' : '') + T('الكتاب كاملًا خلال ', 'Whole book in ') + fmtT(e.all) : T('جارٍ حساب الوقت المتبقي…', 'Calculating the time left…')) + '</div>';
+      h += '<div class="xm">' + (e && e.ready ? (R.cur && done + 1 < n ? TV('الجزء التالي خلال {t}', 'Next part in {t}', { t: fmtT(e.next) }) + ' · ' : '') + TV('الكتاب كاملًا خلال {t}', 'Whole book in {t}', { t: fmtT(e.all) }) : T('جارٍ حساب الوقت المتبقي…', 'Calculating the time left…')) + '</div>';
       if (active()) h += '<div class="xm">' + T('القراءة العادية تعمل الآن، فيتباطأ التوليد قليلًا ليبقى صوتها سلسًا.', 'Normal reading is playing, so generation slows a little to keep it smooth.') + '</div>';
     }
     h += '<div class="xl">' + j.chapters.map(function (c, i) {
-      var st = c.done ? T('جاهز', 'Ready') : running && R.cur && R.cur.i === i ? T('قيد التوليد ', 'Generating ') + (R.cur.total ? Math.round(100 * R.cur.done / R.cur.total) + '%' : '') : T('بالانتظار', 'Waiting');
+      var st = c.done ? T('جاهز', 'Ready') : running && R.cur && R.cur.i === i ? (R.cur.total ? TV('قيد التوليد {n}٪', 'Generating {n}%', { n: Math.round(100 * R.cur.done / R.cur.total) }) : T('قيد التوليد', 'Generating')) : T('بالانتظار', 'Waiting');
       return '<div class="xr"><span class="xt">' + (i + 1) + '. ' + esc(chTitle(j, i)) + '</span><span class="xz">' + st + '</span>' + (c.done ? '<button data-x="sv" data-i="' + i + '"' + (ioBusy ? ' disabled' : '') + '>' + T('حفظ', 'Save') + '</button>' : '') + '</div>';
     }).join('') + '</div>';
     h += '<div class="xa">' + (running ? '<button data-x="cancel">' + T('إلغاء المهمة', 'Cancel job') + '</button>' : (all ? '' : '<button class="pr" data-x="go">' + (done ? T('متابعة', 'Resume') : T('إنشاء كتاب صوتي للكتاب كاملًا', 'Create audiobook for the entire book')) + '</button>')) +
