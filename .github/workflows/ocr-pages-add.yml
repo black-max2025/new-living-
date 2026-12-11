@@ -1,0 +1,17 @@
+name: Add the synthetic Arabic test pages to the repository
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q fonts-hosny-amiri fonts-noto-core fontconfig
+      - run: pip install pillow numpy opencv-python-headless rapidfuzz
+      - run: |
+          python scripts/ocr-bench/make_pages.py scripts/ocr-eval/pages
+          du -sh scripts/ocr-eval/pages; ls scripts/ocr-eval/pages/raw
+          git config user.name "pages-add"; git config user.email "pages-add@users.noreply.github.com"
+          git add scripts/ocr-eval/pages && git commit -m "Synthetic Arabic test pages with exact ground truth (generated, not real scans) [skip ci]" && git pull -q --rebase origin main && git push origin HEAD:main
