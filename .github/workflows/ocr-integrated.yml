@@ -9,6 +9,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults: { run: { shell: bash } }
+    env: { PYTHONUTF8: '1' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

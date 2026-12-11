@@ -7,6 +7,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 const R = { checks: [] }, ok = (n, v, i) => { R.checks.push({ n, ok: !!v, i: i == null ? '' : String(i).slice(0, 300) }); console.log((v ? 'PASS ' : 'FAIL ') + n + (i != null && i !== '' ? ' :: ' + String(i).slice(0, 300) : '')); };
 (async () => {
   const port = srv.address().port, b = await chromium.launch(), ctx = await b.newContext(), pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200))); pg.on('console', (m) => { if (/OCR:/.test(m.text())) console.log('console:', m.text().slice(0, 200)); });
+  pg.on('response', (r) => { if (r.status() >= 400) console.log('HTTP ' + r.status() + ' ' + r.request().method() + ' ' + r.url().slice(0, 160)); });
   await pg.goto('http://127.0.0.1:' + port + '/pp-test.html');
   const sec0 = await pg.evaluate(async () => { const t = Date.now(); await window.liPP.prep(); return (Date.now() - t) / 1000; });
   const pages = fs.readdirSync(path.join(PG, 'raw')).filter((f) => f.endsWith('.png')).sort(); R.pages = pages.length;
