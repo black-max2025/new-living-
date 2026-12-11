@@ -3,9 +3,9 @@
 //   old    = the older Arabic recognizer alone (spec.fallback of the integrated spec)
 //   new    = the integrated spec: built-in recognizer first, older one as fallback
 //   broken = like new, but the built-in model file is damaged (truncated) -> must fall back by itself
-import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), W = path.resolve(here, '../../windows');
-const C = await import(path.join(W, 'pp-core.mjs')), R = await import(path.join(W, 'ai-registry.mjs'));
+const C = await import(pathToFileURL(path.join(W, 'pp-core.mjs')).href), R = await import(pathToFileURL(path.join(W, 'ai-registry.mjs')).href);
 const require = createRequire(path.join(W, 'x.js')); let ort, PNG, YAML; for (const n of ['onnxruntime-node', 'pngjs', 'yaml']) { try { require.resolve(n); } catch (e) { throw new Error('missing ' + n); } } ort = require('onnxruntime-node'); PNG = require('pngjs').PNG; YAML = require('yaml');
 const [,, mani, outf, cache, mode, lang, vlist, label] = process.argv, M = JSON.parse(fs.readFileSync(mani, 'utf8')), threads = +(process.env.THREADS || 2);
 let spec = R.ppSpec(cache, null, threads); if (!spec.fallback) throw new Error('integration missing: ppSpec returned no fallback (built-in model not found at ' + JSON.stringify(R.bundledArabic()) + ')');
