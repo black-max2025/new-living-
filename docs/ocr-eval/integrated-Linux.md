@@ -2,18 +2,18 @@
 
 | engine | image variant | CER% | WER% | reading order% | missing lines | dot errs | other letter errs | sec/page |
 |---|---|---|---|---|---|---|---|---|
-| Linux_broken_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 1.8 |
-| Linux_broken_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 1.8 |
-| Linux_new_ar | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 1.2 |
-| Linux_new_ar | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 1.2 |
-| Linux_new_ar_offline | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 1.2 |
-| Linux_new_ar_offline | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 1.2 |
-| Linux_new_auto | deskew | 17.2 | 34.3 | 98 | 1/76 | 21 | 159 | 1.2 |
-| Linux_new_auto | raw | 26.4 | 52.4 | 94 | 12/76 | 25 | 218 | 1.1 |
-| Linux_old_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 1.8 |
-| Linux_old_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 1.7 |
-| Linux_old_auto | deskew | 48.7 | 72.1 | 98 | 30/76 | 14 | 85 | 1.7 |
-| Linux_old_auto | raw | 56.9 | 77.8 | 98 | 40/76 | 11 | 98 | 1.7 |
+| Linux_broken_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 1.0 |
+| Linux_broken_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 0.9 |
+| Linux_new_ar | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 0.9 |
+| Linux_new_ar | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 0.9 |
+| Linux_new_ar_offline | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 0.9 |
+| Linux_new_ar_offline | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 0.9 |
+| Linux_new_auto | deskew | 17.2 | 34.3 | 98 | 1/76 | 21 | 159 | 0.9 |
+| Linux_new_auto | raw | 26.4 | 52.4 | 94 | 12/76 | 25 | 218 | 1.0 |
+| Linux_old_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 1.0 |
+| Linux_old_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 1.0 |
+| Linux_old_auto | deskew | 48.7 | 72.1 | 98 | 30/76 | 14 | 85 | 0.9 |
+| Linux_old_auto | raw | 56.9 | 77.8 | 98 | 40/76 | 11 | 98 | 1.0 |
 
 ## Per page (CER% / WER% / order%)
 
@@ -127,10 +127,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
-  "maxRssMB": 800,
-  "cpuSec": 68.4,
-  "wallSec": 34.395,
+  "cpuModel": "AMD EPYC 7763 64-Core Processor",
+  "maxRssMB": 829,
+  "cpuSec": 35.8,
+  "wallSec": 19.014,
   "fellBack": "Load model from /tmp/broken-rec.onnx failed:Protobuf parsing failed.",
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -146,10 +146,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
-  "maxRssMB": 682,
-  "cpuSec": 44.2,
-  "wallSec": 22.346,
+  "cpuModel": "AMD EPYC 7763 64-Core Processor",
+  "maxRssMB": 676,
+  "cpuSec": 32,
+  "wallSec": 16.962,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -165,10 +165,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
-  "maxRssMB": 690,
-  "cpuSec": 45.2,
-  "wallSec": 22.904,
+  "cpuModel": "AMD EPYC 7763 64-Core Processor",
+  "maxRssMB": 697,
+  "cpuSec": 32.3,
+  "wallSec": 17.183,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -184,10 +184,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
-  "maxRssMB": 693,
-  "cpuSec": 44,
-  "wallSec": 22.211,
+  "cpuModel": "AMD EPYC 7763 64-Core Processor",
+  "maxRssMB": 690,
+  "cpuSec": 32.7,
+  "wallSec": 17.809,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -203,10 +203,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
-  "maxRssMB": 804,
-  "cpuSec": 67.1,
-  "wallSec": 33.876,
+  "cpuModel": "AMD EPYC 7763 64-Core Processor",
+  "maxRssMB": 812,
+  "cpuSec": 35.4,
+  "wallSec": 18.815,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -222,10 +222,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
-  "maxRssMB": 827,
-  "cpuSec": 64.8,
-  "wallSec": 32.633,
+  "cpuModel": "AMD EPYC 7763 64-Core Processor",
+  "maxRssMB": 826,
+  "cpuSec": 34.6,
+  "wallSec": 18.392,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
