@@ -7,8 +7,8 @@ jobs:
       - run: |
           U=https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/main/inference.yml
           echo "--- plain GET"; curl -sS -o /dev/null -w "%{http_code} -> %{redirect_url}\n" $U
-          echo "--- GET with Origin http://127.0.0.1:1234"; curl -sS -o /dev/null -D - -H "Origin: http://127.0.0.1:1234" $U | head -25
+          echo "--- GET with Origin http://127.0.0.1:1234"; curl -sS -o /dev/null -D - -H "Origin: http://127.0.0.1:1234" $U | head -8 || true
           echo "--- GET with Origin https://localhost"; curl -sS -o /dev/null -w "%{http_code}\n" -H "Origin: https://localhost" $U
-          echo "--- OPTIONS preflight"; curl -sS -o /dev/null -D - -X OPTIONS -H "Origin: https://localhost" -H "Access-Control-Request-Method: GET" $U | head -12
-          echo "--- followed redirect with Origin"; curl -sSL -o /dev/null -w "%{http_code} %{url_effective}\n" -H "Origin: https://localhost" $U
+          echo "--- OPTIONS preflight"; curl -sS -o /dev/null -D - -X OPTIONS -H "Origin: https://localhost" -H "Access-Control-Request-Method: GET" $U | head -12 || true
+          echo "--- redirect chain GET with Origin (each hop)"; curl -sSL -o /dev/null -D - -H "Origin: https://localhost" $U | grep -iE '^(HTTP|location|access-control-allow-origin|allow)' || true; echo "--- followed redirect with Origin"; curl -sSL -o /dev/null -w "%{http_code} %{url_effective}\n" -H "Origin: https://localhost" $U
           echo "--- other file"; curl -sSL -o /dev/null -w "%{http_code}\n" -H "Origin: https://localhost" https://huggingface.co/PaddlePaddle/arabic_PP-OCRv5_mobile_rec_onnx/resolve/main/inference.yml
