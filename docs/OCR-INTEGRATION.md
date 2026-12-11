@@ -11,6 +11,6 @@ Only the Arabic line recognizer is replaced. Detection, line splitting, column o
 
 **Fallback (automatic)**: model file missing / damaged / unreadable (Windows: file check, Android: size + character list check) -> older v5 Arabic recognizer. Older recognizer files are still downloaded with the OCR bundle as before. Tesseract stays the last engine, as before.
 
-**Roll back**: delete `web-src/ocr-models/medyas-ar-rec.onnx` (the app then uses the older recognizer by itself, no code change), or check out git tag `pre-ocr-integration` (the state right before the integration).
+**Roll back**: delete `web-src/ocr-models/medyas-ar-rec.onnx` (the app then uses the older recognizer by itself, no code change), or check out commit `aeabe72` (the state right before the integration; a tag could not be pushed, so the commit id is the marker).
 
 **Measured effect**: see `docs/ocr-eval/` (integrated-*.md).
