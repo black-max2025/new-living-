@@ -21,9 +21,11 @@ const R = { checks: [] }, ok = (n, v, i) => { R.checks.push({ n, ok: !!v, i: i =
   const mAuto = await run('Web_new_auto', 'auto'); ok('automatic language mode with the built-in recognizer', mAuto.usedBuiltIn, JSON.stringify(mAuto));
   // network blocked: the built-in model is a local file; the older models come from the browser cache
   await ctx.unroute(/huggingface\.co\/PaddlePaddle\/([^/]+)\/resolve\/main\/(inference\.(?:onnx|yml))/); await ctx.route(/huggingface\.co|\.hf\.co|github/, (r) => r.abort()); await pg.evaluate(() => window.liPP.stop()); const mOff = await run('Web_new_ar_offline', 'ar'); ok('works with the network blocked after a restart of the reader', mOff.usedBuiltIn && (await pg.evaluate(() => window.liPP.have())), JSON.stringify(mOff));
-  // damaged built-in model: must fall back by itself and still read
-  await pg.evaluate(() => window.liPP.stop()); await pg.evaluate(() => window.liPP.prep()); await pg.evaluate(() => window.liPP._break()); const r1 = await read(pages[0], 'ar'); const r1b = await read(pages[0], 'ar');
-  ok('damaged built-in model: page is still read (automatic fallback)', r1.md.length > 100 && r1b.md.length > 100, 'chars ' + r1.md.length + ' / ' + r1b.md.length);
+  // damaged built-in model (truncated file served): the check at load time refuses it, the older recognizer reads the page, no error reaches the user
+  await pg.evaluate(() => window.liPP.stop()); await ctx.route(/ocr-models\/medyas-ar-rec\.onnx/, (r) => r.fulfill({ status: 200, body: fs.readFileSync(path.join(root, 'ocr-models', 'medyas-ar-rec.onnx')).subarray(0, 100000), headers: { 'content-type': 'application/octet-stream' } }));
+  await pg.evaluate(() => window.liPP.prep()); const usedNew = await pg.evaluate(() => window.liPP._isNew()); const r1 = await read(pages[0], 'ar'), r2 = await read(pages[1], 'ar');
+  ok('damaged built-in model is refused at load and the older recognizer is used', !usedNew && !r1.isNew, 'isNew=' + usedNew);
+  ok('damaged built-in model: pages are still read (automatic fallback)', r1.md.length > 100 && r2.md.length > 100, 'chars ' + r1.md.length + ' / ' + r2.md.length);
   ok('no uncaught JavaScript errors', errs.length === 0, errs.join(' | '));
   fs.writeFileSync('pp-web-model-report.json', JSON.stringify(R, null, 1)); await b.close(); srv.close(); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(2); });

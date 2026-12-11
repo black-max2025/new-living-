@@ -11,14 +11,16 @@
   var SPEC_OLD = { autoDet: 'latin' /* auto mode finds the lines once, with the Latin-pack detector (CI: small and degraded Arabic text is found far better than with the Arabic-pack one) */, pipelines: { latin: { det: 'det6', detYml: 'det6', rec: 'rec6', recYml: 'rec6' }, arabic: { det: 'det5', detYml: 'det5', rec: 'recar', recYml: 'recar', reverse: true } } };
   // Arabic recognizer that ships inside the app (medyas/arabic_PP-OCRv6_small_rec as ONNX, Apache-2.0): a local file, no download, works offline. If it cannot be read, loaded or run, the older
   // v5 Arabic recognizer (downloaded with the bundle) is used instead (pp-core: spec.fallback).
-  var LOCAL = { recmed: 'ocr-models/medyas-ar-rec' };
+  var LOCAL = { recmed: 'ocr-models/medyas-ar-rec' }, LOCAL_BYTES = 12466872, LOCAL_SHA = '0e8c13a49b73e8dfa268546b280ea82fc0fb1b382b32e8a10e6dfa04effc6def'; // size and SHA-256 of the shipped file (ocr-models/NOTICE.txt)
   var SPEC_NEW = { autoDet: SPEC_OLD.autoDet, pipelines: { latin: SPEC_OLD.pipelines.latin, arabic: { det: 'det5', detYml: 'det5', rec: 'recmed', recYml: 'recmed', reverse: true } }, fallback: SPEC_OLD };
   var forceOld = false; // tests only
   function curSpec() { return !forceOld && buffers.recmed && confs.recmed ? SPEC_NEW : SPEC_OLD; }
   function loadLocal() {
     var get = function (ext, text) { return fetch(new URL(LOCAL.recmed + ext, document.baseURI).href).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return text ? r.text() : r.arrayBuffer(); }); };
     return Promise.all([get('.onnx'), get('.yml', true)]).then(function (r) {
-      if (!r[0] || r[0].byteLength < 1000000) throw new Error('model file too small');
+      if (!r[0] || r[0].byteLength !== LOCAL_BYTES) throw new Error('model file has the wrong size');
+      return crypto.subtle.digest('SHA-256', r[0]).then(function (h) { var hex = Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); if (hex !== LOCAL_SHA) throw new Error('model file is damaged (hash differs)'); return r; });
+    }).then(function (r) {
       confs.recmed = parseYml(r[1]); if (!confs.recmed.PostProcess.character_dict || confs.recmed.PostProcess.character_dict.length < 100) throw new Error('character list missing');
       buffers.recmed = r[0];
     }).catch(function (e) { delete buffers.recmed; delete confs.recmed; try { console.warn('OCR: the built-in Arabic recognizer is not available, using the older one: ' + e); } catch (x) {} });
