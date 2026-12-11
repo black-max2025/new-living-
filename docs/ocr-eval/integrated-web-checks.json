@@ -1,0 +1,45 @@
+{
+ "checks": [
+  {
+   "n": "built-in recognizer is the one in use after prep()",
+   "ok": true,
+   "i": "prep 2.2 s"
+  },
+  {
+   "n": "reads the test pages with the built-in recognizer",
+   "ok": true,
+   "i": "{\"engine\":\"Web_new_ar\",\"platform\":\"chromium-web (Android code path)\",\"totalSec\":30.776799999999987,\"peakJsHeapMB\":82,\"usedBuiltIn\":true}"
+  },
+  {
+   "n": "older recognizer (forced) reads the same pages",
+   "ok": true,
+   "i": "{\"engine\":\"Web_old_ar\",\"platform\":\"chromium-web (Android code path)\",\"totalSec\":29.36380000000002,\"peakJsHeapMB\":82,\"usedBuiltIn\":false}"
+  },
+  {
+   "n": "automatic language mode with the built-in recognizer",
+   "ok": true,
+   "i": "{\"engine\":\"Web_new_auto\",\"platform\":\"chromium-web (Android code path)\",\"totalSec\":31.2435,\"peakJsHeapMB\":82,\"usedBuiltIn\":true}"
+  },
+  {
+   "n": "works with the network blocked after a restart of the reader",
+   "ok": true,
+   "i": "{\"engine\":\"Web_new_ar_offline\",\"platform\":\"chromium-web (Android code path)\",\"totalSec\":28.204499999999943,\"peakJsHeapMB\":82,\"usedBuiltIn\":true}"
+  },
+  {
+   "n": "damaged built-in model is refused at load and the older recognizer is used",
+   "ok": true,
+   "i": "isNew=false"
+  },
+  {
+   "n": "damaged built-in model: pages are still read (automatic fallback)",
+   "ok": true,
+   "i": "chars 311 / 108"
+  },
+  {
+   "n": "no uncaught JavaScript errors",
+   "ok": true,
+   "i": ""
+  }
+ ],
+ "pages": 9
+}
