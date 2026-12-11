@@ -2,18 +2,18 @@
 
 | engine | image variant | CER% | WER% | reading order% | missing lines | dot errs | other letter errs | sec/page |
 |---|---|---|---|---|---|---|---|---|
-| Linux_broken_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 1.7 |
-| Linux_broken_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 1.6 |
-| Linux_new_ar | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 1.1 |
-| Linux_new_ar | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 1.1 |
-| Linux_new_ar_offline | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 1.1 |
-| Linux_new_ar_offline | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 1.1 |
-| Linux_new_auto | deskew | 17.2 | 34.3 | 98 | 1/76 | 21 | 159 | 1.1 |
-| Linux_new_auto | raw | 26.4 | 52.4 | 94 | 12/76 | 25 | 218 | 1.1 |
-| Linux_old_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 1.7 |
-| Linux_old_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 1.7 |
-| Linux_old_auto | deskew | 48.7 | 72.1 | 98 | 30/76 | 14 | 85 | 1.6 |
-| Linux_old_auto | raw | 56.9 | 77.8 | 98 | 40/76 | 11 | 98 | 1.6 |
+| Linux_broken_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 0.5 |
+| Linux_broken_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 0.5 |
+| Linux_new_ar | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 0.4 |
+| Linux_new_ar | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 0.4 |
+| Linux_new_ar_offline | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 0.4 |
+| Linux_new_ar_offline | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 0.4 |
+| Linux_new_auto | deskew | 17.2 | 34.3 | 98 | 1/76 | 21 | 159 | 0.4 |
+| Linux_new_auto | raw | 26.4 | 52.4 | 94 | 12/76 | 25 | 218 | 0.4 |
+| Linux_old_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 0.5 |
+| Linux_old_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 0.5 |
+| Linux_old_auto | deskew | 48.7 | 72.1 | 98 | 30/76 | 14 | 85 | 0.5 |
+| Linux_old_auto | raw | 56.9 | 77.8 | 98 | 40/76 | 11 | 98 | 0.5 |
 
 ## Per page (CER% / WER% / order%)
 
@@ -127,10 +127,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "Intel(R) Xeon(R) 6975P-C",
-  "maxRssMB": 838,
-  "cpuSec": 63.5,
-  "wallSec": 31.998,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor",
+  "maxRssMB": 844,
+  "cpuSec": 19.5,
+  "wallSec": 10.313,
   "fellBack": "Load model from /tmp/broken-rec.onnx failed:Protobuf parsing failed.",
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -146,10 +146,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "Intel(R) Xeon(R) 6975P-C",
-  "maxRssMB": 677,
-  "cpuSec": 41.3,
-  "wallSec": 20.766,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor",
+  "maxRssMB": 686,
+  "cpuSec": 16.1,
+  "wallSec": 8.515,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -165,10 +165,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "Intel(R) Xeon(R) 6975P-C",
-  "maxRssMB": 689,
-  "cpuSec": 42.4,
-  "wallSec": 21.354,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor",
+  "maxRssMB": 693,
+  "cpuSec": 16.4,
+  "wallSec": 8.655,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -184,10 +184,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "Intel(R) Xeon(R) 6975P-C",
-  "maxRssMB": 682,
-  "cpuSec": 41.8,
-  "wallSec": 21.08,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor",
+  "maxRssMB": 687,
+  "cpuSec": 16.1,
+  "wallSec": 8.579,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -203,10 +203,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "Intel(R) Xeon(R) 6975P-C",
-  "maxRssMB": 808,
-  "cpuSec": 63.5,
-  "wallSec": 32.116,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor",
+  "maxRssMB": 804,
+  "cpuSec": 18.8,
+  "wallSec": 10.023,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
@@ -222,10 +222,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "Intel(R) Xeon(R) 6975P-C",
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor",
   "maxRssMB": 822,
-  "cpuSec": 60.4,
-  "wallSec": 30.435,
+  "cpuSec": 18.5,
+  "wallSec": 9.77,
   "fellBack": null,
   "builtinFiles": {
    "rec": "/home/runner/work/new-living-/new-living-/windows/app/ocr-models/medyas-ar-rec.onnx",
