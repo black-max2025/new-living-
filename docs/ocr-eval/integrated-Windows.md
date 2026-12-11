@@ -2,16 +2,16 @@
 
 | engine | image variant | CER% | WER% | reading order% | missing lines | dot errs | other letter errs | sec/page |
 |---|---|---|---|---|---|---|---|---|
-| Windows_broken_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 0.9 |
-| Windows_broken_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 0.9 |
-| Windows_new_ar | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 0.8 |
-| Windows_new_ar | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 0.8 |
-| Windows_new_auto | deskew | 17.2 | 34.3 | 98 | 1/76 | 21 | 159 | 0.8 |
-| Windows_new_auto | raw | 26.4 | 52.4 | 94 | 12/76 | 25 | 218 | 0.8 |
-| Windows_old_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 0.9 |
-| Windows_old_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 0.9 |
-| Windows_old_auto | deskew | 48.7 | 72.1 | 98 | 30/76 | 14 | 85 | 0.9 |
-| Windows_old_auto | raw | 56.9 | 77.8 | 98 | 40/76 | 11 | 98 | 1.0 |
+| Windows_broken_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 1.7 |
+| Windows_broken_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 1.7 |
+| Windows_new_ar | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 1.1 |
+| Windows_new_ar | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 1.1 |
+| Windows_new_auto | deskew | 17.2 | 34.3 | 98 | 1/76 | 21 | 159 | 1.1 |
+| Windows_new_auto | raw | 26.4 | 52.4 | 94 | 12/76 | 25 | 218 | 1.1 |
+| Windows_old_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 1.8 |
+| Windows_old_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 1.7 |
+| Windows_old_auto | deskew | 48.7 | 72.1 | 98 | 30/76 | 14 | 85 | 1.6 |
+| Windows_old_auto | raw | 56.9 | 77.8 | 98 | 40/76 | 11 | 98 | 1.6 |
 
 ## Per page (CER% / WER% / order%)
 
@@ -111,10 +111,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "AMD EPYC 9V74 80-Core Processor                ",
-  "maxRssMB": 778,
-  "cpuSec": 33.9,
-  "wallSec": 18.34,
+  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "maxRssMB": 753,
+  "cpuSec": 61.7,
+  "wallSec": 33.778,
   "fellBack": "Load model from C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\broken-rec.onnx failed:Protobuf parsing failed.",
   "builtinFiles": {
    "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
@@ -130,10 +130,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "AMD EPYC 9V74 80-Core Processor                ",
-  "maxRssMB": 638,
-  "cpuSec": 28.9,
-  "wallSec": 15.535,
+  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "maxRssMB": 629,
+  "cpuSec": 38.7,
+  "wallSec": 21.244,
   "fellBack": null,
   "builtinFiles": {
    "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
@@ -149,10 +149,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "AMD EPYC 9V74 80-Core Processor                ",
+  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
   "maxRssMB": 645,
-  "cpuSec": 28.6,
-  "wallSec": 15.497,
+  "cpuSec": 38.3,
+  "wallSec": 20.974,
   "fellBack": null,
   "builtinFiles": {
    "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
@@ -168,10 +168,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "AMD EPYC 9V74 80-Core Processor                ",
-  "maxRssMB": 769,
-  "cpuSec": 33.1,
-  "wallSec": 18.529,
+  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "maxRssMB": 751,
+  "cpuSec": 60.8,
+  "wallSec": 33.56,
   "fellBack": null,
   "builtinFiles": {
    "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
@@ -187,10 +187,10 @@
   "node": "v20.20.2",
   "threads": 2,
   "cpus": 2,
-  "cpuModel": "AMD EPYC 9V74 80-Core Processor                ",
-  "maxRssMB": 746,
-  "cpuSec": 32.8,
-  "wallSec": 17.967,
+  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "maxRssMB": 763,
+  "cpuSec": 56.2,
+  "wallSec": 30.785,
   "fellBack": null,
   "builtinFiles": {
    "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
