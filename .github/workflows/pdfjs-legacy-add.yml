@@ -16,6 +16,7 @@ jobs:
           mkdir -p web-src/pdfjs/legacy
           cp /tmp/pj/package/legacy/build/pdf.min.js web-src/pdfjs/legacy/pdf.min.js
           cp /tmp/pj/package/legacy/build/pdf.worker.min.js web-src/pdfjs/legacy/pdf.worker.min.js
+          npx --yes esbuild@0.24.0 web-src/pdfjs/legacy/pdf.min.js --target=chrome70 --minify --legal-comments=inline --outfile=/tmp/o1.js && npx --yes esbuild@0.24.0 web-src/pdfjs/legacy/pdf.worker.min.js --target=chrome70 --minify --legal-comments=inline --outfile=/tmp/o2.js && cp /tmp/o1.js web-src/pdfjs/legacy/pdf.min.js && cp /tmp/o2.js web-src/pdfjs/legacy/pdf.worker.min.js && node --check web-src/pdfjs/legacy/pdf.min.js && node --check web-src/pdfjs/legacy/pdf.worker.min.js
           ls -l web-src/pdfjs/legacy; for p in '??=' '||=' '&&=' 'structuredClone'; do echo "$p: $(grep -o -F -- "$p" web-src/pdfjs/legacy/pdf.min.js | wc -l) / worker $(grep -o -F -- "$p" web-src/pdfjs/legacy/pdf.worker.min.js | wc -l)"; done
           git config user.name "pdfjs-add"; git config user.email "pdfjs-add@users.noreply.github.com"
-          git add web-src/pdfjs/legacy && git commit -m "Add pdf.js 3.11.174 legacy build (Apache-2.0, same version as the shipped modern build) [skip ci]" && git pull -q --rebase origin main && git push origin HEAD:main
+          git add -f web-src/pdfjs/legacy && git commit -m "pdf.js 3.11.174 legacy build lowered with esbuild to Chrome 70 syntax (Apache-2.0 / MIT tool, same pdf.js version) [skip ci]" && git pull -q --rebase origin main && git push origin HEAD:main
