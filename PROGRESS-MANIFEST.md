@@ -61,3 +61,8 @@ Updated after each milestone. Remote: aviiros/new-living- `main`. Legacy repo is
 
 ## Testing prerelease (2026-12-09)
 Compressed export (AAC 48 kbps M4A, Ogg/Opus fallback, WAV only by choice) + prerelease test-v3.27.0-c203404 built from c20340454c7c. Not runtime-tested.
+
+## OCR recognizer integration + Android WebView fixes (2026-12-11) — see docs/OCR-INTEGRATION.md
+- Built-in Arabic OCR recognizer (medyas/arabic_PP-OCRv6_small_rec as ONNX, Apache-2.0) is tried first on Windows (windows/ai-registry.mjs) and in the page reader (web-src/pp-web.js); the older v5 Arabic recognizer is the automatic fallback (pp-core `spec.fallback`). Rollback: delete web-src/ocr-models/medyas-ar-rec.onnx or check out aeabe72.
+- Measured only on CI servers (Linux and Windows server CPU with the app's real code; Chromium for the Android code path) with generated test pages: docs/ocr-eval/integrated-*.md. NOT measured: real scans, a real Windows PC, Redmi 8, Android WebView with SIMD.
+- Neural voice: real run-time WebAssembly SIMD check (NT.simd) with a clear message and fallback to the system voice; PDF viewer on WebView older than Chrome 85: pdf.js 3.11.174 legacy build (esbuild-lowered + polyfills) chosen by really trying the syntax.
