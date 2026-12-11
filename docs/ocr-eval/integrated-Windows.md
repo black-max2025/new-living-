@@ -1,0 +1,201 @@
+# OCR comparison (drawn Arabic book pages, exact ground truth)
+
+| engine | image variant | CER% | WER% | reading order% | missing lines | dot errs | other letter errs | sec/page |
+|---|---|---|---|---|---|---|---|---|
+| Windows_broken_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 0.6 |
+| Windows_broken_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 0.6 |
+| Windows_new_ar | deskew | 17.5 | 34.5 | 98 | 1/76 | 20 | 159 | 0.5 |
+| Windows_new_ar | raw | 26.5 | 52.5 | 94 | 11/76 | 24 | 221 | 0.5 |
+| Windows_new_auto | deskew | 17.2 | 34.3 | 98 | 1/76 | 21 | 159 | 0.5 |
+| Windows_new_auto | raw | 26.4 | 52.4 | 94 | 12/76 | 25 | 218 | 0.5 |
+| Windows_old_ar | deskew | 48.0 | 71.5 | 98 | 30/76 | 13 | 108 | 0.6 |
+| Windows_old_ar | raw | 57.2 | 78.8 | 98 | 40/76 | 10 | 120 | 0.6 |
+| Windows_old_auto | deskew | 48.7 | 72.1 | 98 | 30/76 | 14 | 85 | 0.6 |
+| Windows_old_auto | raw | 56.9 | 77.8 | 98 | 40/76 | 11 | 98 | 0.6 |
+
+## Per page (CER% / WER% / order%)
+
+| page | Windows_broken_ar/deskew | Windows_broken_ar/raw | Windows_new_ar/deskew | Windows_new_ar/raw | Windows_new_auto/deskew | Windows_new_auto/raw | Windows_old_ar/deskew | Windows_old_ar/raw | Windows_old_auto/deskew | Windows_old_auto/raw |
+|---|---|---|---|---|---|---|---|---|---|---|
+| classical_clean | 44.8 / 78 / 100 | 44.8 / 78 / 100 | 1.8 / 8 / 100 | 1.8 / 8 / 100 | 2.1 / 9 / 100 | 2.1 / 9 / 100 | 44.8 / 78 / 100 | 44.8 / 78 / 100 | 38.3 / 70 / 100 | 38.3 / 70 / 100 |
+| classical_lowq | 67.2 / 87 / 100 | 82.7 / 96 / 100 | 2.5 / 10 / 100 | 30.7 / 84 / 97 | 2.3 / 10 / 100 | 31.6 / 85 / 100 | 67.2 / 87 / 100 | 82.7 / 96 / 100 | 71.6 / 89 / 100 | 82.7 / 96 / 100 |
+| footnotes | 52.7 / 84 / 100 | 52.7 / 84 / 100 | 4.5 / 16 / 100 | 4.5 / 16 / 100 | 4.5 / 16 / 100 | 4.5 / 16 / 100 | 52.7 / 84 / 100 | 52.7 / 84 / 100 | 52.7 / 84 / 100 | 52.7 / 84 / 100 |
+| mixed_english | 69.0 / 94 / 100 | 69.0 / 94 / 100 | 25.5 / 30 / 100 | 25.5 / 30 / 100 | 25.5 / 30 / 100 | 25.5 / 30 / 100 | 69.0 / 94 / 100 | 69.0 / 94 / 100 | 69.0 / 94 / 100 | 69.0 / 94 / 100 |
+| modern_clean | 1.0 / 6 / 100 | 1.0 / 6 / 100 | 1.4 / 7 / 100 | 1.4 / 7 / 100 | 1.4 / 7 / 100 | 1.4 / 7 / 100 | 1.0 / 6 / 100 | 1.0 / 6 / 100 | 1.0 / 6 / 100 | 1.0 / 6 / 100 |
+| modern_lowq_skew | 15.0 / 42 / 100 | 81.8 / 98 / 100 | 1.4 / 7 / 100 | 54.0 / 95 / 67 | 1.4 / 7 / 100 | 54.5 / 95 / 67 | 15.0 / 42 / 100 | 81.8 / 98 / 100 | 19.0 / 53 / 100 | 81.4 / 98 / 100 |
+| table | 38.3 / 76 / 100 | 38.3 / 76 / 100 | 0.0 / 0 / 100 | 0.0 / 0 / 100 | 0.0 / 0 / 100 | 0.0 / 0 / 100 | 38.3 / 76 / 100 | 38.3 / 76 / 100 | 38.3 / 76 / 100 | 38.3 / 76 / 100 |
+| tashkeel | 83.0 / 100 / 100 | 83.0 / 100 / 100 | 57.9 / 151 / 100 | 57.9 / 151 / 100 | 55.3 / 149 / 100 | 55.3 / 149 / 100 | 83.0 / 100 / 100 | 83.0 / 100 / 100 | 87.4 / 100 / 100 | 87.4 / 100 / 100 |
+| two_columns | 61.1 / 76 / 78 | 61.1 / 76 / 78 | 62.6 / 81 / 78 | 62.6 / 81 / 78 | 62.6 / 81 / 78 | 62.6 / 81 / 78 | 61.1 / 76 / 78 | 61.1 / 76 / 78 | 61.1 / 76 / 78 | 61.1 / 76 / 78 |
+
+## Special measures
+
+- Windows_broken_ar/raw/classical_clean: heading_cer=0.0
+- Windows_broken_ar/raw/classical_lowq: heading_cer=0.0
+- Windows_broken_ar/raw/mixed_english: latin_ok=0.0
+- Windows_broken_ar/raw/modern_clean: heading_cer=0.0
+- Windows_broken_ar/raw/modern_lowq_skew: heading_cer=21.7
+- Windows_broken_ar/raw/table: table_cells=26.7, heading_cer=0.0
+- Windows_broken_ar/raw/tashkeel: cer_marks=88.4
+- Windows_broken_ar/deskew/classical_clean: heading_cer=0.0
+- Windows_broken_ar/deskew/classical_lowq: heading_cer=0.0
+- Windows_broken_ar/deskew/mixed_english: latin_ok=0.0
+- Windows_broken_ar/deskew/modern_clean: heading_cer=0.0
+- Windows_broken_ar/deskew/modern_lowq_skew: heading_cer=0.0
+- Windows_broken_ar/deskew/table: table_cells=26.7, heading_cer=0.0
+- Windows_broken_ar/deskew/tashkeel: cer_marks=88.4
+- Windows_new_ar/raw/classical_clean: heading_cer=0.0
+- Windows_new_ar/raw/classical_lowq: heading_cer=0.0
+- Windows_new_ar/raw/mixed_english: latin_ok=30.0
+- Windows_new_ar/raw/modern_clean: heading_cer=0.0
+- Windows_new_ar/raw/modern_lowq_skew: heading_cer=8.7
+- Windows_new_ar/raw/table: table_cells=100.0, heading_cer=0.0
+- Windows_new_ar/raw/tashkeel: cer_marks=70.4
+- Windows_new_ar/deskew/classical_clean: heading_cer=0.0
+- Windows_new_ar/deskew/classical_lowq: heading_cer=0.0
+- Windows_new_ar/deskew/mixed_english: latin_ok=30.0
+- Windows_new_ar/deskew/modern_clean: heading_cer=0.0
+- Windows_new_ar/deskew/modern_lowq_skew: heading_cer=0.0
+- Windows_new_ar/deskew/table: table_cells=100.0, heading_cer=0.0
+- Windows_new_ar/deskew/tashkeel: cer_marks=70.4
+- Windows_new_auto/raw/classical_clean: heading_cer=0.0
+- Windows_new_auto/raw/classical_lowq: heading_cer=0.0
+- Windows_new_auto/raw/mixed_english: latin_ok=30.0
+- Windows_new_auto/raw/modern_clean: heading_cer=0.0
+- Windows_new_auto/raw/modern_lowq_skew: heading_cer=8.7
+- Windows_new_auto/raw/table: table_cells=100.0, heading_cer=0.0
+- Windows_new_auto/raw/tashkeel: cer_marks=69.7
+- Windows_new_auto/deskew/classical_clean: heading_cer=0.0
+- Windows_new_auto/deskew/classical_lowq: heading_cer=0.0
+- Windows_new_auto/deskew/mixed_english: latin_ok=30.0
+- Windows_new_auto/deskew/modern_clean: heading_cer=0.0
+- Windows_new_auto/deskew/modern_lowq_skew: heading_cer=0.0
+- Windows_new_auto/deskew/table: table_cells=100.0, heading_cer=0.0
+- Windows_new_auto/deskew/tashkeel: cer_marks=69.7
+- Windows_old_ar/raw/classical_clean: heading_cer=0.0
+- Windows_old_ar/raw/classical_lowq: heading_cer=0.0
+- Windows_old_ar/raw/mixed_english: latin_ok=0.0
+- Windows_old_ar/raw/modern_clean: heading_cer=0.0
+- Windows_old_ar/raw/modern_lowq_skew: heading_cer=21.7
+- Windows_old_ar/raw/table: table_cells=26.7, heading_cer=0.0
+- Windows_old_ar/raw/tashkeel: cer_marks=88.4
+- Windows_old_ar/deskew/classical_clean: heading_cer=0.0
+- Windows_old_ar/deskew/classical_lowq: heading_cer=0.0
+- Windows_old_ar/deskew/mixed_english: latin_ok=0.0
+- Windows_old_ar/deskew/modern_clean: heading_cer=0.0
+- Windows_old_ar/deskew/modern_lowq_skew: heading_cer=0.0
+- Windows_old_ar/deskew/table: table_cells=26.7, heading_cer=0.0
+- Windows_old_ar/deskew/tashkeel: cer_marks=88.4
+- Windows_old_auto/raw/classical_clean: heading_cer=0.0
+- Windows_old_auto/raw/classical_lowq: heading_cer=0.0
+- Windows_old_auto/raw/mixed_english: latin_ok=0.0
+- Windows_old_auto/raw/modern_clean: heading_cer=0.0
+- Windows_old_auto/raw/modern_lowq_skew: heading_cer=21.7
+- Windows_old_auto/raw/table: table_cells=26.7, heading_cer=0.0
+- Windows_old_auto/raw/tashkeel: cer_marks=89.8
+- Windows_old_auto/deskew/classical_clean: heading_cer=0.0
+- Windows_old_auto/deskew/classical_lowq: heading_cer=0.0
+- Windows_old_auto/deskew/mixed_english: latin_ok=0.0
+- Windows_old_auto/deskew/modern_clean: heading_cer=0.0
+- Windows_old_auto/deskew/modern_lowq_skew: heading_cer=0.0
+- Windows_old_auto/deskew/table: table_cells=26.7, heading_cer=0.0
+- Windows_old_auto/deskew/tashkeel: cer_marks=89.8
+
+## Resources
+
+{
+ "Windows_broken_ar": {
+  "engine": "Windows_broken_ar",
+  "mode": "broken",
+  "lang": "ar",
+  "platform": "win32",
+  "node": "v20.20.2",
+  "threads": 2,
+  "cpus": 2,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor                ",
+  "maxRssMB": 777,
+  "cpuSec": 22.9,
+  "wallSec": 12.352,
+  "fellBack": "Load model from C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\broken-rec.onnx failed:Protobuf parsing failed.",
+  "builtinFiles": {
+   "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
+   "recYml": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.yml"
+  },
+  "builtinBytes": 12466872
+ },
+ "Windows_new_ar": {
+  "engine": "Windows_new_ar",
+  "mode": "new",
+  "lang": "ar",
+  "platform": "win32",
+  "node": "v20.20.2",
+  "threads": 2,
+  "cpus": 2,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor                ",
+  "maxRssMB": 638,
+  "cpuSec": 18.6,
+  "wallSec": 10.068,
+  "fellBack": null,
+  "builtinFiles": {
+   "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
+   "recYml": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.yml"
+  },
+  "builtinBytes": 12466872
+ },
+ "Windows_new_auto": {
+  "engine": "Windows_new_auto",
+  "mode": "new",
+  "lang": "auto",
+  "platform": "win32",
+  "node": "v20.20.2",
+  "threads": 2,
+  "cpus": 2,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor                ",
+  "maxRssMB": 644,
+  "cpuSec": 18,
+  "wallSec": 9.64,
+  "fellBack": null,
+  "builtinFiles": {
+   "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
+   "recYml": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.yml"
+  },
+  "builtinBytes": 12466872
+ },
+ "Windows_old_ar": {
+  "engine": "Windows_old_ar",
+  "mode": "old",
+  "lang": "ar",
+  "platform": "win32",
+  "node": "v20.20.2",
+  "threads": 2,
+  "cpus": 2,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor                ",
+  "maxRssMB": 754,
+  "cpuSec": 22.7,
+  "wallSec": 12.427,
+  "fellBack": null,
+  "builtinFiles": {
+   "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
+   "recYml": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.yml"
+  },
+  "builtinBytes": 12466872
+ },
+ "Windows_old_auto": {
+  "engine": "Windows_old_auto",
+  "mode": "old",
+  "lang": "auto",
+  "platform": "win32",
+  "node": "v20.20.2",
+  "threads": 2,
+  "cpus": 2,
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor                ",
+  "maxRssMB": 764,
+  "cpuSec": 21.7,
+  "wallSec": 12.74,
+  "fellBack": null,
+  "builtinFiles": {
+   "rec": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.onnx",
+   "recYml": "D:\\a\\new-living-\\new-living-\\windows\\app\\ocr-models\\medyas-ar-rec.yml"
+  },
+  "builtinBytes": 12466872
+ }
+}
