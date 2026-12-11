@@ -1,0 +1,55 @@
+name: OCR integrated test (real app code, old vs built-in recognizer, Linux and Windows servers)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: pip install numpy opencv-python-headless rapidfuzz huggingface_hub
+      - name: Pages, image variants and the older models (the same files the app downloads)
+        run: |
+          mkdir -p data results cache/hymt
+          cp -r scripts/ocr-eval/pages data/pages
+          python scripts/ocr-bench/prep.py data/pages/raw data/variants
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          import shutil
+          m = [('PP-OCRv6_small_det_onnx','ppocrv6-small-det'),('PP-OCRv6_small_rec_onnx','ppocrv6-small-rec'),('PP-OCRv5_mobile_det_onnx','ppocrv5-mobile-det'),('arabic_PP-OCRv5_mobile_rec_onnx','ppocrv5-arabic-rec')]
+          for r,n in m:
+              for f,e in [('inference.onnx','onnx'),('inference.yml','yml')]:
+                  shutil.copy(hf_hub_download('PaddlePaddle/'+r, f), f'cache/hymt/{n}.{e}')
+          PY
+      - name: App folder as the build makes it (the built-in model is part of web-src) and runtime packages
+        run: |
+          mkdir -p windows/app/ocr-models && cp web-src/ocr-models/* windows/app/ocr-models/
+          cd windows && npm install --no-save --no-audit --no-fund onnxruntime-node pngjs yaml 2>&1 | tail -1
+      - name: Old / new / damaged built-in model, fixed Arabic and automatic language
+        run: |
+          B="node scripts/ocr-eval/bench_integrated.mjs data/variants/manifest.json"; V=raw,deskew; P=${{ runner.os }}
+          export THREADS=2
+          $B results/${P}_old_ar.json cache old ar $V ${P}_old_ar
+          $B results/${P}_new_ar.json cache new ar $V ${P}_new_ar
+          $B results/${P}_old_auto.json cache old auto $V ${P}_old_auto
+          $B results/${P}_new_auto.json cache new auto $V ${P}_new_auto
+          $B results/${P}_broken_ar.json cache broken ar $V ${P}_broken_ar
+      - name: No network at all (Linux, network namespace) - the built-in model must still read
+        if: runner.os == 'Linux'
+        run: |
+          sudo -E env "PATH=$PATH" unshare -n bash -c 'ip -brief addr 2>/dev/null | head -3; curl -m 5 -sI https://huggingface.co >/dev/null && echo NETWORK-STILL-UP || echo NO-NETWORK; THREADS=2 node scripts/ocr-eval/bench_integrated.mjs data/variants/manifest.json results/Linux_new_ar_offline.json cache new ar raw,deskew Linux_new_ar_offline'
+      - run: python scripts/ocr-bench/metrics.py data/pages results report && ls -l windows/app/ocr-models
+      - name: Keep the result files
+        run: |
+          mkdir -p docs/ocr-eval && cp report.md docs/ocr-eval/integrated-${{ runner.os }}.md && cp report.json docs/ocr-eval/integrated-${{ runner.os }}.json
+          git config user.name "ocr-integrated"; git config user.email "ocr-integrated@users.noreply.github.com"
+          git add docs/ocr-eval && git commit -m "Integrated OCR test results (${{ runner.os }}) [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push origin HEAD:main && break; sleep 5; done
