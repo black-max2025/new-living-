@@ -63,7 +63,17 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: pip install rapidfuzz
+      - run: pip install rapidfuzz huggingface_hub
+      - name: Older models from the Hub into local files (served to the page by the test)
+        run: |
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          import shutil, os
+          for r in ['PP-OCRv6_small_det_onnx','PP-OCRv6_small_rec_onnx','PP-OCRv5_mobile_det_onnx','arabic_PP-OCRv5_mobile_rec_onnx']:
+              os.makedirs('hf-local/'+r, exist_ok=True)
+              for f in ['inference.onnx','inference.yml']:
+                  shutil.copy(hf_hub_download('PaddlePaddle/'+r, f), f'hf-local/{r}/{f}')
+          PY
       - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright@1.49.0 yaml && npx playwright install --with-deps chromium
       - run: node scripts/prepare-www.js && cp scripts/pp-test.html www/pp-test.html && ls -l www/ocr-models
       - run: node scripts/test-pp-web-model.js

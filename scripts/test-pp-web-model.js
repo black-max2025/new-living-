@@ -8,6 +8,8 @@ const R = { checks: [] }, ok = (n, v, i) => { R.checks.push({ n, ok: !!v, i: i =
 (async () => {
   const port = srv.address().port, b = await chromium.launch(), ctx = await b.newContext(), pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(String(e).slice(0, 200))); pg.on('console', (m) => { if (/OCR:/.test(m.text())) console.log('console:', m.text().slice(0, 200)); });
   pg.on('response', (r) => { if (r.status() >= 400) console.log('HTTP ' + r.status() + ' ' + r.request().method() + ' ' + r.url().slice(0, 160)); });
+  // the older models are served from files downloaded beforehand (same files the app fetches from Hugging Face), so the test does not depend on the network
+  const HL = path.join(__dirname, '..', 'hf-local'); await ctx.route(/huggingface\.co\/PaddlePaddle\/([^/]+)\/resolve\/main\/(inference\.(?:onnx|yml))/, (r) => { const m = /PaddlePaddle\/([^/]+)\/resolve\/main\/(inference\.\w+)/.exec(r.request().url()), f = path.join(HL, m[1], m[2]); if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: 'missing ' + f }); const body = fs.readFileSync(f); r.fulfill({ status: 200, body, headers: { 'access-control-allow-origin': '*', 'content-length': String(body.length), 'content-type': 'application/octet-stream' } }); });
   await pg.goto('http://127.0.0.1:' + port + '/pp-test.html');
   const sec0 = await pg.evaluate(async () => { const t = Date.now(); await window.liPP.prep(); return (Date.now() - t) / 1000; });
   const pages = fs.readdirSync(path.join(PG, 'raw')).filter((f) => f.endsWith('.png')).sort(); R.pages = pages.length;
@@ -18,7 +20,7 @@ const R = { checks: [] }, ok = (n, v, i) => { R.checks.push({ n, ok: !!v, i: i =
   await pg.evaluate(() => window.liPP._force(true)); const mOld = await run('Web_old_ar', 'ar'); ok('older recognizer (forced) reads the same pages', !mOld.usedBuiltIn, JSON.stringify(mOld)); await pg.evaluate(() => window.liPP._force(false));
   const mAuto = await run('Web_new_auto', 'auto'); ok('automatic language mode with the built-in recognizer', mAuto.usedBuiltIn, JSON.stringify(mAuto));
   // network blocked: the built-in model is a local file; the older models come from the browser cache
-  await ctx.route(/huggingface\.co|\.hf\.co|github/, (r) => r.abort()); await pg.evaluate(() => window.liPP.stop()); const mOff = await run('Web_new_ar_offline', 'ar'); ok('works with the network blocked after a restart of the reader', mOff.usedBuiltIn && (await pg.evaluate(() => window.liPP.have())), JSON.stringify(mOff));
+  await ctx.unroute(/huggingface\.co\/PaddlePaddle\/([^/]+)\/resolve\/main\/(inference\.(?:onnx|yml))/); await ctx.route(/huggingface\.co|\.hf\.co|github/, (r) => r.abort()); await pg.evaluate(() => window.liPP.stop()); const mOff = await run('Web_new_ar_offline', 'ar'); ok('works with the network blocked after a restart of the reader', mOff.usedBuiltIn && (await pg.evaluate(() => window.liPP.have())), JSON.stringify(mOff));
   // damaged built-in model: must fall back by itself and still read
   await pg.evaluate(() => window.liPP.stop()); await pg.evaluate(() => window.liPP.prep()); await pg.evaluate(() => window.liPP._break()); const r1 = await read(pages[0], 'ar'); const r1b = await read(pages[0], 'ar');
   ok('damaged built-in model: page is still read (automatic fallback)', r1.md.length > 100 && r1b.md.length > 100, 'chars ' + r1.md.length + ' / ' + r1b.md.length);
