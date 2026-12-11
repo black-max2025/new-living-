@@ -13,7 +13,8 @@
   // v5 Arabic recognizer (downloaded with the bundle) is used instead (pp-core: spec.fallback).
   var LOCAL = { recmed: 'ocr-models/medyas-ar-rec' };
   var SPEC_NEW = { autoDet: SPEC_OLD.autoDet, pipelines: { latin: SPEC_OLD.pipelines.latin, arabic: { det: 'det5', detYml: 'det5', rec: 'recmed', recYml: 'recmed', reverse: true } }, fallback: SPEC_OLD };
-  function curSpec() { return buffers.recmed && confs.recmed ? SPEC_NEW : SPEC_OLD; }
+  var forceOld = false; // tests only
+  function curSpec() { return !forceOld && buffers.recmed && confs.recmed ? SPEC_NEW : SPEC_OLD; }
   function loadLocal() {
     var get = function (ext, text) { return fetch(new URL(LOCAL.recmed + ext, document.baseURI).href).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return text ? r.text() : r.arrayBuffer(); }); };
     return Promise.all([get('.onnx'), get('.yml', true)]).then(function (r) {
@@ -138,5 +139,5 @@
     };
     var p = chain.then(run, run); chain = p.catch(function () {}); return p;
   }
-  window.liPP = { have: have, prep: prep, page: page, lines: lines, stop: stop, _stats: function () { return { sessions: Object.keys(sessions).length, stops: stopCount, buffers: Object.keys(buffers).length }; }, parseYml: parseYml, _F: F, _Y: Y, _set: function (o) { optX = o; }, _last: function () { return last; } };
+  window.liPP = { _force: function (v) { forceOld = !!v; }, _isNew: function () { return curSpec() === SPEC_NEW; }, _break: function () { if (buffers.recmed) buffers.recmed = buffers.recmed.slice(0, 100000); delete sessions.recmed; }, have: have, prep: prep, page: page, lines: lines, stop: stop, _stats: function () { return { sessions: Object.keys(sessions).length, stops: stopCount, buffers: Object.keys(buffers).length }; }, parseYml: parseYml, _F: F, _Y: Y, _set: function (o) { optX = o; }, _last: function () { return last; } };
 })();
