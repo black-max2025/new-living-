@@ -66,7 +66,17 @@ jobs:
           V=$(node -p "require('./windows/package.json').version"); TAG="test-v$V-${GITHUB_SHA::7}"
           cat > NOTES.md <<EOF
           # TESTING BUILD - not a stable release
-          Built for live testing by the owner. Nothing in this build has been run or tested by automated tests; no runtime check on real devices was done.
+          Built for live testing by the owner. No real device was used for any check. Earlier checks ran on CI servers and an Android 11 emulator only; this exact build was only compiled, not run.
+
+          ## What is new in this build
+          - Arabic OCR: a new built-in recognizer (Apache-2.0, 12.5 MB) is tried first; the old one is kept as an automatic fallback.
+          - Android: PDF now draws on old WebView (Chrome 83) using a legacy pdf.js; neural voice reports clearly when the WebView lacks SIMD and uses the system voice.
+          - PDF viewer top bar fits phone width (compact, scrolls if needed, listen button resized).
+          - Quote image: the app signature (logo + name) is always drawn under the quote and kept clear of the book cover.
+          - Windows: background playback, mini player, Indonesian voice download fix, chapter and whole-book audiobook export.
+
+          ## Not verified
+          Real Windows PC, Redmi 8, real SAPI speech, M4A/AAC encoding, the intermittent installer crash 0xC0000005, OCR on real scans and on phone speed.
 
           Source commit: ${GITHUB_SHA}
 
