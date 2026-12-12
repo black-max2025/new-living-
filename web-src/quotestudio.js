@@ -54,10 +54,17 @@
     line(t, '700 38px ' + (AR_RE.test(t) ? FONTS.amiri.f : fam), P.ink, 52); line(a, '400 31px ' + (AR_RE.test(a) ? FONTS.amiri.f : fam), P.mute, 44); line(w, '400 26px ' + fam, P.mute, 40);
     return y - Y;
   }
-  // optional, off by default: small G.A. developer signature, centred in the bottom margin
-  function brand(x, o, P, W, H, ar, en, by) {
-    if (!o.brand) return; var y = H - (by || 52), s = 40;
-    if (window.LiBrand) window.LiBrand.paint(x, window.LiBrand.ops(W / 2, y, s, { silver: P.mute }), .85);
+  // Signature under every quote: the app emblem + the name "LIVING IDEAS", centred in a reserved bottom band (the band is never used by the quote, the source line or the cover).
+  var EMB = null;
+  function emblem() { if (EMB) return EMB; EMB = new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = 'assets/emblem.png'; }); return EMB; }
+  var SIG_BAND = 104; // px kept free at the bottom
+  function brand(x, P, W, H, emb) {
+    var name = 'LIVING IDEAS', fs = 30, gap = 7, ih = 56, g2 = 18; x.save(); x.direction = 'ltr'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '700 ' + fs + 'px "EB Garamond", Georgia, serif';
+    var wd = 0, ws = []; for (var k = 0; k < name.length; k++) { var w = x.measureText(name[k]).width; ws.push(w); wd += w + (k < name.length - 1 ? gap : 0); }
+    var iw = emb ? ih : 0, total = iw + (emb ? g2 : 0) + wd, cy = H - SIG_BAND / 2 - 2, sx = (W - total) / 2;
+    x.globalAlpha = .92; if (emb) { x.save(); rr(x, sx, cy - ih / 2, ih, ih, 13); x.clip(); try { x.drawImage(emb, sx, cy - ih / 2, ih, ih); } catch (e) { } x.restore(); }
+    x.fillStyle = P.mute; var px = sx + iw + (emb ? g2 : 0); for (k = 0; k < name.length; k++) { x.fillText(name[k], px, cy + 1); px += ws[k] + gap; }
+    x.globalAlpha = .35; x.fillStyle = P.mute; x.fillRect(W / 2 - 40, H - SIG_BAND - 6, 80, 2); x.restore();
   }
   // ---- templates: draw background + decoration, return text box + footer anchor ----
   var T = {
@@ -90,14 +97,17 @@
   function render(o) {
     o = Object.assign({ template: 'editorial', format: 'portrait', align: 'auto', size: 1, brand: false, showSource: true, showCover: false, palette: 'template', text: '' }, o || {});
     var W = 1080, H = o.format === 'square' ? 1080 : 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), pal = palette(o), P = pal.p;
-    return loadFonts().then(function () {
-      var text = String(o.text || '').replace(/[ \t]+/g, ' ').trim(), ar = AR_RE.test(text), en = !!o.en;
+    return Promise.all([loadFonts(), emblem()]).then(function (res) {
+      var emb = res[1]; var text = String(o.text || '').replace(/[ \t]+/g, ' ').trim(), ar = AR_RE.test(text), en = !!o.en;
       var fk = o.font && FONTS[o.font] ? o.font : pal.t.font, fam = ar ? FONTS[fk].ar : FONTS[fk].f;
       var lay = T[pal.t.id](x, W, H, P, o);
       var box = Object.assign({}, lay.box); if (o.format === 'square') { box.h = Math.max(260, box.h - 270); lay.foot.y = H - (lay.foot.al === 'center' ? 300 : 280); }
       var weight = lay.weight || (fk === 'sans' ? 500 : 400); var ink = (lay.footDark || !P.dark) ? P.ink : P.ink; if (lay.footDark && P.dark) ink = P.ink;
-      var showCover = !!(o.showCover && o.coverImg), cw = 150, ch = 220;
-      if (showCover) { box.h -= 0; }
+      var showCover = !!(o.showCover && o.coverImg), cw = 150, ch = 220, alC = o.align === 'auto' ? lay.foot.al : o.align;
+      lay.foot.y = Math.min(lay.foot.y, H - SIG_BAND - 130); // the source line always ends above the signature band
+      // with a cover: the text stops above the cover, the cover sits above the signature band (centred layout: the source line goes under the cover, so more room is kept)
+      var coverTop = H - SIG_BAND - ch - (alC === 'center' ? 140 : 24);
+      if (showCover) box.h = Math.max(200, Math.min(box.h, coverTop - 26 - box.y));
       if (ar) lay.italic = false;
       var L = fitText(x, text, fam, (lay.italic ? 'italic ' : '') + weight, box, o, ar);
       var used = drawLines(x, L, box, o.align, ar, fam, (lay.italic ? 'italic ' : '') + weight, ink, lay.valign);
@@ -105,8 +115,8 @@
       var f = lay.foot, al = o.align === 'auto' ? f.al : o.align; var fy = Math.max(used.bottom + 30, f.y);
       if (lay.rule) { x.globalAlpha = .6; x.fillStyle = P.acc; if (al === 'center') x.fillRect(W / 2 - 50, fy - 18, 100, 3); else x.fillRect(f.x, fy - 18, 100, 3); x.globalAlpha = 1; }
       var sx = f.x, sw = f.w;
-      if (showCover) { var cx = al === 'center' ? W / 2 - cw / 2 : (((al === 'start') === !ar) ? f.x : f.x + f.w - cw); var cy = Math.min(fy + 6, H - ch - 120); x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 24; x.shadowOffsetY = 10; rr(x, cx, cy, cw, ch, 8); x.fillStyle = '#ddd'; x.fill(); x.restore(); x.save(); rr(x, cx, cy, cw, ch, 8); x.clip(); try { x.drawImage(o.coverImg, cx, cy, cw, ch); } catch (e) { } x.restore(); if (al !== 'center') { sw = f.w - cw - 30; if ((al === 'start') === !ar) sx = f.x + cw + 30; } else { fy = cy + ch + 24; } }
-      srcBlock(x, o, P, ar, sx, fy, sw, al, fam); brand(x, o, P, W, H, ar, en, lay.brandY);
+      if (showCover) { var cx = al === 'center' ? W / 2 - cw / 2 : (((al === 'start') === !ar) ? f.x : f.x + f.w - cw); var cy = Math.min(Math.max(fy + 6, used.bottom + 26), coverTop); x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 24; x.shadowOffsetY = 10; rr(x, cx, cy, cw, ch, 8); x.fillStyle = '#ddd'; x.fill(); x.restore(); x.save(); rr(x, cx, cy, cw, ch, 8); x.clip(); try { x.drawImage(o.coverImg, cx, cy, cw, ch); } catch (e) { } x.restore(); if (al !== 'center') { sw = f.w - cw - 30; if ((al === 'start') === !ar) sx = f.x + cw + 30; } else { fy = cy + ch + 24; } }
+      srcBlock(x, o, P, ar, sx, fy, sw, al, fam); brand(x, P, W, H, emb);
       return cv;
     });
   }
