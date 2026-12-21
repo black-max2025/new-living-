@@ -5,7 +5,7 @@
 //  3. Latin never goes through Waraqa; when Waraqa fails the page is read by the Paddle path, ONCE notified
 // Run: node scripts/test-waraqa-integration.mjs                 (ONNX Runtime Web / WASM = the Android runtime; needs npm install in the repo root)
 //      WARAQA_ORT=node node scripts/test-waraqa-integration.mjs  (onnxruntime-node from windows/node_modules = the Windows runtime)
-// Fixtures come from the official Rust CLI on ONNX Runtime 1.31; other ONNX Runtime versions can differ in the last float digits of the INT8 model.
+// Fixtures come from the official Rust CLI on ONNX Runtime 1.31; other ONNX Runtime versions can differ in the last float digits.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -24,7 +24,7 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const mdir = R('web-src/waraqa/models/');
 
 // 1. pins
-for (const k of ['lines', 'v1-int8']) { const m = WARAQA_MODELS[k], b = fs.readFileSync(new URL(m.file, mdir)); ok(b.length === m.bytes && sha(b) === m.sha256, `${m.file}: official size and SHA-256`); }
+for (const k of ['lines', 'v1']) { const m = WARAQA_MODELS[k], b = fs.readFileSync(new URL(m.file, mdir)); ok(b.length === m.bytes && sha(b) === m.sha256, `${m.file}: official size and SHA-256`); }
 if (!NODE_RT) ort.env.wasm.numThreads = 1;
 const host = (over) => Object.assign({
   Tensor: ort.Tensor,
@@ -32,7 +32,7 @@ const host = (over) => Object.assign({
   loadBytes: async (n) => new Uint8Array(fs.readFileSync(new URL(n, mdir))), sha256: async (b) => sha(b)
 }, over || {});
 { // a modified file must be refused (one byte flipped), a missing file too
-  const e1 = makeWaraqaEngine(host({ loadBytes: async (n) => { const b = new Uint8Array(fs.readFileSync(new URL(n, mdir))); if (n === 'v1-int8.onnx') b[1000] ^= 1; return b; } }));
+  const e1 = makeWaraqaEngine(host({ loadBytes: async (n) => { const b = new Uint8Array(fs.readFileSync(new URL(n, mdir))); if (n === 'v1.onnx') b[1000] ^= 1; return b; } }));
   let err = null; try { await e1.page({ w: 64, h: 64, gray: new Uint8Array(4096).fill(255) }); } catch (e) { err = e; }
   ok(err instanceof WaraqaUnavailable && /damaged/.test(err.message), 'a modified reader model is refused (SHA-256)');
   const e2 = makeWaraqaEngine(host({ loadBytes: async () => { throw new Error('nope'); } })); err = null; try { await e2.page({ w: 64, h: 64, gray: new Uint8Array(4096).fill(255) }); } catch (e) { err = e; }
@@ -47,7 +47,7 @@ let used = 0, noticed = [];
 const stub = { Tensor: class { constructor(t, d, s) { this.data = d; this.dims = s; } }, session: async () => ({ inputNames: ['x'], outputNames: ['y'], run: async () => ({ y: { data: new Float32Array(4000 * 4000), dispose() {} } }) }), chars: () => ['', 'a'], conf: () => ({}) };
 const reader = C.makeReader(Object.assign({}, stub, { waraqa: { page: (i) => { used++; return engine.page(i); } }, notice: (n) => noticed.push(n) }));
 for (const name of ['modern_clean', 'two_columns']) {
-  const fx = JSON.parse(fs.readFileSync(new URL('./waraqa-tests/fixtures/rust-int8-' + name + '.json', import.meta.url)));
+  const fx = JSON.parse(fs.readFileSync(new URL('./waraqa-tests/fixtures/rust-v1-' + name + '.json', import.meta.url)));
   const r = await reader(pngRGBA(name), 'ar', spec);
   const want = fx.lines.map((l) => l.text), got = r.rows.map((x) => x.t);
   ok(r.engine === 'waraqa' && r.script === 'arabic', `${name}: read by Waraqa`);

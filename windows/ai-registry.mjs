@@ -86,7 +86,7 @@ export function bundledArabic() {
 export function bundledWaraqa() {
   try {
     const d = path.join(path.dirname(fileURLToPath(import.meta.url)), 'app', 'waraqa');
-    return fileOk(path.join(d, 'waraqa-engine.mjs')) && fileOk(path.join(d, 'models', 'lines.onnx')) && fileOk(path.join(d, 'models', 'v1-int8.onnx')) ? { dir: d } : null;
+    return fileOk(path.join(d, 'waraqa-engine.mjs')) && fileOk(path.join(d, 'models', 'lines.onnx')) && fileOk(path.join(d, 'models', 'v1.onnx')) ? { dir: d } : null;
   } catch (e) { return null; }
 }
 export function ppSpec(cache, m, threads) {

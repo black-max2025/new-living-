@@ -22,7 +22,9 @@ No ONNX Runtime upgrade and no native dependency was added; the app keeps ONNX R
   The tashkeel page also gets one different box edge on WASM (float convolution differences). This is a runtime effect, not a port difference.
 - Not measured: speed and memory on a Redmi 8 or an i5-2400, behaviour without AVX2, `onnxruntime-node` version shipped in the Windows build (CI prints it).
 
-**Switching to FP16.** `makeWaraqaEngine({ variant: 'v1' })` / `spec.waraqa.variant = 'v1'`; the 24 MB `v1.onnx` is pinned in `waraqa-models.mjs` but not bundled.
+**Default model: FP16 `v1.onnx` (24.3 MB), chosen by the owner for Arabic accuracy.** `v1-int8` stays pinned in `waraqa-models.mjs` as an opt-in (`variant: 'v1-int8'`), but its file is no longer bundled.
+One-page check (classical_clean, 11 lines, ORT 1.22 native, 1 thread, server CPU - not a device): peak memory 391 MB (INT8) vs 463 MB (FP16), +72 MB; time 1.74 s vs 2.33 s, +34%. Phone numbers are unmeasured.
+The test fixtures are now the official Rust FP16 output (`rust-v1-*.json`).
 
 Tests: `node scripts/test-waraqa-integration.mjs` (add `WARAQA_ORT=node` for the Windows runtime), `node scripts/waraqa-tests/bidi.test.mjs`, `node scripts/test-pp-core.mjs`,
 `node scripts/test-waraqa-web.js` (Chromium, worker path). CI: `.github/workflows/waraqa-ci.yml`.

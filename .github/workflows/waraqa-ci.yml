@@ -35,9 +35,9 @@ jobs:
         run: |
           cd web-src/waraqa/models
           echo "6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e  lines.onnx" >  /tmp/pins
-          echo "37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6  v1-int8.onnx" >> /tmp/pins
+          echo "4b365feb518204c465543c94174d839234c07d3f00444d1ed9b7d963ee3b65d5  v1.onnx" >> /tmp/pins
           sha256sum -c /tmp/pins
-          test "$(ls | sort | tr '\n' ' ')" = "lines.onnx v1-int8.onnx " || { echo "unexpected model files:"; ls; exit 1; }
+          test "$(ls | sort | tr '\n' ' ')" = "lines.onnx v1.onnx " || { echo "unexpected model files:"; ls; exit 1; }
       - name: Unit and integration tests (shared reader, Waraqa port vs official output, fallback)
         run: |
           node scripts/test-pp-core.mjs
@@ -76,7 +76,7 @@ jobs:
       - name: The APK carries Waraqa (worker, engine, both models, ONNX Runtime ESM build)
         run: |
           A=$(ls android/app/build/outputs/apk/debug/*.apk | head -1); ls -l "$A"
-          for f in waraqa/waraqa-worker.mjs waraqa/waraqa-engine.mjs waraqa/models/lines.onnx waraqa/models/v1-int8.onnx ort/ort.wasm.min.mjs; do unzip -l "$A" | grep -q "assets/public/$f" && echo "present: $f" || { echo "MISSING in APK: $f"; exit 1; }; done
+          for f in waraqa/waraqa-worker.mjs waraqa/waraqa-engine.mjs waraqa/models/lines.onnx waraqa/models/v1.onnx ort/ort.wasm.min.mjs; do unzip -l "$A" | grep -q "assets/public/$f" && echo "present: $f" || { echo "MISSING in APK: $f"; exit 1; }; done
       - uses: actions/upload-artifact@v4
         with:
           name: Living-Ideas-waraqa-debug-apk
@@ -122,7 +122,7 @@ jobs:
         shell: bash
         run: |
           D=windows/dist/win-unpacked/resources/app/app/waraqa
-          for f in waraqa-engine.mjs waraqa-core.mjs models/lines.onnx models/v1-int8.onnx; do test -f "$D/$f" && echo "present: $f" || { echo "MISSING: $f"; exit 1; }; done
+          for f in waraqa-engine.mjs waraqa-core.mjs models/lines.onnx models/v1.onnx; do test -f "$D/$f" && echo "present: $f" || { echo "MISSING: $f"; exit 1; }; done
           ls -l windows/dist/*.exe
       - uses: actions/upload-artifact@v4
         with:

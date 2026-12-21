@@ -11,7 +11,7 @@ srv.listen(0, '127.0.0.1', async () => {
   pg.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 200)));
   await pg.goto('http://127.0.0.1:' + port + '/waraqa-test.html');
   for (const name of ['modern_clean', 'two_columns']) {
-    const want = JSON.parse(fs.readFileSync(path.join(__dirname, 'waraqa-tests', 'fixtures', 'rust-int8-' + name + '.json'))).lines.map((l) => l.text);
+    const want = JSON.parse(fs.readFileSync(path.join(__dirname, 'waraqa-tests', 'fixtures', 'rust-v1-' + name + '.json'))).lines.map((l) => l.text);
     const b64 = fs.readFileSync(path.join(pages, name + '.png')).toString('base64');
     for (const mode of ['worker', 'page']) {
       const r = await pg.evaluate(async ([b64, mode]) => {
