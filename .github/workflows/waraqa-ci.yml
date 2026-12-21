@@ -48,6 +48,15 @@ jobs:
           node scripts/prepare-www.js
           cp scripts/waraqa-test.html www/waraqa-test.html
           node scripts/test-waraqa-web.js
+      - name: Scanned PDF to HTML through the app path, with Paddle never downloaded and no network
+        run: |
+          set -o pipefail
+          cp scripts/waraqa-convert-test.html www/
+          node scripts/test-waraqa-convert.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Existing converter checks (dialogs, fallback, cancel)
+        run: |
+          node scripts/test-windows-integration-ui.js
+          node scripts/test-pdf-scan.js
   android:
     needs: verify
     runs-on: ubuntu-latest
@@ -112,6 +121,11 @@ jobs:
         run: |
           echo "onnxruntime-node in the Windows build: $(node -p "require('./windows/node_modules/onnxruntime-node/package.json').version")" | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-waraqa-integration.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Windows reading path (ocr-worker and reader process) with Paddle never downloaded
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/test-waraqa-windows.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - shell: bash
         run: gcc -O2 -municode -o windows/native/li-runner.exe windows/native/li-runner.c -lpsapi -lwinmm
       - name: Build installer

@@ -70,4 +70,24 @@ ok(a.waraqaFailed && a.engine !== 'waraqa', 'Waraqa failure: the page is read by
 ok(noticed.length === 1 && noticed[0].kind === 'waraqa-failed', 'the person is notified once');
 ok(calls === 1 && b2.waraqaFailed, 'a failed Waraqa is not retried on every page');
 await engine.release();
+{ // when is Paddle asked for? (env.paddle is the hook that downloads it)
+  const spec = { waraqa: true, pipelines: { latin: { det: 'd', detYml: 'd', rec: 'r', recYml: 'r' }, arabic: { det: 'd', detYml: 'd', rec: 'r', recYml: 'r' } } };
+  const img = { w: 64, h: 64, gray: new Uint8Array(4096).fill(255) };
+  const line = (text) => ({ bounds: { x0: 1, y0: 1, x1: 60, y1: 20 }, text, confidence: 0.9 });
+  const run = async (page, lang) => {
+    const events = [], missing = () => { const e = new Error('PADDLE_MISSING'); e.noPaddle = true; throw e; };
+    const read = C.makeReader({ Tensor: ort.Tensor, session: missing, chars: missing, conf: () => ({}), waraqa: { page }, notice: () => events.push('notice'), paddle: async () => { events.push('paddle'); missing(); } });
+    try { const r = await read(img, lang, spec); return { r, events }; } catch (e) { return { err: e, events }; }
+  };
+  const arabic = await run(async () => ({ rotation: 0, lines: [line('هذا سطر عربي كامل')] }), 'auto');
+  ok(arabic.r && arabic.r.engine === 'waraqa' && !arabic.events.length, 'an Arabic page never asks for Paddle');
+  const blank = await run(async () => ({ rotation: 0, lines: [] }), 'auto');
+  ok(blank.r && blank.r.engine === 'waraqa' && !blank.events.length, 'a page with no lines never asks for Paddle');
+  const mixed = await run(async () => ({ rotation: 0, lines: [line('هذا سطر عربي كامل وطويل جدا في الصفحة'), line('English words')] }), 'auto');
+  ok(mixed.r && mixed.r.paddleSkipped === true && mixed.events.join() === 'paddle', 'mixed page: Paddle is asked for the Latin line; without it the page keeps the Waraqa text');
+  const latin = await run(async () => ({ rotation: 0, lines: [line('This page is written in English only')] }), 'auto');
+  ok(latin.err && latin.err.noPaddle && latin.events.join() === 'paddle', 'Latin page: Paddle is needed');
+  const broken = await run(async () => { throw new Error('boom'); }, 'auto');
+  ok(broken.err && broken.events.join() === 'notice,paddle', 'Waraqa failure: the person is told first, then Paddle is prepared');
+}
 console.log(fail ? 'FAILED: ' + fail : 'ALL OK'); process.exit(fail ? 1 : 0);

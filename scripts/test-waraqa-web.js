@@ -7,7 +7,7 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
 srv.listen(0, '127.0.0.1', async () => {
-  const port = srv.address().port, b = await chromium.launch(), pg = await b.newPage();
+  const port = srv.address().port, b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), pg = await b.newPage();
   pg.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 200)));
   await pg.goto('http://127.0.0.1:' + port + '/waraqa-test.html');
   for (const name of ['modern_clean', 'two_columns']) {

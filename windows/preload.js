@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('liDesk', {
   openUrl: (u) => ipcRenderer.send('open-url', u),
   ocrStatus: () => ipcRenderer.invoke('ai:ocr:status'),
   ocrPrep: () => ipcRenderer.invoke('ai:ocr:prep'),
+  ocrPaddle: () => ipcRenderer.invoke('ai:ocr:paddle'),
   ocrPage: (img, lang) => ipcRenderer.invoke('ai:ocr:page', img, lang),
   awake: (on) => ipcRenderer.send('app:awake', !!on),
   catalogFetch: (url, onProgress) => { const rid = 'c' + Date.now() + Math.random().toString(36).slice(2, 6); const h = (_e, m) => { if (m && m.rid === rid) { try { onProgress && onProgress(m.got, m.total); } catch (e) { } } }; ipcRenderer.on('cat:prog', h); return ipcRenderer.invoke('cat:fetch', String(url), rid).finally(() => ipcRenderer.removeListener('cat:prog', h)); },

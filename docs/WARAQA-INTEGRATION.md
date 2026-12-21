@@ -28,3 +28,10 @@ The test fixtures are now the official Rust FP16 output (`rust-v1-*.json`).
 
 Tests: `node scripts/test-waraqa-integration.mjs` (add `WARAQA_ORT=node` for the Windows runtime), `node scripts/waraqa-tests/bidi.test.mjs`, `node scripts/test-pp-core.mjs`,
 `node scripts/test-waraqa-web.js` (Chromium, worker path). CI: `.github/workflows/waraqa-ci.yml`.
+
+## Readiness: Waraqa and Paddle are separate (PDF to HTML conversion)
+- Waraqa ships inside the app, so an Arabic book converts with nothing downloaded (Android and Windows).
+- Paddle is downloaded only when a page needs it (Latin page, Latin lines inside an Arabic page, or a Waraqa failure), after the person says yes.
+  Without it, Latin lines inside an Arabic page keep Waraqa's text; a page that cannot be read otherwise is offered to Tesseract.
+- The progress line shows the engine that read the last page.
+- Tests: `scripts/test-waraqa-convert.js` (scanned PDF to HTML in Chromium, all outside requests blocked), `scripts/test-waraqa-windows.mjs` (Windows reader path).

@@ -48,7 +48,13 @@ const waraqa = spec.waraqa && spec.waraqa.dir ? { page: async (img) => {
   }
   return wq.page(img);
 } } : null;
+// Paddle's downloaded files are needed only for Latin text and for the Arabic fallback: say so clearly when they are not there
+function needPaddle() {
+  const gone = [spec.pipelines.latin, (spec.fallback || spec).pipelines.arabic].some((p) => [p.det, p.detYml, p.rec, p.recYml].some((f) => !f || !fs.existsSync(f)));
+  if (gone) { const e = new Error('PADDLE_MISSING' + (pendingNotice ? ' WARAQA_FAILED' : '')); e.noPaddle = true; throw e; }
+}
 const reader = C.makeReader({
+  paddle: async () => needPaddle(),
   get Tensor() { return getOrt().Tensor; },
   session: (f) => session(f),
   chars: (f) => chars(f),

@@ -337,6 +337,7 @@ function ocrCall(msg) {
 }
 ipcMain.handle('ai:ocr:status', () => ocrCall({ kind: 'status' }));
 ipcMain.handle('ai:ocr:prep', () => rmRun('ocr', () => ocrCall({ kind: 'prep' })));
+ipcMain.handle('ai:ocr:paddle', () => rmRun('ocr', () => ocrCall({ kind: 'paddle' })));
 ipcMain.handle('ai:ocr:page', async (_e, image, lang) => { await batchTurn(); return rmRun('ocr', () => ocrCall({ kind: 'page', image: String(image), lang: lang ? String(lang) : '' }), 'ocrpage', true); });
 ipcMain.handle('ai:ocr:lines', (_e, image, lang) => rmRun('ocr', () => ocrCall({ kind: 'page', image: String(image), lang: lang ? String(lang) : '', rows: true }), 'ocrpage', true));
 // "Test translation": translates one sentence with the model in use and reports exactly what happened (which model, how long, or why it failed)
