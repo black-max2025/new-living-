@@ -324,7 +324,7 @@ let ocrW = null; const ocrWait = new Map(); let ocrSeq = 0;
 function getOcr() {
   if (ocrW) return ocrW;
   const w = new Worker(path.join(__dirname, 'ocr-worker.mjs'), { workerData: { cache: path.join(app.getPath('userData'), 'models'), runner: RUNNER() } });
-  w.on('message', (m) => { if (m.kind === 'prog') { if (win && !win.isDestroyed()) win.webContents.send('ai:prog', m.text); return; } const f = ocrWait.get(m.id); if (f) { ocrWait.delete(m.id); f(m); } });
+  w.on('message', (m) => { if (m.kind === 'notice') { if (win && !win.isDestroyed()) win.webContents.send('ai:notice', m.text); return; } if (m.kind === 'prog') { if (win && !win.isDestroyed()) win.webContents.send('ai:prog', m.text); return; } const f = ocrWait.get(m.id); if (f) { ocrWait.delete(m.id); f(m); } });
   const dead = (why) => { if (ocrW === w) ocrW = null; ocrWait.forEach((f, id) => f({ kind: 'err', id, text: why })); ocrWait.clear(); };
   w.on('error', (e) => dead(String((e && e.message) || e).slice(0, 120))); w.on('exit', () => dead('stopped'));
   ocrW = w; return w;

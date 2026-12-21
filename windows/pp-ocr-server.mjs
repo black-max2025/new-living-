@@ -4,7 +4,10 @@
 // Start:  <node> pp-ocr-server.mjs --port N --spec spec.json
 import http from 'node:http';
 import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import * as C from './pp-core.mjs';
 const require = createRequire(import.meta.url);
 
@@ -31,11 +34,27 @@ function decodePng(buf) {
   return { w: p.width, h: p.height, data: d };
 }
 
+// Waraqa (Arabic OCR, official waraqa-rs v1 pipeline in JS): loaded on first use from spec.waraqa.dir; any failure makes the shared reader fall back to Paddle Arabic and tell the person (pendingNotice).
+let wq = null, pendingNotice = null;
+const waraqa = spec.waraqa && spec.waraqa.dir ? { page: async (img) => {
+  if (!wq) {
+    const dir = spec.waraqa.dir, M = await import(pathToFileURL(path.join(dir, 'waraqa-engine.mjs')).href), o = getOrt();
+    wq = M.makeWaraqaEngine({
+      Tensor: o.Tensor, variant: spec.waraqa.variant,
+      createSession: (bytes) => o.InferenceSession.create(bytes, { executionProviders: ['cpu'], intraOpNumThreads: spec.threads || 2, interOpNumThreads: 1, graphOptimizationLevel: 'all', logSeverityLevel: 3 }),
+      loadBytes: (name) => fs.promises.readFile(path.join(dir, 'models', name)),
+      sha256: async (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
+    });
+  }
+  return wq.page(img);
+} } : null;
 const reader = C.makeReader({
   get Tensor() { return getOrt().Tensor; },
   session: (f) => session(f),
   chars: (f) => chars(f),
-  conf: (f) => conf(f).PostProcess || {}
+  conf: (f) => conf(f).PostProcess || {},
+  waraqa,
+  notice: (n) => { pendingNotice = n; }
 });
 const readPage = (png, lang) => reader(decodePng(png), lang, spec);
 
@@ -47,7 +66,7 @@ const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x'), lang = u.searchParams.get('lang') || 'auto', parts = [];
     req.on('data', (d) => parts.push(d));
     req.on('end', () => {
-      chain = chain.then(() => readPage(Buffer.concat(parts), lang)).then((r) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(r)); }, (e) => { res.writeHead(e && e.missing ? 424 : 500); res.end(String((e && e.message) || e)); });
+      chain = chain.then(() => readPage(Buffer.concat(parts), lang)).then((r) => { if (pendingNotice) { r.notice = pendingNotice; pendingNotice = null; } res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(r)); }, (e) => { res.writeHead(e && e.missing ? 424 : 500); res.end(String((e && e.message) || e)); });
     });
     return;
   }

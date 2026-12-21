@@ -1,6 +1,7 @@
 // Translations for the interface, keyed by the English text. Missing keys fall back to English.
 window.__I18X={
 "fr": {
+"The main Arabic reader (Waraqa) failed. This page was read with the backup reader, so accuracy may be lower.": "Le lecteur arabe principal (Waraqa) a échoué. Cette page a été lue avec le lecteur de secours : la précision peut être moindre.",
 "The neural voice failed. Reading stopped.": "La voix neuronale a échoué. Lecture arrêtée.",
 "The neural voice failed.": "La voix neuronale a échoué.",
 "Save the book as an audio file": "Enregistrer le livre en fichier audio",
@@ -776,6 +777,7 @@ window.__I18X={
 "Living Ideas Collection": "Collection Living Ideas"
 },
 "it": {
+"The main Arabic reader (Waraqa) failed. This page was read with the backup reader, so accuracy may be lower.": "Il lettore arabo principale (Waraqa) non ha funzionato. Questa pagina è stata letta con il lettore di riserva: la precisione potrebbe essere inferiore.",
 "The neural voice failed. Reading stopped.": "La voce neurale non è riuscita. Lettura interrotta.",
 "The neural voice failed.": "La voce neurale non è riuscita.",
 "Save the book as an audio file": "Salva il libro come file audio",
@@ -1551,6 +1553,7 @@ window.__I18X={
 "Living Ideas Collection": "Collezione Living Ideas"
 },
 "es": {
+"The main Arabic reader (Waraqa) failed. This page was read with the backup reader, so accuracy may be lower.": "El lector árabe principal (Waraqa) falló. Esta página se leyó con el lector de respaldo, así que la precisión puede ser menor.",
 "The neural voice failed. Reading stopped.": "La voz neuronal falló. Lectura detenida.",
 "The neural voice failed.": "La voz neuronal falló.",
 "Save the book as an audio file": "Guardar el libro como archivo de audio",
@@ -2326,6 +2329,7 @@ window.__I18X={
 "Living Ideas Collection": "Colección Living Ideas"
 },
 "id": {
+"The main Arabic reader (Waraqa) failed. This page was read with the backup reader, so accuracy may be lower.": "Pembaca Arab utama (Waraqa) gagal. Halaman ini dibaca dengan pembaca cadangan, sehingga akurasinya bisa lebih rendah.",
 "The neural voice failed. Reading stopped.": "Suara neural gagal. Pembacaan dihentikan.",
 "The neural voice failed.": "Suara neural gagal.",
 "Save the book as an audio file": "Simpan buku sebagai berkas audio",

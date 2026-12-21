@@ -26,6 +26,41 @@
     }).catch(function (e) { delete buffers.recmed; delete confs.recmed; try { console.warn('OCR: the built-in Arabic recognizer is not available, using the older one: ' + e); } catch (x) {} });
   }
   var ort = null, core = null, reader = null, sessions = {}, confs = {}, charsC = {}, buffers = {}, chain = Promise.resolve();
+  // ---- Waraqa (official waraqa-rs v1 pipeline ported to JS; web-src/waraqa/): reads Arabic from line detection to the final text.
+  // It runs in a module worker (page preprocessing is heavy JS: the page must not freeze). If the WebView cannot start a module worker it runs in the page instead.
+  // If Waraqa fails for any reason, pp-core reads the page with the Paddle Arabic reader and the 'li-ocr-notice' event tells the person.
+  var wqW = null, wqSeq = 0, wqWait = {}, wqNoWorker = false, wqMain = null;
+  function wqStart() {
+    var w = new Worker(new URL('waraqa/waraqa-worker.mjs', document.baseURI).href, { type: 'module' });
+    w.onmessage = function (e) { var m = e.data, f = wqWait[m.id]; if (!f) return; delete wqWait[m.id]; if (m.ok) f.ok(m.result); else f.no(new Error(m.error)); };
+    w.onerror = function () { var e = new Error('worker'); e.workerDead = true; try { w.terminate(); } catch (x) {} if (wqW === w) wqW = null; Object.keys(wqWait).forEach(function (k) { var f = wqWait[k]; delete wqWait[k]; f.no(e); }); };
+    return w;
+  }
+  function wqViaWorker(img) {
+    return new Promise(function (ok, no) {
+      try { if (!wqW) wqW = wqStart(); } catch (x) { var e = new Error('worker'); e.workerDead = true; return no(e); }
+      var id = ++wqSeq; wqWait[id] = { ok: ok, no: no }; wqW.postMessage({ id: id, op: 'page', img: img });
+    });
+  }
+  function wqViaMain(img) {
+    if (!wqMain) wqMain = import(new URL('waraqa/waraqa-engine.mjs', document.baseURI).href).then(function (M) {
+      return M.makeWaraqaEngine({
+        Tensor: ort.Tensor,
+        createSession: function (b) { return ort.InferenceSession.create(b, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); },
+        loadBytes: function (n) { return fetch(new URL('waraqa/models/' + n, document.baseURI).href).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }); },
+        sha256: function (b) { return crypto.subtle.digest('SHA-256', b).then(function (h) { return Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+      });
+    });
+    return wqMain.then(function (eng) { return eng.page(img); });
+  }
+  function waraqaPage(img) {
+    if (wqNoWorker) return wqViaMain(img);
+    return wqViaWorker(img).catch(function (e) { if (e && e.workerDead) { wqNoWorker = true; return wqViaMain(img); } throw e; });
+  }
+  function waraqaRelease() {
+    if (wqW) { try { wqW.postMessage({ id: 0, op: 'release' }); } catch (x) {} }
+    var m = wqMain; wqMain = null; if (m) m.then(function (eng) { return eng.release(); }).catch(function () {});
+  }
   function url(k, f) { return HF + F[k][0] + '/resolve/main/' + f; }
   function cache() { return (window.caches && caches.open) ? caches.open(VER) : Promise.reject(new Error('no-cache')); }
   // minimal reader of the parts of a PaddleOCR inference.yml that the reader needs (settings and the character list)
@@ -101,7 +136,9 @@
           Tensor: ort.Tensor,
           session: function (k) { return sessions[k] || (sessions[k] = ort.InferenceSession.create(buffers[k], { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }).catch(function (e) { if (!ort.env.wasm.proxy) throw e; ort.env.wasm.proxy = false; return ort.InferenceSession.create(buffers[k], { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); })); },
           chars: function (k) { return charsC[k] || (charsC[k] = core.charsOf(confs[k])); },
-          conf: function (k) { return confs[k].PostProcess || {}; }
+          conf: function (k) { return confs[k].PostProcess || {}; },
+          waraqa: { page: waraqaPage },
+          notice: function (n) { try { window.dispatchEvent(new CustomEvent('li-ocr-notice', { detail: n })); } catch (x) {} }
         });
       });
     });
@@ -135,6 +172,7 @@
   function stop() {
     var run = function () {
       var ss = sessions; sessions = {}; reader = null; buffers = {}; stopCount++;
+      waraqaRelease();
       return Promise.all(Object.keys(ss).map(function (k) {
         return Promise.resolve(ss[k]).then(function (se) { return se && se.release ? se.release() : null; }).catch(function (e) { try { console.warn('ONNX release ' + k + ': ' + e); } catch (x) {} });
       }));

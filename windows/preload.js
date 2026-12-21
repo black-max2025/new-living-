@@ -50,5 +50,6 @@ contextBridge.exposeInMainWorld('liDesk', {
   aiDlPause: (id) => ipcRenderer.invoke('ai:dlpause', id),
   aiDlCancel: (id) => ipcRenderer.invoke('ai:dlcancel', id),
   aiVerify: (id) => ipcRenderer.invoke('ai:verify', id),
-  onAiProg: (cb) => ipcRenderer.on('ai:prog', (_e, t) => cb(t))
+  onAiProg: (cb) => ipcRenderer.on('ai:prog', (_e, t) => cb(t)),
+  onAiNotice: (cb) => ipcRenderer.on('ai:notice', (_e, t) => { try { cb(t); } catch (x) {} })
 });

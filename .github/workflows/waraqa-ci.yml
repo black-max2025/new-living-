@@ -1,0 +1,134 @@
+name: Waraqa CI (branch builds + tests, artifacts only)
+# One cycle per push to the feature branch. Publishes NOTHING: no releases, no tags; only downloadable artifacts.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/waraqa-arabic-ocr]
+concurrency:
+  group: waraqa-ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json', 'windows/package.json') }}
+          restore-keys: npm-${{ runner.os }}-
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-v1
+      - name: Install
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright pngjs
+          npx playwright install --with-deps chromium
+      - name: Model files are exactly the official ones (size + SHA-256) and nothing else is bundled
+        run: |
+          cd web-src/waraqa/models
+          echo "6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e  lines.onnx" >  /tmp/pins
+          echo "37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6  v1-int8.onnx" >> /tmp/pins
+          sha256sum -c /tmp/pins
+          test "$(ls | sort | tr '\n' ' ')" = "lines.onnx v1-int8.onnx " || { echo "unexpected model files:"; ls; exit 1; }
+      - name: Unit and integration tests (shared reader, Waraqa port vs official output, fallback)
+        run: |
+          node scripts/test-pp-core.mjs
+          node scripts/waraqa-tests/bidi.test.mjs
+          node scripts/test-waraqa-integration.mjs
+      - name: Android code path in real Chromium (module worker + ONNX Runtime Web)
+        run: |
+          node scripts/prepare-www.js
+          cp scripts/waraqa-test.html www/waraqa-test.html
+          node scripts/test-waraqa-web.js
+  android:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json', 'windows/package.json') }}
+          restore-keys: npm-${{ runner.os }}-
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17', cache: gradle }
+      - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
+        run: yes | sdkmanager --licenses > /dev/null || true
+      - run: npm install --no-audit --no-fund
+      - name: Prepare web assets and sync Android project
+        run: node scripts/prepare-www.js && npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - name: The APK carries Waraqa (worker, engine, both models, ONNX Runtime ESM build)
+        run: |
+          A=$(ls android/app/build/outputs/apk/debug/*.apk | head -1); ls -l "$A"
+          for f in waraqa/waraqa-worker.mjs waraqa/waraqa-engine.mjs waraqa/models/lines.onnx waraqa/models/v1-int8.onnx ort/ort.wasm.min.mjs; do unzip -l "$A" | grep -q "assets/public/$f" && echo "present: $f" || { echo "MISSING in APK: $f"; exit 1; }; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Living-Ideas-waraqa-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+            ~\AppData\Local\npm-cache
+          key: win-${{ hashFiles('package.json', 'windows/package.json') }}
+          restore-keys: win-
+      - shell: bash
+        run: for i in 1 2 3; do npm install --no-audit --no-fund && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - run: node scripts/prepare-www.js --desktop
+      - working-directory: windows
+        shell: bash
+        run: for i in 1 2 3; do npm install --no-audit --no-fund && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - name: Waraqa on the Windows runtime (onnxruntime-node of the app). Reports parity with the official output; does not block the build
+        id: winrt
+        continue-on-error: true
+        shell: bash
+        env: { WARAQA_ORT: node }
+        run: |
+          echo "onnxruntime-node in the Windows build: $(node -p "require('./windows/node_modules/onnxruntime-node/package.json').version")" | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-waraqa-integration.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - shell: bash
+        run: gcc -O2 -municode -o windows/native/li-runner.exe windows/native/li-runner.c -lpsapi -lwinmm
+      - name: Build installer
+        working-directory: windows
+        shell: bash
+        run: for i in 1 2 3; do npm run dist && exit 0; echo "retry $i"; sleep 20; done; exit 1
+      - name: The installer tree carries Waraqa
+        shell: bash
+        run: |
+          D=windows/dist/win-unpacked/resources/app/app/waraqa
+          for f in waraqa-engine.mjs waraqa-core.mjs models/lines.onnx models/v1-int8.onnx; do test -f "$D/$f" && echo "present: $f" || { echo "MISSING: $f"; exit 1; }; done
+          ls -l windows/dist/*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Living-Ideas-waraqa-windows-installer
+          path: |
+            windows/dist/Living-Ideas-Setup-*.exe
+            windows/dist/Living-Ideas-Portable-*.exe
+          retention-days: 14
+          if-no-files-found: warn

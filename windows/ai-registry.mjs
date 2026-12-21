@@ -82,6 +82,13 @@ export function bundledArabic() {
     return fileOk(rec) && fileOk(recYml) ? { rec, recYml } : null;
   } catch (e) { return null; }
 }
+// Waraqa (official waraqa-rs v1 pipeline ported to JS, Arabic OCR): models + code ship inside the app (app/waraqa next to this file, real files: asar is off)
+export function bundledWaraqa() {
+  try {
+    const d = path.join(path.dirname(fileURLToPath(import.meta.url)), 'app', 'waraqa');
+    return fileOk(path.join(d, 'waraqa-engine.mjs')) && fileOk(path.join(d, 'models', 'lines.onnx')) && fileOk(path.join(d, 'models', 'v1-int8.onnx')) ? { dir: d } : null;
+  } catch (e) { return null; }
+}
 export function ppSpec(cache, m, threads) {
   const d = llamaDir(cache), f = (n) => path.join(d, n);
   const sp = { threads: Math.max(1, threads || 2), pipelines: {
@@ -94,6 +101,8 @@ export function ppSpec(cache, m, threads) {
   if (!(m && m.custom && m.script === 'arabic') && bundledArabic()) {
     const old = JSON.parse(JSON.stringify(sp)), b = bundledArabic(), A = sp.pipelines.arabic; A.rec = b.rec; A.recYml = b.recYml; sp.fallback = old;
   }
+  // Arabic goes to Waraqa first (Paddle Arabic above is then only the fallback when Waraqa fails). A recognizer the person added by hand for Arabic keeps priority: Waraqa is off then.
+  if (m && m.custom && m.script === 'arabic') sp.waraqa = false; else { const w = bundledWaraqa(); if (w) sp.waraqa = { dir: w.dir }; }
   return sp;
 }
 export function have(cache, m) {

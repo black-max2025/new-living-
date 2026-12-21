@@ -80,6 +80,7 @@ async function page(dataUrl, lang, rows) {
     const png = Buffer.from(String(dataUrl).replace(/^data:[^,]*,/, ''), 'base64');
     const j = await s.work(async () => { const r = await fetch('http://127.0.0.1:' + s.port + '/ocr?lang=' + encodeURIComponent(lang || 'auto'), { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: png }); if (!r.ok) throw new Error('reader http ' + r.status + ' ' + (await r.text()).slice(0, 120)); return r.json(); });
     s.lastInfo = { script: j.script, lines: j.lines, ms: j.ms };
+    if (j.notice) post({ kind: 'notice', text: JSON.stringify(j.notice) }); // Waraqa failed: the page was read with Paddle Arabic and the person is told
     if (rows) return JSON.stringify({ w: j.w, h: j.h, rows: j.rows || [], script: j.script }); // line boxes, for the text layer of scanned PDFs
     return String(j.md || '').trim();
   }

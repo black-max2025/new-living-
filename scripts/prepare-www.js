@@ -30,7 +30,7 @@ if (fs.readFileSync(path.join(src, 'pp-core.mjs'), 'utf8') !== fs.readFileSync(p
   const od = path.join(root, 'node_modules', 'onnxruntime-web', 'dist'), dst = path.join(out, 'ort');
   if (!fs.existsSync(path.join(od, 'ort.wasm.min.js'))) { console.error('onnxruntime-web not found — run "npm install" first.'); process.exit(1); }
   fs.mkdirSync(dst, { recursive: true });
-  fs.readdirSync(od).filter(f => /^(ort\.wasm\.min\.js|ort-wasm-simd-threaded\.(wasm|mjs))$/.test(f)).forEach(f => fs.copyFileSync(path.join(od, f), path.join(dst, f)));
+  fs.readdirSync(od).filter(f => /^(ort\.wasm\.min\.(js|mjs)|ort-wasm-simd-threaded\.(wasm|mjs))$/.test(f)).forEach(f => fs.copyFileSync(path.join(od, f), path.join(dst, f)));
   console.log('ort ready:', fs.readdirSync(dst).join(', '));
 }
 fs.copyFileSync(path.join(root, 'platform', 'platform-android.js'), path.join(out, 'platform-android.js'));
