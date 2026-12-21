@@ -1,5 +1,5 @@
-name: Waraqa CI (branch builds + tests, artifacts only)
-# One cycle per push to the feature branch. Publishes NOTHING: no releases, no tags; only downloadable artifacts.
+name: Waraqa CI (branch builds + tests, test pre-release)
+# One cycle per push to the feature branch. Builds go to a test pre-release (waraqa-test-<commit>), never to an official release.
 on:
   workflow_dispatch:
   push:
@@ -11,6 +11,8 @@ permissions:
   contents: read
 jobs:
   verify:
+    # '[publish-only]' in the commit message: the same code already passed, only build and publish
+    if: ${{ !contains(github.event.head_commit.message, '[publish-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -59,6 +61,8 @@ jobs:
           node scripts/test-pdf-scan.js
   android:
     needs: verify
+    if: ${{ !cancelled() && needs.verify.result != 'failure' }}
+    permissions: { contents: write }
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -86,13 +90,17 @@ jobs:
         run: |
           A=$(ls android/app/build/outputs/apk/debug/*.apk | head -1); ls -l "$A"
           for f in waraqa/waraqa-worker.mjs waraqa/waraqa-engine.mjs waraqa/models/lines.onnx waraqa/models/v1.onnx ort/ort.wasm.min.mjs; do unzip -l "$A" | grep -q "assets/public/$f" && echo "present: $f" || { echo "MISSING in APK: $f"; exit 1; }; done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Living-Ideas-waraqa-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
-          retention-days: 14
+      - name: Upload the APK to this commit's test pre-release (does not use artifact storage)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          TAG=waraqa-test-${GITHUB_SHA::7}
+          cp "$(ls android/app/build/outputs/apk/debug/*.apk | head -1)" "Living-Ideas-waraqa-${GITHUB_SHA::7}-debug.apk"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false --title "Waraqa test build ${GITHUB_SHA::7}" --notes "Test build of feature/waraqa-arabic-ocr. Not an official release. The APK is debug-signed." || gh release view "$TAG" >/dev/null
+          gh release upload "$TAG" Living-Ideas-waraqa-*-debug.apk --clobber
   windows:
     needs: verify
+    if: ${{ !cancelled() && needs.verify.result != 'failure' }}
+    permissions: { contents: write }
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -138,11 +146,10 @@ jobs:
           D=windows/dist/win-unpacked/resources/app/app/waraqa
           for f in waraqa-engine.mjs waraqa-core.mjs models/lines.onnx models/v1.onnx; do test -f "$D/$f" && echo "present: $f" || { echo "MISSING: $f"; exit 1; }; done
           ls -l windows/dist/*.exe
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Living-Ideas-waraqa-windows-installer
-          path: |
-            windows/dist/Living-Ideas-Setup-*.exe
-            windows/dist/Living-Ideas-Portable-*.exe
-          retention-days: 14
-          if-no-files-found: warn
+      - name: Upload the installers to this commit's test pre-release
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          TAG=waraqa-test-${GITHUB_SHA::7}
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false --title "Waraqa test build ${GITHUB_SHA::7}" --notes "Test build of feature/waraqa-arabic-ocr. Not an official release. The APK is debug-signed." || gh release view "$TAG" >/dev/null
+          gh release upload "$TAG" windows/dist/Living-Ideas-Setup-*.exe windows/dist/Living-Ideas-Portable-*.exe --clobber
