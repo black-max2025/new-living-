@@ -14,7 +14,7 @@ jobs:
       - run: pip install pillow numpy opencv-python-headless
       - run: python scripts/ocr-bench/make_pages.py data/pages && python scripts/ocr-bench/prep.py data/pages/raw data/variants
       - uses: actions/upload-artifact@v4
-        with: { name: data, path: data }
+        with: { name: data, path: data, retention-days: 3 }
   pp:
     needs: pages
     if: inputs.only != 'surya'
@@ -55,7 +55,7 @@ jobs:
           cd ..; for L in 1600 2000 2400; do taskset -c 0,1 node bench/bench_pp_$L.mjs data/variants/manifest.json results/pp_det$L.json models ar deskew,deskew_up2,cropcols; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: res-pp, path: results }
+        with: { name: res-pp, path: results, retention-days: 3 }
   surya:
     needs: pages
     runs-on: ubuntu-latest
@@ -85,6 +85,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 3
           name: res-surya-${{ matrix.ver }}
           path: |
             results
@@ -112,7 +113,7 @@ jobs:
         continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: res-absir, path: results }
+        with: { name: res-absir, path: results, retention-days: 3 }
   report:
     needs: [pp, surya, absir]
     if: always()
@@ -129,6 +130,7 @@ jobs:
       - run: python scripts/ocr-bench/metrics.py data/pages res report
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: report
           path: |
             report.md

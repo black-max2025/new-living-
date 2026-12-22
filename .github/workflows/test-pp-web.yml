@@ -19,4 +19,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
-        with: { name: pp-web-report, path: pp-web-report.json }
+        with: { name: pp-web-report, path: pp-web-report.json, retention-days: 3 }

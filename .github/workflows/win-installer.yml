@@ -30,4 +30,4 @@ jobs:
           ./scripts/ci/win-installer-test.ps1 -Setup $s -OldSetup "$PWD\old\Living-Ideas-Setup.exe"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: installer-report, path: installer-report.json }
+        with: { name: installer-report, path: installer-report.json, retention-days: 3 }

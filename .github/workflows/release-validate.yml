@@ -45,4 +45,4 @@ jobs:
         run: node scripts/neural/win-validate.js "$(cat portable.txt | tr -d '\r')" light portable.json
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: win-validate, path: '*.json' }
+        with: { name: win-validate, path: '*.json', retention-days: 3 }

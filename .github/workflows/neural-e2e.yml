@@ -26,4 +26,4 @@ jobs:
         run: pip install faster-whisper && python3 scripts/neural/asr.py neural-out
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: neural-out, path: neural-out }
+        with: { name: neural-out, path: neural-out, retention-days: 3 }

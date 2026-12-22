@@ -30,6 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
+          retention-days: 3
           name: Living-Ideas-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
       - name: Also publish the APK as a release download (does not use the artifact storage quota)
@@ -62,5 +63,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: env.KS != ''
         with:
+          retention-days: 3
           name: Living-Ideas-release-apk
           path: android/app/build/outputs/apk/release/*.apk

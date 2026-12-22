@@ -16,4 +16,4 @@ jobs:
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: tts-bench, path: out }
+        with: { name: tts-bench, path: out, retention-days: 3 }
