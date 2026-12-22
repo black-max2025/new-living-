@@ -25,7 +25,8 @@
     "productName": "Living Ideas",
     "asar": false,
     "extraResources": [
-      { "from": "native/li-runner.exe", "to": "li-runner.exe" }
+      { "from": "native/li-runner.exe", "to": "li-runner.exe" },
+      { "from": "native/rust", "to": "rust" }
     ],
     "directories": {
       "output": "dist",
@@ -34,6 +35,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "li-core.js",
       "translator-worker.mjs",
       "translator-proc.mjs",
       "ai-engine.mjs",

@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
 
 def keystoreProps = new Properties()
 def keystoreFile = rootProject.file('key.properties')
@@ -30,6 +31,19 @@ android {
             }
         }
     }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    packagingOptions {
+        jniLibs {
+            // Keep native libraries compressed in the APK as before (minSdk 24 would otherwise store them uncompressed).
+            useLegacyPackaging true
+            // Only the ONNX Runtime C library is used (from Rust); its Java binding is not.
+            excludes += ['**/libonnxruntime4j_jni.so']
+        }
+    }
     buildTypes {
         release {
             if (keystoreFile.exists()) { signingConfig signingConfigs.release }
@@ -52,6 +66,8 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation "com.google.mlkit:translate:17.0.3"
+    // Native ONNX Runtime for waraqa-rs (MIT). Independent of ONNX Runtime Web 1.22.0 used inside the WebView.
+    implementation "com.microsoft.onnxruntime:onnxruntime-android:$onnxRuntimeVersion"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

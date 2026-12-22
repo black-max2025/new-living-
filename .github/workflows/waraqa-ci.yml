@@ -1,5 +1,6 @@
-name: Waraqa CI (branch builds + tests, test pre-release)
-# One cycle per push to the feature branch. Builds go to a test pre-release (waraqa-test-<commit>), never to an official release.
+name: Branch CI (tests, Rust core, Android and Windows builds)
+# One cycle per push to the feature branch. A push publishes nothing: builds are 3-day artifacts.
+# Only a manual run (workflow_dispatch) uploads to a test pre-release (waraqa-test-<commit>), never to an official release.
 on:
   workflow_dispatch:
   push:
@@ -64,7 +65,7 @@ jobs:
     if: ${{ !cancelled() && needs.verify.result != 'failure' }}
     permissions: { contents: write }
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,6 +79,19 @@ jobs:
         with: { distribution: temurin, java-version: '17', cache: gradle }
       - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
         run: yes | sdkmanager --licenses > /dev/null || true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            rust/target
+          key: rust-android-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+      - name: Rust core for all four Android ABIs
+        run: |
+          (cd rust && rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android)
+          (cd rust && { cargo ndk --version >/dev/null 2>&1 || cargo install cargo-ndk --version 3.5.4 --locked; })
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          node scripts/build-rust.mjs android
       - run: npm install --no-audit --no-fund
       - name: Prepare web assets and sync Android project
         run: node scripts/prepare-www.js && npx cap sync android
@@ -90,7 +104,44 @@ jobs:
         run: |
           A=$(ls android/app/build/outputs/apk/debug/*.apk | head -1); ls -l "$A"
           for f in waraqa/waraqa-worker.mjs waraqa/waraqa-engine.mjs waraqa/models/lines.onnx waraqa/models/v1.onnx ort/ort.wasm.min.mjs; do unzip -l "$A" | grep -q "assets/public/$f" && echo "present: $f" || { echo "MISSING in APK: $f"; exit 1; }; done
+      - name: minSdk 24 in the built APK and both native libraries for every ABI
+        run: |
+          A=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt" dump badging "$A" | grep -E "sdkVersion|targetSdkVersion|native-code" | tee -a "$GITHUB_STEP_SUMMARY"
+          "$BT/aapt" dump badging "$A" | grep -q "^sdkVersion:'24'"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do for so in libli_android.so libonnxruntime.so; do
+            unzip -l "$A" | grep -q "lib/$abi/$so" && echo "present: $abi/$so" || { echo "MISSING: $abi/$so"; exit 1; }; done; done
+          AAR=$(find ~/.gradle -name 'onnxruntime-android-1.31.1.aar' | head -1); sha256sum "$AAR" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l "$A" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Enable KVM for the emulators
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Libraries load on Android 7.0 (API 24, the new minimum)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 24
+          arch: x86_64
+          disk-size: 4096M
+          script: cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.livingideas.library.core.LiCoreInstrumentedTest
+      - name: Page to Rust and back inside the app (API 34)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disk-size: 4096M
+          script: cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.livingideas.library.core.LiCoreInstrumentedTest
+      - name: Keep the debug APK for device testing (3 days)
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: li-core-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 3
       - name: Upload the APK to this commit's test pre-release (does not use artifact storage)
+        if: github.event_name == 'workflow_dispatch'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           TAG=waraqa-test-${GITHUB_SHA::7}
@@ -134,6 +185,20 @@ jobs:
         run: |
           set -o pipefail
           node scripts/test-waraqa-windows.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~\.cargo\registry
+            rust\target
+          key: rust-win-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+      - name: Rust core (lint, tests, Node module, OCR sidecar, ONNX Runtime 1.31.1)
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -o pipefail
+          node scripts/build-rust.mjs windows 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          export LI_ORT_LIB="$(cygpath -w "$PWD/windows/native/rust/ort/onnxruntime.dll")"
+          (cd rust && cargo clippy --release --locked --all-targets -- -D warnings && cargo test --release --locked)
       - shell: bash
         run: gcc -O2 -municode -o windows/native/li-runner.exe windows/native/li-runner.c -lpsapi -lwinmm
       - name: Build installer
@@ -146,7 +211,23 @@ jobs:
           D=windows/dist/win-unpacked/resources/app/app/waraqa
           for f in waraqa-engine.mjs waraqa-core.mjs models/lines.onnx models/v1.onnx; do test -f "$D/$f" && echo "present: $f" || { echo "MISSING: $f"; exit 1; }; done
           ls -l windows/dist/*.exe
+      - name: Page to Rust and back inside the packaged app
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          export LI_CORE_SMOKE="$(cygpath -w "$PWD/core-smoke.json")"
+          code=0; "./windows/dist/win-unpacked/Living Ideas.exe" || code=$?
+          cat core-smoke.json | tee -a "$GITHUB_STEP_SUMMARY"; echo
+          test "$code" = 0 && grep -q '"ok":true' core-smoke.json
+      - name: Keep the installer for device testing (3 days)
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: li-core-windows-installer
+          path: windows/dist/Living-Ideas-Setup-*.exe
+          retention-days: 3
       - name: Upload the installers to this commit's test pre-release
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |

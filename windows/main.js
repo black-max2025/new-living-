@@ -25,6 +25,15 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 }
 
+// ---------- Rust core (API v1) ----------
+const liCore = require('./li-core.js');
+ipcMain.handle('licore:info', () => liCore.info());
+ipcMain.handle('licore:ortProbe', () => liCore.ortProbe());
+ipcMain.handle('licore:selftest', (e, arg) => liCore.selfTest(arg || {}, (m) => { if (!e.sender.isDestroyed()) e.sender.send('licore:progress', m); }));
+ipcMain.handle('licore:cancel', (_e, arg) => liCore.cancel(arg && arg.id));
+ipcMain.handle('licore:activeJobs', () => liCore.activeJobs());
+app.on('will-quit', () => liCore.shutdown());
+
 app.on('second-instance', showWin);
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => { if ((!timers.size && !audioOn) || quitting) app.quit(); });
@@ -514,6 +523,28 @@ ipcMain.handle('ai:verify', (_e, id) => aiVerify(String(id)));
 ipcMain.handle('ai:add', (_e, k) => aiAdd(k));
 ipcMain.handle('ai:addpp', () => aiAddPP());
 ipcMain.handle('ai:remove', (_e, id) => aiRemove(String(id)));
+
+// Build server only (LI_CORE_SMOKE=<report file>): page -> preload -> main -> Rust -> page inside the packaged app, then exit.
+if (process.env.LI_CORE_SMOKE) {
+  const out = process.env.LI_CORE_SMOKE;
+  const done = (r) => { try { fs.writeFileSync(out, JSON.stringify(r)); } catch (e) {} app.exit(r.ok ? 0 : 1); };
+  setTimeout(() => done({ ok: false, error: 'timeout' }), 120000);
+  app.whenReady().then(async () => {
+    try {
+      while (!win) await new Promise((r) => setTimeout(r, 200));
+      if (win.webContents.isLoading()) await new Promise((r) => win.webContents.once('did-finish-load', r));
+      const r = await win.webContents.executeJavaScript(`(async () => {
+        const c = window.LiCore, events = [];
+        const info = await c.info(), ort = await c.ortProbe();
+        const done = await c.selfTest({ steps: 3, stepMs: 5 }, (e) => events.push(e.state));
+        const cancelled = await c.selfTest({ id: 'x', steps: 500, stepMs: 5 }, (e) => { if (e.step === 2 && e.state === 'running') c.cancel('x'); });
+        return { info, ort, done, cancelled, events, active: await c.activeJobs() };
+      })()`);
+      r.ok = r.info.api === 1 && r.ort.apiAvailable === true && r.done === 'done' && r.cancelled === 'cancelled' && r.events.length === 4 && r.active === 0;
+      done(r);
+    } catch (e) { done({ ok: false, error: String((e && e.stack) || e) }); }
+  });
+}
 
 // ---------- self-test used by the build server only (LI_SMOKE=1): opens the app, translates a few sentences, writes a report, exits ----------
 if (process.env.LI_SMOKE) {

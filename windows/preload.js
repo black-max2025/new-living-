@@ -1,5 +1,13 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('liDesk', {
+  core: {
+    info: () => ipcRenderer.invoke('licore:info'),
+    ortProbe: () => ipcRenderer.invoke('licore:ortProbe'),
+    selfTest: (arg) => ipcRenderer.invoke('licore:selftest', arg),
+    cancel: (arg) => ipcRenderer.invoke('licore:cancel', arg),
+    activeJobs: () => ipcRenderer.invoke('licore:activeJobs'),
+    onProgress: (cb) => { const h = (_e, m) => { try { cb(m); } catch (x) {} }; ipcRenderer.on('licore:progress', h); return () => ipcRenderer.removeListener('licore:progress', h); }
+  },
   ntFetch: (url, ex) => ipcRenderer.invoke('nt:fetch', String(url), ex || {}),
   onNtProg: (cb) => { ipcRenderer.on('nt:prog', (_e, id, n) => { try { cb(id, n); } catch (x) {} }); },
   exBegin: (j, n) => ipcRenderer.invoke('ex:begin', j, n), exAppend: (j, n, u8) => ipcRenderer.invoke('ex:append', j, n, u8), exCommit: (j, n) => ipcRenderer.invoke('ex:commit', j, n),

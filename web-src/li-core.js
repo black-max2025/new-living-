@@ -1,0 +1,35 @@
+/* One face for the Rust core (API v1) on both platforms: Android (Capacitor plugin) and Windows (Electron IPC).
+   Nothing in the app depends on it yet; without the native library every call rejects and the app behaves as before. */
+(function () {
+  'use strict';
+  var seq = 0;
+  function plugin() {
+    var c = window.Capacitor;
+    return c && c.Plugins && c.isNativePlatform && c.isNativePlatform() ? c.Plugins.LiCore : null;
+  }
+  function desk() { return window.liDesk && window.liDesk.core; }
+  function call(name, arg) {
+    if (desk()) return desk()[name](arg);
+    var p = plugin();
+    if (p) return p[name](arg || {});
+    return Promise.reject(new Error('Rust core not available'));
+  }
+  window.LiCore = {
+    apiVersion: 1,
+    available: function () { return !!(desk() || plugin()); },
+    info: function () { return call('info'); },
+    ortProbe: function () { return call('ortProbe'); },
+    activeJobs: function () { return call('activeJobs').then(function (r) { return r.count; }); },
+    cancel: function (id) { return call('cancel', { id: id }).then(function (r) { return r.cancelled; }); },
+    /* onEvent({id, step, total, state}); resolves with "done" or "cancelled" */
+    selfTest: function (opts, onEvent) {
+      var id = opts.id || 'job' + Date.now() + '-' + (++seq), sub = null;
+      var arg = { id: id, steps: opts.steps || 10, stepMs: opts.stepMs == null ? 20 : opts.stepMs };
+      var hear = function (e) { if (e.id === id && onEvent) onEvent(e); };
+      var off = function () { if (sub) { if (sub.remove) sub.remove(); else sub(); sub = null; } };
+      var ready = desk() ? Promise.resolve(desk().onProgress(hear)) : plugin() ? Promise.resolve(plugin().addListener('progress', hear)) : Promise.resolve(null);
+      return ready.then(function (s) { sub = s; return call('selfTest', arg); })
+        .then(function (r) { off(); return r.state; }, function (e) { off(); throw e; });
+    }
+  };
+})();

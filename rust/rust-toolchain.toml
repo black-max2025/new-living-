@@ -1,0 +1,5 @@
+# Same channel the official waraqa-rs v0.1.1 pins (needed for Phase 2). Do not use --ignore-rust-version.
+[toolchain]
+channel = "1.99.1"
+profile = "minimal"
+components = ["clippy"]

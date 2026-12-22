@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[workspace.dependencies]
+serde_json = "1"
+libloading = "0.8"
+li-core = { path = "crates/li-core" }
+li-document = { path = "crates/li-document" }
+li-layout = { path = "crates/li-layout" }
+li-ocr = { path = "crates/li-ocr" }
+li-search = { path = "crates/li-search" }
+li-storage = { path = "crates/li-storage" }
+li-background = { path = "crates/li-background" }
+
+[profile.release]
+lto = "thin"
+strip = true
