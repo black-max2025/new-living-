@@ -145,3 +145,5 @@ Each step: one CI cycle at a time, builds for both platforms, report (accuracy, 
 - VERIFY items: Android binary message channel on API 24 WebViews; CSS-only scaling for fixed layout; CSS crate license.
 - Re-import with migration (replace/merge keeping reading data) is out of scope until a design is approved.
 - This document was produced without running any converter and without new research rounds.
+
+> Phase 3.0 update: the "now" behaviour of every format is measured in `08-phase3-0-baseline-report.md` (defects D1–D24, S fixtures only).

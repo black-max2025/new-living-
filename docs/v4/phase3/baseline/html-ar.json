@@ -1,0 +1,176 @@
+{
+ "id": "html-ar",
+ "file": "html-ar.htm",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 1276,
+ "ms": 8,
+ "thrown": null,
+ "book": {
+  "id": "bc9ed3f1fe884",
+  "title": "كتاب الاختبار html-ar",
+  "format": "html",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio"
+  ],
+  "cover": false,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 11,
+ "heapStartMB": 4.5,
+ "heapPeakMB": null,
+ "errors": [],
+ "htmlSha": "511eb0bba2c71fa0e1c2e56c163ab1f28e815a08e33a9acba62c436a773165f3",
+ "metrics": {
+  "bytes": 1276,
+  "textLen": 422,
+  "textHead": "الفصل الأول qxhtmlarH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف الإنسان على العالم qxhtmlarP1.القسم الثاني qxhtmlarH2القراءة هي الباب الأول إلى المعر",
+  "chapters": 0,
+  "chapterIds": [],
+  "chapterIdsPattern": true,
+  "chaptersLang": [],
+  "chaptersDir": [],
+  "headings": {
+   "h1": 1,
+   "h2": 1,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 2
+  },
+  "p": 3,
+  "li": 2,
+  "ul": 1,
+  "ol": 0,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 1,
+  "tr": 2,
+  "colspan": 1,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 0,
+  "imgDataUri": 0,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 1,
+   "internalBroken": 0,
+   "external": 1,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 1,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 1,
+   "remoteSamples": [
+    "https://example.org/"
+   ],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "rtl": 1
+  },
+  "lang": {
+   "ar": 1
+  },
+  "rootDir": "rtl",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": true,
+   "pubmarkInClass": 1
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 10,
+ "phrasesMissing": [],
+ "storedByteIdentical": true,
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "كتاب الاختبار html-ar",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "html-ar.jpg",
+ "deterministic": true
+}

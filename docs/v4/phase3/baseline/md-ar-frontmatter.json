@@ -1,0 +1,182 @@
+{
+ "id": "md-ar-frontmatter",
+ "file": "md-ar-frontmatter.md",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 922,
+ "ms": 7.2999999999883585,
+ "thrown": null,
+ "book": {
+  "id": "bab20a17c7b0b",
+  "title": "md-ar-frontmatter",
+  "format": "epub",
+  "orig": "MD",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": false,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 10,
+ "heapStartMB": 4.5,
+ "heapPeakMB": null,
+ "errors": [],
+ "htmlSha": "79f7721d97f34fc885218816e7703d29a40e92217ad365e4013178844c17f7f6",
+ "metrics": {
+  "bytes": 2023,
+  "textLen": 727,
+  "textHead": "---title: كتاب الاختبار qxmdarFMauthor: Synthetictags: [a, b]--- # كتاب الاختبار qxmdarH1## القسم الثاني qxmdarH2### فقرة فرعية qxmdarH3#### h4 qxmdarH4##### h5",
+  "chapters": 1,
+  "chapterIds": [
+   ""
+  ],
+  "chapterIdsPattern": false,
+  "chaptersLang": [
+   null
+  ],
+  "chaptersDir": [
+   null
+  ],
+  "headings": {
+   "h1": 0,
+   "h2": 0,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 0
+  },
+  "p": 11,
+  "li": 0,
+  "ul": 0,
+  "ol": 0,
+  "blockquote": 0,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 0,
+  "tr": 0,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 0,
+  "imgDataUri": 0,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 0,
+   "internalBroken": 0,
+   "external": 0,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 19
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 1,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 0,
+   "remoteSamples": [],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 1,
+   "auto": 11
+  },
+  "lang": {
+   "en": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 24,
+ "phrasesMissing": [],
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "md-ar-frontmatter",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "md-ar-frontmatter.jpg",
+ "deterministic": true
+}
