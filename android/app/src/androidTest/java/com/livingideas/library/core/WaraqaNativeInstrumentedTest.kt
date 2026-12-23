@@ -35,7 +35,7 @@ class WaraqaNativeInstrumentedTest {
         assumeTrue(LiCoreNative.available)
         val abi = runCatching { target.applicationInfo.javaClass.getField("primaryCpuAbi").get(target.applicationInfo) }.getOrNull()
         Log.i("LiWaraqa", "sdk=${Build.VERSION.SDK_INT} supported=${Build.SUPPORTED_ABIS.joinToString()} primaryCpuAbi=$abi")
-        val loaded = JSONObject(LiCoreNative.waraqaLoad(modelsDir().absolutePath, "libonnxruntime.so", 2))
+        val loaded = JSONObject(LiCoreNative.waraqaLoad(modelsDir().absolutePath, File(target.applicationInfo.nativeLibraryDir, "libonnxruntime.so").absolutePath, 2))
         Log.i("LiWaraqa", "load $loaded")
         // wqPages=<name,name>: only those pages (the translated-ARM64 run reads a single small page)
         val only = InstrumentationRegistry.getArguments().getString("wqPages")?.split(",")

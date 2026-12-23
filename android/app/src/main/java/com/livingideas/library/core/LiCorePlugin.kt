@@ -36,6 +36,9 @@ class LiCorePlugin : Plugin() {
         return dir
     }
 
+    /** waraqa-rs resolves an explicit runtime path to a real file: the library the APK installed in the app's native directory. */
+    private fun ortLibrary(): String = File(context.applicationInfo.nativeLibraryDir, "libonnxruntime.so").absolutePath
+
     private fun scheduleIdleClose() {
         idleClose?.cancel(false)
         idleClose = waraqaThread.schedule({ LiCoreNative.waraqaClose() }, 30, TimeUnit.SECONDS)
@@ -97,7 +100,7 @@ class LiCorePlugin : Plugin() {
     @PluginMethod
     fun waraqaLoad(call: PluginCall) = onWaraqa(call) {
         val threads = call.getInt("threads", 2)!!
-        JSObject(LiCoreNative.waraqaLoad(modelsDir().absolutePath, "libonnxruntime.so", threads))
+        JSObject(LiCoreNative.waraqaLoad(modelsDir().absolutePath, ortLibrary(), threads))
     }
 
     /** `png`: one page as a lossless PNG, base64 (Capacitor 6 has no binary channel). Bounded and read at once, page by page. */
@@ -106,7 +109,7 @@ class LiCorePlugin : Plugin() {
         val text = call.getString("png") ?: throw IllegalArgumentException("png is required")
         if (text.length > maxPageBytes / 3 * 4 + 8) throw IllegalArgumentException("page image too large")
         val bytes = Base64.decode(text, Base64.NO_WRAP)
-        if (!LiCoreNative.waraqaLoaded()) LiCoreNative.waraqaLoad(modelsDir().absolutePath, "libonnxruntime.so", call.getInt("threads", 2)!!)
+        if (!LiCoreNative.waraqaLoaded()) LiCoreNative.waraqaLoad(modelsDir().absolutePath, ortLibrary(), call.getInt("threads", 2)!!)
         JSObject(LiCoreNative.waraqaRead(bytes))
     }
 
