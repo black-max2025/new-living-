@@ -1,6 +1,7 @@
 //! The one API both platforms call. Versioned: a breaking change means a new `API_VERSION`.
 
 pub use li_background::{Job, Jobs, Outcome};
+pub use li_ocr as ocr;
 
 pub const API_VERSION: u32 = 1;
 

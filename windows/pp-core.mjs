@@ -276,7 +276,7 @@ export function makeReader(env) {
         } catch (e) { paddleSkipped = true; try { console.warn('OCR: Latin lines kept as Waraqa read them: ' + ((e && e.message) || e)); } catch (x) { /* no console */ } }
       }
     }
-    return { md: waraqaMd(items), lines: items.length, script: 'arabic', ms: Date.now() - t0, w: img.w, h: img.h, dets: 1, recLines, recovered: false, engine: 'waraqa', paddleSkipped, rotation: r.rotation,
+    return { md: waraqaMd(items), lines: items.length, script: 'arabic', ms: Date.now() - t0, w: img.w, h: img.h, dets: 1, recLines, recovered: false, engine: 'waraqa', impl: r.impl || 'js', paddleSkipped, rotation: r.rotation,
       // boxes are in the (possibly rotated) page the reader worked on: only handed out when the page was not rotated
       rows: r.rotation ? [] : items.map((x) => ({ t: x.text, b: x.box })) };
   }

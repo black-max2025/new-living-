@@ -54,12 +54,35 @@
     });
     return wqMain.then(function (eng) { return eng.page(img); });
   }
+  // Native Waraqa (official waraqa-rs through the Kotlin plugin, ONNX Runtime 1.31 native). The JavaScript reader below stays as the temporary rollback path:
+  // any native problem is remembered for this session and the page is read by the JavaScript engine. Switch back by hand: localStorage['li-waraqa-impl'] = 'js'.
+  var nativeBad = false;
+  function nativeOn() {
+    try { if (localStorage.getItem('li-waraqa-impl') === 'js') return false; } catch (x) {}
+    var c = window.Capacitor;
+    return !nativeBad && !!window.LiCore && !!c && c.isNativePlatform && c.isNativePlatform();
+  }
+  function pagePng(img) { // lossless PNG of the page, as base64
+    var cv = document.createElement('canvas'); cv.width = img.w; cv.height = img.h;
+    var ctx = cv.getContext('2d'), id = ctx.createImageData(img.w, img.h), d = id.data;
+    if (img.gray) { var g = img.gray; for (var i = 0, j = 0; i < g.length; i++, j += 4) { d[j] = d[j + 1] = d[j + 2] = g[i]; d[j + 3] = 255; } } else d.set(img.data);
+    ctx.putImageData(id, 0, 0);
+    return new Promise(function (ok, no) { cv.toBlob(function (b) { if (!b) return no(new Error('png')); var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = function () { no(new Error('png')); }; r.readAsDataURL(b); }, 'image/png'); });
+  }
+  function waraqaNative(img) {
+    return pagePng(img).then(function (b64) { return window.LiCore.waraqaPage(b64); }).then(function (r) { r.impl = 'native'; return r; });
+  }
   function waraqaPage(img) {
-    if (wqNoWorker) return wqViaMain(img);
-    return wqViaWorker(img).catch(function (e) { if (e && e.workerDead) { wqNoWorker = true; return wqViaMain(img); } throw e; });
+    if (nativeOn()) return waraqaNative(img).catch(function (e) { nativeBad = true; try { console.warn('OCR: native Waraqa failed, using the JavaScript reader: ' + ((e && e.message) || e)); } catch (x) {} return waraqaJs(img); });
+    return waraqaJs(img);
+  }
+  function waraqaJs(img) {
+    if (wqNoWorker) return wqViaMain(img).then(function (r) { r.impl = 'js'; return r; });
+    return wqViaWorker(img).catch(function (e) { if (e && e.workerDead) { wqNoWorker = true; return wqViaMain(img); } throw e; }).then(function (r) { r.impl = 'js'; return r; });
   }
   function waraqaRelease() {
     if (wqW) { try { wqW.postMessage({ id: 0, op: 'release' }); } catch (x) {} }
+    if (window.LiCore && window.LiCore.waraqaClose && !nativeBad) { try { window.LiCore.waraqaClose().catch(function () {}); } catch (x) {} }
     var m = wqMain; wqMain = null; if (m) m.then(function (eng) { return eng.release(); }).catch(function () {});
   }
   function url(k, f) { return HF + F[k][0] + '/resolve/main/' + f; }
@@ -172,7 +195,7 @@
       return init().then(function () {
         job = o || null;
         return reader(image(cv), lang || 'auto', optX ? Object.assign({}, curSpec(), optX) : curSpec());
-      }).then(function (r) { last = { engine: r.engine === 'waraqa' ? 'Waraqa' : 'PaddleOCR', paddleSkipped: !!r.paddleSkipped, waraqaFailed: r.waraqaFailed || '', ms: r.ms, dets: r.dets, recLines: r.recLines, recovered: r.recovered, lines: r.lines, script: r.script, w: r.w, h: r.h }; return r.md; });
+      }).then(function (r) { last = { engine: r.engine === 'waraqa' ? 'Waraqa' : 'PaddleOCR', impl: r.engine === 'waraqa' ? (r.impl || 'js') : '', paddleSkipped: !!r.paddleSkipped, waraqaFailed: r.waraqaFailed || '', ms: r.ms, dets: r.dets, recLines: r.recLines, recovered: r.recovered, lines: r.lines, script: r.script, w: r.w, h: r.h }; return r.md; });
     };
     var p = chain.then(run, run); chain = p.catch(function () {}); return p;
   }

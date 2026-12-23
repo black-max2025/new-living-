@@ -541,6 +541,14 @@ if (process.env.LI_CORE_SMOKE) {
         return { info, ort, done, cancelled, events, active: await c.activeJobs() };
       })()`);
       r.ok = r.info.api === 1 && r.ort.apiAvailable === true && r.done === 'done' && r.cancelled === 'cancelled' && r.events.length === 4 && r.active === 0;
+      // optional: an Arabic page through the app's own OCR worker (LI_OCR_SMOKE_PNG=<png>, LI_OCR_SMOKE_FIXTURE=<official fixture json whose lines must appear>); native Waraqa expected in the packaged build
+      if (process.env.LI_OCR_SMOKE_PNG) {
+        const png = fs.readFileSync(process.env.LI_OCR_SMOKE_PNG), t0 = Date.now();
+        const o = await ocrCall({ kind: 'page', image: 'data:image/png;base64,' + png.toString('base64'), lang: '' });
+        const want = JSON.parse(fs.readFileSync(process.env.LI_OCR_SMOKE_FIXTURE, 'utf8')).lines.map((l) => String(l.text).replace(/\s+/g, ' ')), got = String(o.text || '').replace(/\s+/g, ' ');
+        r.ocr = { kind: o.kind, engine: o.engine, impl: o.impl, ms: Date.now() - t0, wordsFound: want.filter((w) => got.includes(w)).length, wordsWanted: want.length, backup: !!o.backup };
+        r.ok = r.ok && o.kind === 'ok' && o.engine === 'Waraqa' && o.impl === 'native' && r.ocr.wordsFound >= Math.floor(want.length * 0.9);
+      }
       done(r);
     } catch (e) { done({ ok: false, error: String((e && e.stack) || e) }); }
   });

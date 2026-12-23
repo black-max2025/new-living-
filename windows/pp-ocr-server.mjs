@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import * as C from './pp-core.mjs';
 const require = createRequire(import.meta.url);
 
@@ -35,8 +35,18 @@ function decodePng(buf) {
 }
 
 // Waraqa (Arabic OCR, official waraqa-rs v1 pipeline in JS): loaded on first use from spec.waraqa.dir; any failure makes the shared reader fall back to Paddle Arabic and tell the person (pendingNotice).
-let wq = null, pendingNotice = null;
+let wq = null, pendingNotice = null, nativeWq = null, nativeBad = false;
 const waraqa = spec.waraqa && spec.waraqa.dir ? { page: async (img) => {
+  // native first (official waraqa-rs in the Rust sidecar); on any problem the JavaScript reader below does the page (rollback path)
+  if (spec.waraqa.native && !nativeBad) {
+    try {
+      if (!nativeWq) nativeWq = (await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), 'waraqa-native.mjs')).href)).makeNativeWaraqa({ ...spec.waraqa.native, threads: spec.threads || 2 });
+      const r = await nativeWq.page(img); r.impl = 'native'; return r;
+    } catch (e) {
+      nativeBad = true; try { nativeWq && nativeWq.stop(); } catch (x) { /* ignore */ }
+      try { console.warn('OCR: native Waraqa failed, using the JavaScript reader: ' + String((e && e.message) || e).slice(0, 200)); } catch (x) { /* no console */ }
+    }
+  }
   if (!wq) {
     const dir = spec.waraqa.dir, M = await import(pathToFileURL(path.join(dir, 'waraqa-engine.mjs')).href), o = getOrt();
     wq = M.makeWaraqaEngine({
@@ -46,7 +56,7 @@ const waraqa = spec.waraqa && spec.waraqa.dir ? { page: async (img) => {
       sha256: async (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
     });
   }
-  return wq.page(img);
+  const r = await wq.page(img); r.impl = 'js'; return r;
 } } : null;
 // Paddle's downloaded files are needed only for Latin text and for the Arabic fallback: say so clearly when they are not there
 function needPaddle() {

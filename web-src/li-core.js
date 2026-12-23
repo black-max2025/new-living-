@@ -20,6 +20,10 @@
     info: function () { return call('info'); },
     ortProbe: function () { return call('ortProbe'); },
     activeJobs: function () { return call('activeJobs').then(function (r) { return r.count; }); },
+    /* Native Waraqa (official waraqa-rs). Windows: through the main process (sidecar); Android: Kotlin plugin.
+       Android has no binary channel: one lossless PNG per page travels as base64 (bounded, read at once). */
+    waraqaPage: function (pngBase64) { var p = plugin(); return p ? p.waraqaPage({ png: pngBase64 }) : Promise.reject(new Error('Native Waraqa is not available here')); },
+    waraqaClose: function () { var p = plugin(); return p ? p.waraqaClose({}) : Promise.resolve({ closed: true }); },
     cancel: function (id) { return call('cancel', { id: id }).then(function (r) { return r.cancelled; }); },
     /* onEvent({id, step, total, state}); resolves with "done" or "cancelled" */
     selfTest: function (opts, onEvent) {

@@ -90,7 +90,7 @@ async function page(dataUrl, lang, rows) {
   if (s.pp) {
     const png = Buffer.from(String(dataUrl).replace(/^data:[^,]*,/, ''), 'base64');
     const j = await s.work(async () => { const r = await fetch('http://127.0.0.1:' + s.port + '/ocr?lang=' + encodeURIComponent(lang || 'auto'), { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: png }); if (!r.ok) throw new Error('reader http ' + r.status + ' ' + (await r.text()).slice(0, 120)); return r.json(); });
-    s.lastInfo = { script: j.script, lines: j.lines, ms: j.ms, engine: j.engine === 'waraqa' ? 'Waraqa' : 'PaddleOCR', paddleSkipped: !!j.paddleSkipped, backup: !!j.waraqaFailed };
+    s.lastInfo = { script: j.script, lines: j.lines, ms: j.ms, engine: j.engine === 'waraqa' ? 'Waraqa' : 'PaddleOCR', paddleSkipped: !!j.paddleSkipped, backup: !!j.waraqaFailed, impl: j.engine === 'waraqa' ? (j.impl || 'js') : '' };
     if (j.notice) post({ kind: 'notice', text: JSON.stringify(j.notice) }); // Waraqa failed: the page was read with Paddle Arabic and the person is told
     if (rows) return JSON.stringify({ w: j.w, h: j.h, rows: j.rows || [], script: j.script }); // line boxes, for the text layer of scanned PDFs
     return String(j.md || '').trim();
@@ -118,5 +118,5 @@ parentPort.on('message', (m) => {
   if (m.kind === 'stop') { const w = stopAll(); Promise.resolve(w).catch(() => {}).then(() => post({ kind: 'stopped', id: m.id })); return; }
   if (m.kind === 'paddle') return queue(m, () => fetchPaddle(), () => post({ kind: 'ok', id: m.id }));
   if (m.kind === 'prep') return queue(m, () => begin(), () => post({ kind: 'ok', id: m.id }));
-  if (m.kind === 'page') { let info = null; queue(m, () => page(m.image, m.lang, !!m.rows).then((t) => { info = srv && srv.pp ? srv.lastInfo : null; return t; }), (t) => post(Object.assign({ kind: 'ok', id: m.id, text: t }, info ? { engine: info.engine, paddleSkipped: info.paddleSkipped, backup: info.backup } : {}))); }
+  if (m.kind === 'page') { let info = null; queue(m, () => page(m.image, m.lang, !!m.rows).then((t) => { info = srv && srv.pp ? srv.lastInfo : null; return t; }), (t) => post(Object.assign({ kind: 'ok', id: m.id, text: t }, info ? { engine: info.engine, paddleSkipped: info.paddleSkipped, backup: info.backup, impl: info.impl } : {}))); }
 });

@@ -15,4 +15,10 @@ object LiCoreNative {
     @JvmStatic external fun cancel(id: String): Boolean
     @JvmStatic external fun cancelAll()
     @JvmStatic external fun activeJobs(): Int
+
+    // Waraqa (official waraqa-rs). Blocking: call from a background thread.
+    @JvmStatic external fun waraqaLoad(modelsDir: String, ortLibrary: String, threads: Int): String
+    @JvmStatic external fun waraqaRead(png: ByteArray): String
+    @JvmStatic external fun waraqaClose()
+    @JvmStatic external fun waraqaLoaded(): Boolean
 }

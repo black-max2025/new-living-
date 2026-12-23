@@ -5,12 +5,48 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import android.util.Base64
+import java.io.File
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 
 /** Capacitor face of the Rust core (API v1). Events: "progress" {id, step, total, state}. */
 @CapacitorPlugin(name = "LiCore")
 class LiCorePlugin : Plugin() {
     private val workers = Executors.newFixedThreadPool(2)
+
+    // Waraqa runs one page at a time on its own thread; the models are released after a quiet period (phones have little memory).
+    private val waraqaThread = Executors.newSingleThreadScheduledExecutor()
+    private var idleClose: ScheduledFuture<*>? = null
+    private val maxPageBytes = 16 * 1024 * 1024
+    private val modelNames = listOf("lines.onnx", "v1.onnx")
+
+    /** The model files ship inside the APK (web assets); they are copied once to app storage because native code reads real files. */
+    private fun modelsDir(): File {
+        val dir = File(context.filesDir, "li-waraqa").apply { mkdirs() }
+        val installed = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        for (name in modelNames) {
+            val target = File(dir, name)
+            if (target.exists() && target.lastModified() >= installed) continue // already copied by this version of the app
+            val part = File(dir, "$name.part")
+            context.assets.open("public/waraqa/models/$name").use { input -> part.outputStream().use { input.copyTo(it) } }
+            if (!part.renameTo(target)) { part.delete(); throw java.io.IOException("cannot store $name") }
+        }
+        return dir
+    }
+
+    private fun scheduleIdleClose() {
+        idleClose?.cancel(false)
+        idleClose = waraqaThread.schedule({ LiCoreNative.waraqaClose() }, 30, TimeUnit.SECONDS)
+    }
+
+    private fun onWaraqa(call: PluginCall, work: () -> JSObject) {
+        waraqaThread.execute {
+            idleClose?.cancel(false)
+            try { reply(call, work) } finally { scheduleIdleClose() }
+        }
+    }
 
     private fun reply(call: PluginCall, work: () -> JSObject) {
         if (!LiCoreNative.available) {
@@ -57,6 +93,29 @@ class LiCorePlugin : Plugin() {
         }
     }
 
+    /** Verifies the model files (size + SHA-256 inside the Rust crate) and loads Waraqa. */
+    @PluginMethod
+    fun waraqaLoad(call: PluginCall) = onWaraqa(call) {
+        val threads = call.getInt("threads", 2)!!
+        JSObject(LiCoreNative.waraqaLoad(modelsDir().absolutePath, "libonnxruntime.so", threads))
+    }
+
+    /** `png`: one page as a lossless PNG, base64 (Capacitor 6 has no binary channel). Bounded and read at once, page by page. */
+    @PluginMethod
+    fun waraqaPage(call: PluginCall) = onWaraqa(call) {
+        val text = call.getString("png") ?: throw IllegalArgumentException("png is required")
+        if (text.length > maxPageBytes / 3 * 4 + 8) throw IllegalArgumentException("page image too large")
+        val bytes = Base64.decode(text, Base64.NO_WRAP)
+        if (!LiCoreNative.waraqaLoaded()) LiCoreNative.waraqaLoad(modelsDir().absolutePath, "libonnxruntime.so", call.getInt("threads", 2)!!)
+        JSObject(LiCoreNative.waraqaRead(bytes))
+    }
+
+    @PluginMethod
+    fun waraqaClose(call: PluginCall) = onWaraqa(call) {
+        LiCoreNative.waraqaClose()
+        JSObject().put("closed", true)
+    }
+
     @PluginMethod
     fun cancel(call: PluginCall) = reply(call) { JSObject().put("cancelled", LiCoreNative.cancel(call.getString("id", "")!!)) }
 
@@ -65,6 +124,8 @@ class LiCorePlugin : Plugin() {
 
     override fun handleOnDestroy() {
         if (LiCoreNative.available) LiCoreNative.cancelAll()
+        if (LiCoreNative.available) LiCoreNative.waraqaClose()
+        waraqaThread.shutdown()
         workers.shutdown()
     }
 }

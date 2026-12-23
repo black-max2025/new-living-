@@ -24,8 +24,9 @@ for (const n of ['modern_clean', 'two_columns']) {
   const r = await call({ kind: 'page', image: image(n), lang: '' });
   const want = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'waraqa-tests', 'fixtures', 'rust-v1-' + n + '.json'))).lines.map((l) => l.text);
   const got = String(r.text || '').replace(/\s+/g, ' '), hit = want.filter((l) => got.includes(l.replace(/\s+/g, ' '))).length;
-  console.log(`page ${n}: kind=${r.kind} engine=${r.engine} paddleSkipped=${r.paddleSkipped} lines=${hit}/${want.length}` + (r.kind === 'ok' ? '' : ' ' + r.text));
+  console.log(`page ${n}: kind=${r.kind} engine=${r.engine} impl=${r.impl} paddleSkipped=${r.paddleSkipped} lines=${hit}/${want.length}` + (r.kind === 'ok' ? '' : ' ' + r.text));
   ok(r.kind === 'ok' && r.engine === 'Waraqa' && hit >= want.length * 0.9, `${n}: read by Waraqa, matches the official output`);
+  if (process.env.LI_EXPECT_NATIVE) ok(r.impl === 'native', `${n}: read by the native (Rust sidecar) reader`);
 }
 ok(downloads.length === 0 && !files(cache).some((f) => /ppocr.*\.onnx$/.test(f)), 'nothing was downloaded (no Paddle model on disk)');
 const lat = await call({ kind: 'page', image: image('modern_clean'), lang: 'latin' });

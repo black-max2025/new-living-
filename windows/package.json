@@ -43,6 +43,7 @@
       "ai-registry.mjs",
       "pp-core.mjs",
       "pp-ocr-server.mjs",
+      "waraqa-native.mjs",
       "smoke-extra.js",
       "smoke-pp.js",
       "pp-testdata.js",

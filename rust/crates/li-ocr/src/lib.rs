@@ -1,8 +1,17 @@
-//! Image and OCR Core. Phase 1: only checks that the native ONNX Runtime can be loaded and offers
-//! the API level waraqa-rs needs. No model is loaded and no page is read yet (Phase 2).
+//! Image and OCR Core. Phase 2: the official `waraqa` crate (v0.1.1, Apache-2.0) behind a small,
+//! versioned interface. Nothing of its pipeline is re-implemented here.
+//!
+//! The ONNX Runtime used is always the one the caller names (1.31.x shared library, loaded by full
+//! path or, on Android, by soname from the app's own libraries).
+
+mod memory;
+mod reader;
 
 use std::ffi::{c_char, c_void, CStr};
 use std::path::Path;
+
+pub use memory::peak_rss_bytes;
+pub use reader::{close, is_loaded, load, read_encoded, read_raw, Loaded};
 
 pub const MODULE: &str = "ocr";
 /// `ort` in waraqa-rs v0.1.1 is built with the `api-31` feature.
@@ -28,8 +37,7 @@ impl OrtInfo {
     }
 }
 
-/// Loads ONNX Runtime from `path` (a full path on Windows, so a system copy is never picked up;
-/// the soname `libonnxruntime.so` on Android, resolved inside the app) and asks for its version.
+/// Loads ONNX Runtime from `path` and asks for its version and for API level 31.
 /// The library stays loaded for the life of the process.
 pub fn probe(path: &Path) -> Result<OrtInfo, String> {
     // SAFETY: the symbol and the layout of OrtApiBase are part of ONNX Runtime's stable C ABI.
@@ -43,7 +51,6 @@ pub fn probe(path: &Path) -> Result<OrtInfo, String> {
             return Err("OrtGetApiBase returned null".into());
         }
         let version = CStr::from_ptr(((*base).get_version_string)()).to_string_lossy().into_owned();
-        // Asking for a newer API than the library has returns null (and prints a warning).
         let has_required_api = !((*base).get_api)(REQUIRED_API).is_null();
         std::mem::forget(lib);
         Ok(OrtInfo { version, has_required_api })

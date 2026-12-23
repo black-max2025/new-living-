@@ -15,11 +15,17 @@ android {
         versionCode 22
         versionName "2.2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // -PliAbi=arm64-v8a builds an APK with one ABI (used only to run the ARM64 libraries under emulator translation). Normal builds keep all four.
+        if (project.hasProperty('liAbi')) { ndk { abiFilters project.property('liAbi') } }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+    sourceSets {
+        // Test pages and the official waraqa-rs reference outputs (androidTest only: nothing of this ships in the app)
+        androidTest.assets.srcDirs = ['../../scripts/ocr-eval/pages/raw', '../../scripts/waraqa-tests/fixtures', '../../scripts/ocr-eval/pages26']
     }
     signingConfigs {
         release {

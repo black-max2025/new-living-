@@ -89,6 +89,20 @@ export function bundledWaraqa() {
     return fileOk(path.join(d, 'waraqa-engine.mjs')) && fileOk(path.join(d, 'models', 'lines.onnx')) && fileOk(path.join(d, 'models', 'v1.onnx')) ? { dir: d } : null;
   } catch (e) { return null; }
 }
+// Native Waraqa (official waraqa-rs in the Rust sidecar, ONNX Runtime 1.31): only when the sidecar, its runtime and the models are all there.
+// LI_WARAQA_IMPL=js or a file named waraqa-impl-js in the cache folder switches back to the JavaScript reader (temporary rollback path).
+export function bundledNativeWaraqa(cache) {
+  try {
+    if (process.env.LI_WARAQA_IMPL === 'js' || (cache && fileOk(path.join(cache, 'waraqa-impl-js')))) return null;
+    const here = path.dirname(fileURLToPath(import.meta.url)), win = process.platform === 'win32';
+    const dirs = [path.join(process.resourcesPath || '', 'rust'), path.join(here, 'native', 'rust')];
+    for (const d of dirs) {
+      const exe = path.join(d, win ? 'li-ocr-sidecar.exe' : 'li-ocr-sidecar'), ort = path.join(d, 'ort', win ? 'onnxruntime.dll' : 'libonnxruntime.so.1'), models = path.join(here, 'app', 'waraqa', 'models');
+      if (fileOk(exe) && fileOk(ort) && fileOk(path.join(models, 'lines.onnx')) && fileOk(path.join(models, 'v1.onnx'))) return { exe, ort, models };
+    }
+  } catch (e) { /* not available */ }
+  return null;
+}
 export function ppSpec(cache, m, threads) {
   const d = llamaDir(cache), f = (n) => path.join(d, n);
   const sp = { threads: Math.max(1, threads || 2), pipelines: {
@@ -102,7 +116,7 @@ export function ppSpec(cache, m, threads) {
     const old = JSON.parse(JSON.stringify(sp)), b = bundledArabic(), A = sp.pipelines.arabic; A.rec = b.rec; A.recYml = b.recYml; sp.fallback = old;
   }
   // Arabic goes to Waraqa first (Paddle Arabic above is then only the fallback when Waraqa fails). A recognizer the person added by hand for Arabic keeps priority: Waraqa is off then.
-  if (m && m.custom && m.script === 'arabic') sp.waraqa = false; else { const w = bundledWaraqa(); if (w) sp.waraqa = { dir: w.dir }; }
+  if (m && m.custom && m.script === 'arabic') sp.waraqa = false; else { const w = bundledWaraqa(); if (w) { sp.waraqa = { dir: w.dir }; const n = bundledNativeWaraqa(cache); if (n) sp.waraqa.native = n; } }
   return sp;
 }
 export function have(cache, m) {

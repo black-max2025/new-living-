@@ -1,6 +1,6 @@
 name: Branch CI (tests, Rust core, Android and Windows builds)
 # One cycle per push to the feature branch. A push publishes nothing: builds are 3-day artifacts.
-# Only a manual run (workflow_dispatch) uploads to a test pre-release (waraqa-test-<commit>), never to an official release.
+# Only a manual run (workflow_dispatch) or a commit message containing '[publish]' uploads to a test pre-release (waraqa-test-<commit>), never to an official release.
 on:
   workflow_dispatch:
   push:
@@ -118,21 +118,32 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Libraries load on Android 7.0 (API 24, the new minimum)
+      - name: Libraries load and native Waraqa runs on Android 7.0 (API 24, the new minimum)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 24
           arch: x86_64
           disk-size: 4096M
-          script: cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.livingideas.library.core.LiCoreInstrumentedTest
-      - name: Page to Rust and back inside the app (API 34)
+          ram-size: 3072M
+          script: |
+            adb logcat -c
+            cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.package=com.livingideas.library.core || touch /tmp/wq-failed
+            adb logcat -d -s LiWaraqa:I | sed 's/^/API24 /' | tee -a "$GITHUB_STEP_SUMMARY"
+            test ! -f /tmp/wq-failed
+      - name: Page to Rust and back inside the app, and native Waraqa vs the official output (API 34)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           disk-size: 4096M
-          script: cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.livingideas.library.core.LiCoreInstrumentedTest
+          ram-size: 3072M
+          script: |
+            rm -f /tmp/wq-failed
+            adb logcat -c
+            cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.package=com.livingideas.library.core || touch /tmp/wq-failed
+            adb logcat -d -s LiWaraqa:I | sed 's/^/API34 /' | tee -a "$GITHUB_STEP_SUMMARY"
+            test ! -f /tmp/wq-failed
       - name: Keep the debug APK for device testing (3 days)
         continue-on-error: true
         uses: actions/upload-artifact@v4
@@ -141,13 +152,28 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 3
       - name: Upload the APK to this commit's test pre-release (does not use artifact storage)
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish]') }}
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           TAG=waraqa-test-${GITHUB_SHA::7}
           cp "$(ls android/app/build/outputs/apk/debug/*.apk | head -1)" "Living-Ideas-waraqa-${GITHUB_SHA::7}-debug.apk"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false --title "Waraqa test build ${GITHUB_SHA::7}" --notes "Test build of feature/waraqa-arabic-ocr. Not an official release. The APK is debug-signed." || gh release view "$TAG" >/dev/null
           gh release upload "$TAG" Living-Ideas-waraqa-*-debug.apk --clobber
+      - name: ARM64 libraries under emulator translation (best effort, NOT real ARM64 hardware)
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disk-size: 4096M
+          ram-size: 3072M
+          script: |
+            rm -f /tmp/wq-failed
+            adb logcat -c
+            cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -PliAbi=arm64-v8a -Pandroid.testInstrumentationRunnerArguments.class=com.livingideas.library.core.WaraqaNativeInstrumentedTest -Pandroid.testInstrumentationRunnerArguments.wqPages=classical_clean || touch /tmp/wq-failed
+            adb logcat -d -s LiWaraqa:I | sed 's/^/ARM64-translated /' | tee -a "$GITHUB_STEP_SUMMARY"
+            test ! -f /tmp/wq-failed
   windows:
     needs: verify
     if: ${{ !cancelled() && needs.verify.result != 'failure' }}
@@ -198,7 +224,19 @@ jobs:
           set -o pipefail
           node scripts/build-rust.mjs windows 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           export LI_ORT_LIB="$(cygpath -w "$PWD/windows/native/rust/ort/onnxruntime.dll")"
+          export LI_WARAQA_MODELS="$(cygpath -w "$PWD/web-src/waraqa/models")" LI_WARAQA_PAGES="$(cygpath -w "$PWD/scripts/ocr-eval/pages/raw")" LI_WARAQA_FIXTURES="$(cygpath -w "$PWD/scripts/waraqa-tests/fixtures")"
           (cd rust && cargo clippy --release --locked --all-targets -- -D warnings && cargo test --release --locked)
+      - name: Native Waraqa through the sidecar (official crate, ONNX Runtime 1.31) vs the JavaScript port (onnxruntime-node 1.21) side by side
+        shell: bash
+        run: |
+          set -o pipefail
+          PAGES="scripts/ocr-eval/pages/raw$( [ -d scripts/ocr-eval/pages26 ] && echo ";scripts/ocr-eval/pages26" )" node scripts/waraqa-native-compare.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Windows reading path again with the sidecar present, native Waraqa required
+        shell: bash
+        env: { LI_EXPECT_NATIVE: '1' }
+        run: |
+          set -o pipefail
+          node scripts/test-waraqa-windows.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - shell: bash
         run: gcc -O2 -municode -o windows/native/li-runner.exe windows/native/li-runner.c -lpsapi -lwinmm
       - name: Build installer
@@ -216,6 +254,7 @@ jobs:
         timeout-minutes: 5
         run: |
           export LI_CORE_SMOKE="$(cygpath -w "$PWD/core-smoke.json")"
+          export LI_OCR_SMOKE_PNG="$(cygpath -w "$PWD/scripts/ocr-eval/pages/raw/modern_clean.png")" LI_OCR_SMOKE_FIXTURE="$(cygpath -w "$PWD/scripts/waraqa-tests/fixtures/rust-v1-modern_clean.json")"
           code=0; "./windows/dist/win-unpacked/Living Ideas.exe" || code=$?
           cat core-smoke.json | tee -a "$GITHUB_STEP_SUMMARY"; echo
           test "$code" = 0 && grep -q '"ok":true' core-smoke.json
@@ -227,7 +266,7 @@ jobs:
           path: windows/dist/Living-Ideas-Setup-*.exe
           retention-days: 3
       - name: Upload the installers to this commit's test pre-release
-        if: github.event_name == 'workflow_dispatch'
+        if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish]') }}
         shell: bash
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |

@@ -92,3 +92,42 @@ pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_cancelAll<
 pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_activeJobs<'l>(_env: JNIEnv<'l>, _class: JClass<'l>) -> jint {
     jobs().active() as jint
 }
+
+// ---- Waraqa (phase 2). Blocking: call from a background thread.
+
+#[no_mangle]
+pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_waraqaLoad<'l>(
+    mut env: JNIEnv<'l>,
+    _class: JClass<'l>,
+    models_dir: JString<'l>,
+    ort_library: JString<'l>,
+    threads: jint,
+) -> jstring {
+    guard(&mut env, |env| {
+        let (dir, lib) = (text(env, &models_dir)?, text(env, &ort_library)?);
+        li_core::ocr::load(Path::new(&dir), Path::new(&lib), threads.max(1) as usize).map(|l| l.json)
+    })
+}
+
+/// `png` is a lossless PNG of the page.
+#[no_mangle]
+pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_waraqaRead<'l>(
+    mut env: JNIEnv<'l>,
+    _class: JClass<'l>,
+    png: jni::objects::JByteArray<'l>,
+) -> jstring {
+    guard(&mut env, |env| {
+        let bytes = env.convert_byte_array(&png).map_err(|e| e.to_string())?;
+        li_core::ocr::read_encoded(&bytes)
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_waraqaClose<'l>(_env: JNIEnv<'l>, _class: JClass<'l>) {
+    li_core::ocr::close();
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_waraqaLoaded<'l>(_env: JNIEnv<'l>, _class: JClass<'l>) -> jboolean {
+    li_core::ocr::is_loaded().into()
+}
