@@ -48,7 +48,9 @@ class WaraqaNativeInstrumentedTest {
             assertEquals("$name: line count", w.length(), g.length())
             for (i in 0 until g.length()) {
                 assertEquals("$name line $i text", w.getJSONObject(i).getString("text"), g.getJSONObject(i).getString("text"))
-                assertEquals("$name line $i box", w.getJSONObject(i).getJSONObject("bounds").toString(), g.getJSONObject(i).getJSONObject("bounds").toString())
+                for (k in listOf("x0", "y0", "x1", "y1")) {
+                    assertEquals("$name line $i $k", w.getJSONObject(i).getJSONObject("bounds").getDouble(k), g.getJSONObject(i).getJSONObject("bounds").getDouble(k), 0.0)
+                }
             }
             Log.i("LiWaraqa", "page $name lines=${g.length()} ms=${got.getLong("ms")} peakRssMB=${got.getLong("peakRssBytes") / 1048576} abi=${Build.SUPPORTED_ABIS[0]}")
         }
