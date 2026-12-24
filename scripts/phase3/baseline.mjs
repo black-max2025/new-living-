@@ -28,6 +28,7 @@ const analyze = ([html, bookId]) => {
   const imgs = q('img'), srcs = imgs.map(i => i.getAttribute('src') || '');
   const all = q('*'), on = all.reduce((n, e) => n + [...e.attributes].filter(x => /^on/i.test(x.name)).length, 0);
   const rem = [...html.matchAll(/(?:src|href|action|data)=["'](https?:\/\/[^"']+)/gi)].map(m => m[1]);
+  const remoteLoads = [...q('img[src],source[src],script[src],iframe[src],embed[src],video[src],audio[src],input[src]').map(e => e.getAttribute('src')), ...q('link[href]').map(e => e.getAttribute('href')), ...q('object[data]').map(e => e.getAttribute('data')), ...q('form[action]').map(e => e.getAttribute('action'))].filter(u => /^(https?:)?\/\//i.test(u || '')).length + (/url\(\s*["']?https?:/i.test(html) ? 1 : 0);
   const tocEls = q('#toc,.bk-toc,nav,#toc-list'), tocLinks = tocEls.flatMap(e => [...e.querySelectorAll('a[href^="#"]')]);
   const dirs = {}; q('[dir]').forEach(e => { const v = e.getAttribute('dir'); dirs[v] = (dirs[v] || 0) + 1 }); const langs = {}; q('[lang]').forEach(e => { const v = e.getAttribute('lang'); langs[v] = (langs[v] || 0) + 1 });
   const cnt = s => q(s).length, styleTxt = q('style').map(s => s.textContent).join('\n');
@@ -43,7 +44,7 @@ const analyze = ([html, bookId]) => {
     notesCandidates: { sup: cnt('sup'), noterefHref: cnt('a[href^="#"][epub\\:type],a[href^="#"].noteref'), footnoteIds: q('[id]').filter(e => /note|fn|footnote|endnote|bookmark/i.test(e.id)).length, aside: cnt('aside') },
     poem: { classPoem: cnt('[class*=poem],[class*=stanza],[class*=verse]'), brCount: cnt('br') },
     fmt: { b: cnt('b,strong'), i: cnt('i,em'), u: cnt('u'), s: cnt('s,del,strike'), sup: cnt('sup'), sub: cnt('sub'), mark: cnt('mark'), color: cnt('[style*="color"],font[color]'), fontFamily: cnt('[style*="font-family"]'), fontSize: cnt('[style*="font-size"]'), code: cnt('code') },
-    unsafe: { styleTags: cnt('style'), styleAttrs: cnt('[style]'), classAttrs: cnt('[class]'), script: cnt('script'), onAttrs: on, iframe: cnt('iframe'), object: cnt('object'), embed: cnt('embed'), form: cnt('form,input,button,textarea,select'), metaRefresh: cnt('meta[http-equiv]'), jsHref: hrefs.filter(h => /^\s*javascript:/i.test(h)).length, dataHtmlHref: hrefs.filter(h => /^\s*data:text\/html/i.test(h)).length, linkRel: cnt('link'), remoteRefs: rem.length, remoteSamples: rem.slice(0, 5), cssImport: /@import/i.test(styleTxt), cssRemoteUrl: /url\(\s*["']?https?:/i.test(styleTxt), positionFixed: /position\s*:\s*fixed/i.test(html) },
+    unsafe: { styleTags: cnt('style'), styleAttrs: cnt('[style]'), classAttrs: cnt('[class]'), script: cnt('script'), onAttrs: on, iframe: cnt('iframe'), object: cnt('object'), embed: cnt('embed'), form: cnt('form,input,button,textarea,select'), metaRefresh: cnt('meta[http-equiv]'), jsHref: hrefs.filter(h => /^\s*javascript:/i.test(h)).length, dataHtmlHref: hrefs.filter(h => /^\s*data:text\/html/i.test(h)).length, linkRel: cnt('link'), remoteRefs: rem.length, remoteLoads, remoteSamples: rem.slice(0, 5), cssImport: /@import/i.test(styleTxt), cssRemoteUrl: /url\(\s*["']?https?:/i.test(styleTxt), positionFixed: /position\s*:\s*fixed/i.test(html) },
     toc: { tocId: !!d.querySelector('#toc'), bkToc: !!d.querySelector('.bk-toc'), navEls: cnt('nav'), tocListId: !!d.querySelector('#toc-list'), tocLinks: tocLinks.length, tocLinksBroken: tocLinks.filter(l => !ids.has(decodeURIComponent(l.getAttribute('href').slice(1)))).length },
     dir: dirs, lang: langs, rootDir: d.documentElement.getAttribute('dir'), bodyDir: d.body.getAttribute('dir'), mainBk: !!d.querySelector('main.bk'), liOrigData: !!d.querySelector('#li-orig-data,[id*=li-orig-data]'),
     cssPreserved: { pubmarkInStyle: /pubmark/.test(styleTxt), pubmarkInClass: cnt('.pubmark') }, dataPageOrder: imgs.map(i => i.getAttribute('data-page')).filter(Boolean)
@@ -54,7 +55,9 @@ async function run(fx, askOcr) {
   const buf = fs.readFileSync(path.join(FX, fx.file)), ctx = await br.newContext({ viewport: { width: 900, height: 1100 } }), pg = await ctx.newPage(), res = { id: fx.id, file: fx.file, label: fx.label, askOcr, bytesIn: buf.length };
   const errs = [], logs = []; pg.on('pageerror', e => errs.push('pageerror: ' + String(e).slice(0, 300))); pg.on('crash', () => errs.push('crash')); pg.on('console', m => { if (m.type() === 'error') logs.push(m.text().slice(0, 200)) });
   await pg.addInitScript(ask => { window.LiNative = { speakBatch() {}, ttsCmd() {}, translate() {}, keepAlive() {}, audioSession() {}, online() { return false }, packs() {}, packGet() {}, packDel() {}, sleepTimer() {}, sleepLeft() { return 0 } }; window.__toasts = []; }, askOcr);
+  if (NATIVE) await pg.exposeFunction('__liDocCli', docCli);
   await pg.goto(base); await pg.waitForFunction(() => window.api && typeof window.api.addFile === 'function', null, { timeout: 20000 }); await pg.waitForTimeout(400);
+  if (NATIVE) await pg.evaluate(() => { window.LiCore = { available: () => true, doc: req => window.__liDocCli(JSON.stringify(req)).then(JSON.parse) }; });
   await pg.evaluate(ask => { window.__liImportOpts = () => Promise.resolve({ mode: 'html', tr: '' }); window.__liAsk = () => Promise.resolve(ask); window.api.onToast(m => window.__toasts.push(String(m))); window.__heap = 0; window.__hs = setInterval(() => { const m = performance.memory && performance.memory.usedJSHeapSize; if (m > window.__heap) window.__heap = m }, 20) }, askOcr);
   const heap0 = await pg.evaluate(() => performance.memory.usedJSHeapSize);
   const b64 = buf.toString('base64'); const t0 = Date.now();
@@ -66,7 +69,7 @@ async function run(fx, askOcr) {
     return { ms, thrown, book: nb[0] ? { id: nb[0].id, title: nb[0].title, format: nb[0].format, orig: nb[0].orig, keys: Object.keys(nb[0]), cover: !!nb[0].cover, author: nb[0].author || null } : null, nBooks: nb.length, toasts: window.__toasts.slice(), heapMax: window.__heap };
   }, [b64, fx.file]), new Promise(r => setTimeout(() => r({ timeout: true }), 120000))]);
   Object.assign(res, imp); res.wallMs = Date.now() - t0; res.heapStartMB = +(heap0 / 1048576).toFixed(1); res.heapPeakMB = imp.heapMax ? +(imp.heapMax / 1048576).toFixed(1) : null; delete res.heapMax;
-  res.errors = errs.concat(logs.slice(0, 5));
+  res.errors = errs.concat(logs.slice(0, 5)); res.impl = await pg.evaluate(() => window.__liLastImpl || 'js'); res.epubReport = await pg.evaluate(() => window.__liLastEpubReport || null);
   if (res.book) {
     const html = await pg.evaluate(async id => { try { const h = await window.api.bookHtml(id); return typeof h === 'string' ? h : (h && h.html) || '' } catch (e) { return '' } }, res.book.id);
     res.htmlSha = sha(html); res.metrics = await pg.evaluate(analyze, [html, res.book.id]); res.outputHtml = html.length > 0;
@@ -83,13 +86,16 @@ async function run(fx, askOcr) {
     if (SHOTS && res.metrics.textLen > 0 && !res.metrics.imgDataPage) {
       try {
                 const shot = await pg.evaluate(async id => { const l = await window.api.state(), b = l.books.find(x => x.id === id), s = await window.api.frameSrc(b); return s }, res.book.id);
-        if (shot && (shot.srcdoc != null || shot.src)) { await pg.evaluate(s => { document.body.innerHTML = ''; window.__hs && clearInterval(window.__hs); const f = document.createElement('iframe'); f.id = 'shotf'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms'); f.style.cssText = 'width:880px;height:1080px;border:0;background:#fff'; if (s.srcdoc != null) f.srcdoc = s.srcdoc; else f.src = s.src; document.body.appendChild(f); window.__ran = false; window.addEventListener('message', e => { if (e.data && e.data.__ran) window.__ran = true }) }, shot); await pg.waitForTimeout(2500); res.scriptsRanInFrame = await pg.evaluate(() => { try { const w = document.getElementById('shotf').contentWindow; return { ran: !!w.__ran, title: w.document.title, sandboxAttr: document.getElementById('shotf').getAttribute('sandbox') } } catch (e) { return 'cross-origin' } }); await pg.screenshot({ path: path.join(OUT, fx.id + (askOcr ? '.ocr' : '') + '.jpg'), type: 'jpeg', quality: 55 }); res.screenshot = fx.id + (askOcr ? '.ocr' : '') + '.jpg' }
+        if (shot && (shot.srcdoc != null || shot.src)) { await pg.evaluate(s => { document.body.innerHTML = ''; window.__hs && clearInterval(window.__hs); const f = document.createElement('iframe'); f.id = 'shotf'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms'); f.style.cssText = 'width:880px;height:1080px;border:0;background:#fff'; if (s.srcdoc != null) f.srcdoc = s.srcdoc; else f.src = s.src; document.body.appendChild(f); window.__ran = false; window.addEventListener('message', e => { if (e.data && e.data.__ran) window.__ran = true }) }, shot); await pg.waitForTimeout(2500); res.readingReport = await pg.evaluate(() => window.__liLastReading || null); res.scriptsRanInFrame = await pg.evaluate(() => { try { const w = document.getElementById('shotf').contentWindow; return { ran: !!w.__ran, title: w.document.title, sandboxAttr: document.getElementById('shotf').getAttribute('sandbox') } } catch (e) { return 'cross-origin' } }); await pg.screenshot({ path: path.join(OUT, fx.id + (askOcr ? '.ocr' : '') + '.jpg'), type: 'jpeg', quality: 55 }); res.screenshot = fx.id + (askOcr ? '.ocr' : '') + '.jpg' }
       } catch (e) { res.screenshotError = String(e).slice(0, 200) }
     }
   }
   await ctx.close(); return res;
 }
 
+const NATIVE = process.env.LI_DOC === 'native', CLI = process.env.LI_DOC_BIN || path.join(W, 'rust/target/release/li-doc');
+const { spawn } = await import('child_process');
+const docCli = json => new Promise((ok, no) => { const c = spawn(CLI, [], { stdio: ['pipe', 'pipe', 'pipe'] }); let o = '', e = ''; c.stdout.on('data', d => o += d); c.stderr.on('data', d => e += d); c.on('close', code => code === 0 ? ok(o.trim()) : no(new Error(e || 'li-doc exit ' + code))); c.stdin.end(json) });
 const results = [];
 for (const fx of man.fixtures) {
   if (only && !only.includes(fx.id)) continue;

@@ -1,0 +1,8665 @@
+{
+ "generated": "2026-12-24T20:06:55.336Z",
+ "chrome": "158.0.8127.107",
+ "node": "v22.23.5",
+ "results": [
+  {
+   "id": "epub3-en",
+   "file": "epub3-en.epub",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 4434,
+   "ms": 386.40000000000873,
+   "thrown": null,
+   "book": {
+    "id": "b4c175f3b86ab",
+    "title": "Test Book epub3-en",
+    "format": "epub",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": true,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 390,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 6.5,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "impl": "native",
+   "epubReport": {
+    "chapters_skipped_empty": 0,
+    "css": {
+     "at_rules_dropped": [],
+     "declarations_dropped": 0,
+     "removed": {},
+     "rules_dropped": 0,
+     "rules_kept": 6
+    },
+    "css_groups": 1,
+    "fixed_layout": false,
+    "removed_risks": {
+     "remote-reference-candidates": 4
+    },
+    "toc_entries_in": 4,
+    "toc_entries_kept": 4
+   },
+   "htmlSha": "f775468fb8b15dc7cc18abdf30d1c835caab840961c4b575cfd9160a1efe2858",
+   "metrics": {
+    "bytes": 4198,
+    "textLen": 905,
+    "textHead": "ContentsChapter One TOC-ASecond Section TOC-BSub heading TOC-CChapter One TOC-DChapter One qxepub3eH1Reading is the first door to knowledge, and through it peop",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     "en",
+     "en",
+     "en",
+     "en"
+    ],
+    "chaptersDir": [
+     "ltr",
+     "ltr",
+     "ltr",
+     "ltr"
+    ],
+    "headings": {
+     "h1": 4,
+     "h2": 2,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 6
+    },
+    "p": 9,
+    "li": 8,
+    "ul": 1,
+    "ol": 2,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 1,
+    "figcaption": 1,
+    "svg": 0,
+    "links": {
+     "internal": 8,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 1,
+     "noterefHref": 1,
+     "footnoteIds": 0,
+     "aside": 1
+    },
+    "poem": {
+     "classPoem": 1,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 1,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 11,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 4,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 5,
+     "auto": 4
+    },
+    "lang": {
+     "en": 5
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": true,
+     "pubmarkInClass": 1
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 18,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book epub3-en",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "epub3-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "epub3-ar-mixed-section",
+   "file": "epub3-ar-mixed-section.epub",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 4703,
+   "ms": 64.60000000000582,
+   "thrown": null,
+   "book": {
+    "id": "be4fde8abb938",
+    "title": "كتاب الاختبار epub3-ar",
+    "format": "epub",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": true,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 73,
+   "heapStartMB": 4.2,
+   "heapPeakMB": 5.6,
+   "errors": [],
+   "impl": "native",
+   "epubReport": {
+    "chapters_skipped_empty": 0,
+    "css": {
+     "at_rules_dropped": [],
+     "declarations_dropped": 0,
+     "removed": {},
+     "rules_dropped": 0,
+     "rules_kept": 6
+    },
+    "css_groups": 1,
+    "fixed_layout": false,
+    "removed_risks": {
+     "remote-reference-candidates": 4
+    },
+    "toc_entries_in": 4,
+    "toc_entries_kept": 4
+   },
+   "htmlSha": "5e04d2f9ce48095d99d62a2fcd26a437d63fc144f51811eaa9cb99b40fd05816",
+   "metrics": {
+    "bytes": 4560,
+    "textLen": 838,
+    "textHead": "المحتوياتالفصل الأول TOC-Aالقسم الثاني TOC-Bفقرة فرعية TOC-CChapter One TOC-Dالفصل الأول qxepub3aH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف الإنسان ",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     "ar",
+     "ar",
+     "en",
+     "ar"
+    ],
+    "chaptersDir": [
+     "rtl",
+     "rtl",
+     "ltr",
+     "rtl"
+    ],
+    "headings": {
+     "h1": 4,
+     "h2": 2,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 6
+    },
+    "p": 9,
+    "li": 8,
+    "ul": 1,
+    "ol": 2,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 1,
+    "figcaption": 1,
+    "svg": 0,
+    "links": {
+     "internal": 8,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 1,
+     "noterefHref": 1,
+     "footnoteIds": 0,
+     "aside": 1
+    },
+    "poem": {
+     "classPoem": 1,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 1,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 11,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 4,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "rtl": 4,
+     "auto": 4,
+     "ltr": 1
+    },
+    "lang": {
+     "ar": 4,
+     "en": 1
+    },
+    "rootDir": "rtl",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": true,
+     "pubmarkInClass": 1
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 18,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار epub3-ar",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "epub3-ar-mixed-section.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "epub2-fr-ncx",
+   "file": "epub2-fr-ncx.epub",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 4596,
+   "ms": 28,
+   "thrown": null,
+   "book": {
+    "id": "bfe21821d3156",
+    "title": "Livre de test epub2-fr",
+    "format": "epub",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": true,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 31,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5.5,
+   "errors": [],
+   "impl": "native",
+   "epubReport": {
+    "chapters_skipped_empty": 0,
+    "css": {
+     "at_rules_dropped": [],
+     "declarations_dropped": 0,
+     "removed": {},
+     "rules_dropped": 0,
+     "rules_kept": 6
+    },
+    "css_groups": 1,
+    "fixed_layout": false,
+    "removed_risks": {
+     "remote-reference-candidates": 4
+    },
+    "toc_entries_in": 3,
+    "toc_entries_kept": 3
+   },
+   "htmlSha": "bd7b3eb6031c07e079162f52af8d7b71d6a855d1f605e2255902e13e2cdc9123",
+   "metrics": {
+    "bytes": 4213,
+    "textLen": 928,
+    "textHead": "ContentsChapitre premier TOC-ADeuxième partie TOC-BSous-titre TOC-CChapitre premier qxepub2fH1La lecture est la première porte vers la connaissance, été comme h",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     "fr",
+     "fr",
+     "es",
+     "fr"
+    ],
+    "chaptersDir": [
+     "ltr",
+     "ltr",
+     "ltr",
+     "ltr"
+    ],
+    "headings": {
+     "h1": 4,
+     "h2": 2,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 6
+    },
+    "p": 9,
+    "li": 7,
+    "ul": 1,
+    "ol": 2,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 1,
+    "figcaption": 1,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 1,
+     "noterefHref": 1,
+     "footnoteIds": 0,
+     "aside": 1
+    },
+    "poem": {
+     "classPoem": 1,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 1,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 10,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 3,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 5,
+     "auto": 3
+    },
+    "lang": {
+     "fr": 4,
+     "es": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": true,
+     "pubmarkInClass": 1
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 18,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Livre de test epub2-fr",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "epub2-fr-ncx.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "epub3-fixed-layout",
+   "file": "epub3-fixed-layout.epub",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 3083,
+   "ms": 45.79999999998836,
+   "thrown": null,
+   "book": {
+    "id": "b0ae4d6841f90",
+    "title": "Test Book epubfx",
+    "format": "epub",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": true,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 48,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.7,
+   "errors": [],
+   "impl": "native",
+   "epubReport": {
+    "chapters_skipped_empty": 0,
+    "css": {
+     "at_rules_dropped": [],
+     "declarations_dropped": 0,
+     "removed": {},
+     "rules_dropped": 0,
+     "rules_kept": 4
+    },
+    "css_groups": 2,
+    "fixed_layout": true,
+    "removed_risks": {
+     "remote-reference-candidates": 2
+    },
+    "toc_entries_in": 0,
+    "toc_entries_kept": 0
+   },
+   "htmlSha": "f3780b8f69ae2ff2bc25a755e5c924c235459794ca6d4c3c6a80e98f34b2a9ab",
+   "metrics": {
+    "bytes": 3441,
+    "textLen": 195,
+    "textHead": "Reading is the first door to knowledge, and through it people come to know the world qxepubfxFX1. Reading is the first door to knowledge, and through it people ",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     "en",
+     "en"
+    ],
+    "chaptersDir": [
+     "ltr",
+     "ltr"
+    ],
+    "headings": {
+     "h1": 0,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 0
+    },
+    "p": 0,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 2,
+    "imgDataUri": 2,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 4,
+     "classAttrs": 6,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 3
+    },
+    "lang": {
+     "en": 3
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 2,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book epubfx",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "epub3-fixed-layout.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "epub-hostile",
+   "file": "epub-hostile.epub",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1772,
+   "ms": 35.90000000002328,
+   "thrown": null,
+   "book": {
+    "id": "b2acb833adb45",
+    "title": "Hostile",
+    "format": "epub",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 42,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5.5,
+   "errors": [],
+   "impl": "native",
+   "epubReport": {
+    "chapters_skipped_empty": 0,
+    "css": {
+     "at_rules_dropped": [
+      "@import"
+     ],
+     "declarations_dropped": 2,
+     "removed": {
+      "css-url": 1,
+      "position-or-z-index": 1
+     },
+     "rules_dropped": 1,
+     "rules_kept": 1
+    },
+    "css_groups": 1,
+    "fixed_layout": false,
+    "removed_risks": {
+     "event-handler": 3,
+     "form": 1,
+     "iframe": 1,
+     "javascript-url": 1,
+     "object": 1,
+     "remote-reference-candidates": 6,
+     "script": 2,
+     "svg": 1
+    },
+    "toc_entries_in": 0,
+    "toc_entries_kept": 0
+   },
+   "htmlSha": "1c9c53d6689f6c3e8b42cf4e4b2a87313a34dd557c6ef422aca549b6e9aabbdf",
+   "metrics": {
+    "bytes": 1131,
+    "textLen": 52,
+    "textHead": "Hostile qxhost1Text qxhost2 js link extcover qxhost3",
+    "chapters": 1,
+    "chapterIds": [
+     "ch1"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     "en"
+    ],
+    "chaptersDir": [
+     "ltr"
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 1
+    },
+    "p": 2,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 1,
+     "classAttrs": 1,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.invalid/x"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 2
+    },
+    "lang": {
+     "en": 2
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 3,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Hostile",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "epub-hostile.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "epub-zip-slip-names",
+   "file": "epub-zip-slip-names.epub",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 5153,
+   "ms": 27.60000000000582,
+   "thrown": null,
+   "book": {
+    "id": "b583be4d8e042",
+    "title": "Test Book zipslip",
+    "format": "epub",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": true,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 30,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.6,
+   "errors": [],
+   "impl": "native",
+   "epubReport": {
+    "chapters_skipped_empty": 0,
+    "css": {
+     "at_rules_dropped": [],
+     "declarations_dropped": 0,
+     "removed": {},
+     "rules_dropped": 0,
+     "rules_kept": 6
+    },
+    "css_groups": 1,
+    "fixed_layout": false,
+    "removed_risks": {
+     "remote-reference-candidates": 4
+    },
+    "toc_entries_in": 4,
+    "toc_entries_kept": 4
+   },
+   "htmlSha": "451ba296e2e3e674dbda0336f22a1ece1d8a4bc7fbc6947ee93636a8af52da80",
+   "metrics": {
+    "bytes": 4197,
+    "textLen": 905,
+    "textHead": "ContentsChapter One TOC-ASecond Section TOC-BSub heading TOC-CChapter One TOC-DChapter One qxzipsliH1Reading is the first door to knowledge, and through it peop",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     "en",
+     "en",
+     "en",
+     "en"
+    ],
+    "chaptersDir": [
+     "ltr",
+     "ltr",
+     "ltr",
+     "ltr"
+    ],
+    "headings": {
+     "h1": 4,
+     "h2": 2,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 6
+    },
+    "p": 9,
+    "li": 8,
+    "ul": 1,
+    "ol": 2,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 1,
+    "figcaption": 1,
+    "svg": 0,
+    "links": {
+     "internal": 8,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 1,
+     "noterefHref": 1,
+     "footnoteIds": 0,
+     "aside": 1
+    },
+    "poem": {
+     "classPoem": 1,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 1,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 11,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 4,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 5,
+     "auto": 4
+    },
+    "lang": {
+     "en": 5
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": true,
+     "pubmarkInClass": 1
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 18,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book zipslip",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "epub-zip-slip-names.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "epub-expanding-entry-64mb",
+   "file": "epub-expanding-entry-64mb.epub",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 69381,
+   "ms": 7.899999999994179,
+   "thrown": null,
+   "book": null,
+   "nBooks": 0,
+   "toasts": [
+    "Could not import the file: epub-expanding-entry-64mb.epub"
+   ],
+   "wallMs": 14,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null
+  },
+  {
+   "id": "docx-en",
+   "file": "docx-en.docx",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 6260,
+   "ms": 92.79999999998836,
+   "thrown": null,
+   "book": {
+    "id": "b3d21fcd5ade1",
+    "title": "Test Book qxdocxenTITLE",
+    "format": "epub",
+    "orig": "DOCX",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 98,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.9,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "13622ed08bc1578403cfc81c9e15e2815b5fb12d93af284753dad38810b66c4b",
+   "metrics": {
+    "bytes": 9144,
+    "textLen": 1594,
+    "textHead": "Test Book qxdocxenTITLEDOCX · 4 sections · ~1 min readStart reading ContentsTest Book qxdocxenTITLESecond Section qxdocxenH2NotesEndnotes Test Book qxdocxenTITL",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 3,
+     "h2": 4,
+     "h3": 1,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 8
+    },
+    "p": 9,
+    "li": 11,
+    "ul": 0,
+    "ol": 5,
+    "blockquote": 2,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 2,
+    "tr": 4,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 1,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 19,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 3,
+     "noterefHref": 0,
+     "footnoteIds": 1,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 1,
+     "s": 1,
+     "sup": 3,
+     "sub": 0,
+     "mark": 0,
+     "color": 3,
+     "fontFamily": 1,
+     "fontSize": 1,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 4,
+     "classAttrs": 24,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 4,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 40
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 34,
+   "phrasesMissing": [
+    "qxdocxenHDR",
+    "qxdocxenFTR"
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book qxdocxenTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "docx-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "docx-ar",
+   "file": "docx-ar.docx",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 6452,
+   "ms": 89.59999999997672,
+   "thrown": null,
+   "book": {
+    "id": "baf7553089184",
+    "title": "كتاب الاختبار qxdocxarTITLE",
+    "format": "epub",
+    "orig": "DOCX",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 92,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.9,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "dbeafe999afbda1678528e56650200c19526b409b7a810e5b8c7c51fcac12367",
+   "metrics": {
+    "bytes": 9523,
+    "textLen": 1553,
+    "textHead": "كتاب الاختبار qxdocxarTITLEDOCX · 4 sections · ~1 min readStart reading Contentsكتاب الاختبار qxdocxarTITLEالقسم الثاني qxdocxarH2NotesEndnotes كتاب الاختبار qx",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 3,
+     "h2": 4,
+     "h3": 1,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 8
+    },
+    "p": 9,
+    "li": 11,
+    "ul": 0,
+    "ol": 5,
+    "blockquote": 2,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 2,
+    "tr": 4,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 1,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 19,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 3,
+     "noterefHref": 0,
+     "footnoteIds": 1,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 1,
+     "s": 1,
+     "sup": 3,
+     "sub": 0,
+     "mark": 0,
+     "color": 3,
+     "fontFamily": 1,
+     "fontSize": 1,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 4,
+     "classAttrs": 24,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 4,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 25,
+     "rtl": 15
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 34,
+   "phrasesMissing": [
+    "qxdocxarHDR",
+    "qxdocxarFTR"
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار qxdocxarTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "docx-ar.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "docx-ar-en-mixed",
+   "file": "docx-ar-en-mixed.docx",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 6546,
+   "ms": 91.10000000000582,
+   "thrown": null,
+   "book": {
+    "id": "b5471ad3bf27e",
+    "title": "كتاب الاختبار qxdocxmxTITLE",
+    "format": "epub",
+    "orig": "DOCX",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 94,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.9,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "dc3b7d0b4d9095c1f434eece596fea060fe3ebc7f7d8431592b38c10a061e116",
+   "metrics": {
+    "bytes": 9898,
+    "textLen": 1833,
+    "textHead": "كتاب الاختبار qxdocxmxTITLEDOCX · 4 sections · ~1 min readStart reading Contentsكتاب الاختبار qxdocxmxTITLEالقسم الثاني qxdocxmxH2NotesEndnotes كتاب الاختبار qx",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 3,
+     "h2": 4,
+     "h3": 1,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 8
+    },
+    "p": 11,
+    "li": 11,
+    "ul": 0,
+    "ol": 5,
+    "blockquote": 2,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 2,
+    "tr": 4,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 1,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 19,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 3,
+     "noterefHref": 0,
+     "footnoteIds": 1,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 1,
+     "s": 1,
+     "sup": 3,
+     "sub": 0,
+     "mark": 0,
+     "color": 3,
+     "fontFamily": 1,
+     "fontSize": 1,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 4,
+     "classAttrs": 24,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 4,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 26,
+     "rtl": 16
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 37,
+   "phrasesMissing": [
+    "qxdocxmxHDR",
+    "qxdocxmxFTR"
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار qxdocxmxTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "docx-ar-en-mixed.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "docx-malformed",
+   "file": "docx-malformed.docx",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 10343,
+   "ms": 87.70000000001164,
+   "thrown": null,
+   "book": null,
+   "nBooks": 0,
+   "toasts": [
+    "Could not import the file: docx-malformed.docx"
+   ],
+   "wallMs": 95,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.2,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null
+  },
+  {
+   "id": "html-en",
+   "file": "html-en.html",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1048,
+   "ms": 7.600000000005821,
+   "thrown": null,
+   "book": {
+    "id": "bbb0650e53ee8",
+    "title": "Test Book html-en",
+    "format": "html",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 14,
+   "heapStartMB": 4.7,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "2702655338fba58dcbcf7e143fafde8893ea5a2f4c8a045d5f908463c6c19da7",
+   "metrics": {
+    "bytes": 1048,
+    "textLen": 459,
+    "textHead": "Chapter One qxhtmlenH1Reading is the first door to knowledge, and through it people come to know the world qxhtmlenP1.Second Section qxhtmlenH2Reading is the fi",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 1,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 2
+    },
+    "p": 3,
+    "li": 2,
+    "ul": 1,
+    "ol": 0,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 1,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 1,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": true,
+     "pubmarkInClass": 1
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "storedByteIdentical": true,
+   "readingReport": {
+    "css_at_rules_dropped": [],
+    "css_declarations_dropped": 0,
+    "css_rules_kept": 5,
+    "removed_risks": {
+     "style-tag": 1
+    }
+   },
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book html-en",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "html-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "html-ar",
+   "file": "html-ar.htm",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1276,
+   "ms": 7.7000000000116415,
+   "thrown": null,
+   "book": {
+    "id": "bdbbd02be620b",
+    "title": "كتاب الاختبار html-ar",
+    "format": "html",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 12,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "511eb0bba2c71fa0e1c2e56c163ab1f28e815a08e33a9acba62c436a773165f3",
+   "metrics": {
+    "bytes": 1276,
+    "textLen": 422,
+    "textHead": "الفصل الأول qxhtmlarH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف الإنسان على العالم qxhtmlarP1.القسم الثاني qxhtmlarH2القراءة هي الباب الأول إلى المعر",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 1,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 2
+    },
+    "p": 3,
+    "li": 2,
+    "ul": 1,
+    "ol": 0,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 1,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 1,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "rtl": 1
+    },
+    "lang": {
+     "ar": 1
+    },
+    "rootDir": "rtl",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": true,
+     "pubmarkInClass": 1
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "storedByteIdentical": true,
+   "readingReport": {
+    "css_at_rules_dropped": [],
+    "css_declarations_dropped": 0,
+    "css_rules_kept": 5,
+    "removed_risks": {
+     "style-tag": 1
+    }
+   },
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار html-ar",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "html-ar.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "html-hostile",
+   "file": "html-hostile.html",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1484,
+   "ms": 7,
+   "thrown": null,
+   "book": {
+    "id": "b3d686455eb24",
+    "title": "Test Book html-hostile",
+    "format": "html",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 9,
+   "heapStartMB": 4.7,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "0879f4105586b64cb3cdb235c206dcd7bb691d0dbda0320e347eb277066a0423",
+   "metrics": {
+    "bytes": 1484,
+    "textLen": 515,
+    "textHead": "Chapter One qxhtmlhoH1Reading is the first door to knowledge, and through it people come to know the world qxhtmlhoP1.Second Section qxhtmlhoH2Reading is the fi",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 1,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 2
+    },
+    "p": 4,
+    "li": 2,
+    "ul": 1,
+    "ol": 0,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 0,
+    "imgRemote": 1,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 1,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 1,
+     "otherSamples": [
+      "javascript:void(0)"
+     ]
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 1,
+     "script": 1,
+     "onAttrs": 1,
+     "iframe": 1,
+     "object": 0,
+     "embed": 0,
+     "form": 2,
+     "metaRefresh": 1,
+     "jsHref": 1,
+     "dataHtmlHref": 0,
+     "linkRel": 1,
+     "remoteRefs": 5,
+     "remoteLoads": 4,
+     "remoteSamples": [
+      "https://example.org/",
+      "https://example.invalid/r.png",
+      "https://example.invalid/f",
+      "https://example.invalid/p",
+      "https://example.invalid/s.css"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": true,
+     "pubmarkInClass": 1
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 11,
+   "phrasesMissing": [],
+   "storedByteIdentical": true,
+   "readingReport": {
+    "css_at_rules_dropped": [],
+    "css_declarations_dropped": 0,
+    "css_rules_kept": 5,
+    "removed_risks": {
+     "event-handler": 1,
+     "form": 1,
+     "iframe": 1,
+     "javascript-url": 1,
+     "link-tag": 1,
+     "meta-refresh": 1,
+     "remote-reference-candidates": 3,
+     "script": 1,
+     "style-tag": 1
+    }
+   },
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book html-hostile",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "html-hostile.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "html-app-template",
+   "file": "html-app-template.html",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 339,
+   "ms": 7.399999999994179,
+   "thrown": null,
+   "book": {
+    "id": "b1a0d3a4fa5cd",
+    "title": "Template qxtpl0",
+    "format": "html",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 10,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "46511518cac997be76c92fcd154b6757bd48a62189fc190380b160c6d21703ca",
+   "metrics": {
+    "bytes": 339,
+    "textLen": 51,
+    "textHead": "A{\"a\":1}Template qxtpl1Body qxtpl2window.__tplRan=1",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 1,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 1
+    },
+    "p": 1,
+    "li": 1,
+    "ul": 1,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 1,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 0,
+     "styleAttrs": 0,
+     "classAttrs": 0,
+     "script": 2,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 1,
+     "tocListId": true,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {},
+    "lang": {
+     "en": 1
+    },
+    "rootDir": null,
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": true,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 2,
+   "phrasesMissing": [],
+   "storedByteIdentical": true,
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Template qxtpl0",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "html-app-template.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-utf8-ar",
+   "file": "txt-utf8-ar.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 793,
+   "ms": 13,
+   "thrown": null,
+   "book": {
+    "id": "b59ec9869bd24",
+    "title": "كتاب الاختبار qxtxtutfTITLE",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 18,
+   "heapStartMB": 4.7,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "537cb5ad19dbf55130916ada142e535509aef17e9a23c041e388f5a678bd2923",
+   "metrics": {
+    "bytes": 6910,
+    "textLen": 1088,
+    "textHead": "كتاب الاختبار qxtxtutfTITLETXT · ٣ أقسام · نحو ١ دقيقة قراءةابدأ القراءة المحتوياتكتاب الاختبار qxtxtutfTITLEالفصل الأول qxtxtutfH1القسم الثاني qxtxtutfH2 كتاب ",
+    "chapters": 3,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 4,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 5
+    },
+    "p": 5,
+    "li": 5,
+    "ul": 1,
+    "ol": 1,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 11,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 2
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 15,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 3,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "rtl": 1,
+     "auto": 17
+    },
+    "lang": {
+     "ar": 1
+    },
+    "rootDir": "rtl",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار qxtxtutfTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-utf8-ar.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-bom-en",
+   "file": "txt-bom-en.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 552,
+   "ms": 15.200000000011642,
+   "thrown": null,
+   "book": {
+    "id": "bebce72a3ad8b",
+    "title": "Test Book qxtxtbomTITLE",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 17,
+   "heapStartMB": 4.8,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "18e1416c627cdb19d6c037f4a91908e2961bda1be385f14fd7a2807e6117ed05",
+   "metrics": {
+    "bytes": 6181,
+    "textLen": 1039,
+    "textHead": "Test Book qxtxtbomTITLETXT · 2 sections · ~1 min readStart reading ContentsTest Book qxtxtbomTITLEChapter One qxtxtbomH1 Test Book qxtxtbomTITLE ContentsChapter",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 3,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 4
+    },
+    "p": 6,
+    "li": 4,
+    "ul": 1,
+    "ol": 1,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 2
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 14
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book qxtxtbomTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-bom-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-win1256-ar",
+   "file": "txt-win1256-ar.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 499,
+   "ms": 15.300000000017462,
+   "thrown": null,
+   "book": {
+    "id": "be8a1e2784cff",
+    "title": "كتاب الاختبار qxtxtwinTITLE",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 18,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "7a9d662dbfc2e24b85888c58f84f477561255cf5099d7507922f95459827abb6",
+   "metrics": {
+    "bytes": 6910,
+    "textLen": 1088,
+    "textHead": "كتاب الاختبار qxtxtwinTITLETXT · ٣ أقسام · نحو ١ دقيقة قراءةابدأ القراءة المحتوياتكتاب الاختبار qxtxtwinTITLEالفصل الأول qxtxtwinH1القسم الثاني qxtxtwinH2 كتاب ",
+    "chapters": 3,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 4,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 5
+    },
+    "p": 5,
+    "li": 5,
+    "ul": 1,
+    "ol": 1,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 11,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 2
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 15,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 3,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "rtl": 1,
+     "auto": 17
+    },
+    "lang": {
+     "ar": 1
+    },
+    "rootDir": "rtl",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار qxtxtwinTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-win1256-ar.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-latin1-fr",
+   "file": "txt-latin1-fr.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 596,
+   "ms": 15.89999999999418,
+   "thrown": null,
+   "book": {
+    "id": "bf15919c8bf60",
+    "title": "Livre de test qxtxtlatTITLE",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 18,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "3f75ef550dfd0ba9762539fb052c15b7bb8720a6ac4aa5ea477d69816c143d7b",
+   "metrics": {
+    "bytes": 6280,
+    "textLen": 1108,
+    "textHead": "Livre de test qxtxtlatTITLETXT · 2 sections · ~1 min readStart reading ContentsLivre de test qxtxtlatTITLEChapitre premier qxtxtlatH1 Livre de test qxtxtlatTITL",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 3,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 4
+    },
+    "p": 6,
+    "li": 4,
+    "ul": 1,
+    "ol": 1,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 2
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 14
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Livre de test qxtxtlatTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-latin1-fr.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-crlf-es",
+   "file": "txt-crlf-es.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 568,
+   "ms": 13.700000000011642,
+   "thrown": null,
+   "book": {
+    "id": "bc945ac4fe7b2",
+    "title": "Libro de prueba qxtxtcrlTITLE",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 17,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "9a5fba1f1793e4891d5090de4d7688b301f8c9c48814a0113e204200b9ed1d27",
+   "metrics": {
+    "bytes": 6211,
+    "textLen": 1049,
+    "textHead": "Libro de prueba qxtxtcrlTITLETXT · 2 sections · ~1 min readStart reading ContentsLibro de prueba qxtxtcrlTITLECapítulo uno qxtxtcrlH1 Libro de prueba qxtxtcrlTI",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 3,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 4
+    },
+    "p": 6,
+    "li": 4,
+    "ul": 1,
+    "ol": 1,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 2
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 14
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Libro de prueba qxtxtcrlTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-crlf-es.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-utf8-it",
+   "file": "txt-utf8-it.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 521,
+   "ms": 13.200000000011642,
+   "thrown": null,
+   "book": {
+    "id": "b07ebdeca1a77",
+    "title": "Libro di prova qxtxtutfTITLE",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 16,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "1bd96799d6f69280ae0062ae8346dcb3119b914ceb2ed740648c23fd69525107",
+   "metrics": {
+    "bytes": 6179,
+    "textLen": 1017,
+    "textHead": "Libro di prova qxtxtutfTITLETXT · 2 sections · ~1 min readStart reading ContentsLibro di prova qxtxtutfTITLECapitolo primo qxtxtutfH1 Libro di prova qxtxtutfTIT",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 3,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 4
+    },
+    "p": 6,
+    "li": 4,
+    "ul": 1,
+    "ol": 1,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 2
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 14
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Libro di prova qxtxtutfTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-utf8-it.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-utf8-id",
+   "file": "txt-utf8-id.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 550,
+   "ms": 14.700000000011642,
+   "thrown": null,
+   "book": {
+    "id": "b2378c6018985",
+    "title": "Buku uji qxtxtutfTITLE",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 21,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "373a2ee12993fc1c4ace4f506d6fc31bf8618fae5926d5ac8dc327528e5216e9",
+   "metrics": {
+    "bytes": 6455,
+    "textLen": 1109,
+    "textHead": "Buku uji qxtxtutfTITLETXT · 3 sections · ~1 min readStart reading ContentsBuku uji qxtxtutfTITLEBab satu qxtxtutfH1Bagian kedua qxtxtutfH2 Buku uji qxtxtutfTITL",
+    "chapters": 3,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 4,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 5
+    },
+    "p": 5,
+    "li": 5,
+    "ul": 1,
+    "ol": 1,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 11,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 2
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 15,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 3,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 17
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Buku uji qxtxtutfTITLE",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-utf8-id.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-one-line-per-paragraph",
+   "file": "txt-one-line-per-paragraph.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 2930,
+   "ms": 15.200000000011642,
+   "thrown": null,
+   "book": {
+    "id": "bf81382e73312",
+    "title": "txt-one-line-per-paragraph",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 21,
+   "heapStartMB": 4.7,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "c25293db7fba4d866e56cbeae916c206ea132a8c304f73ba9d2ae524288a943b",
+   "metrics": {
+    "bytes": 4304,
+    "textLen": 2929,
+    "textHead": "Reading is the first door to knowledge, and through it people come to know the world qxtxtolpP0. Reading is the first door to knowledge, and through it people c",
+    "chapters": 1,
+    "chapterIds": [
+     ""
+    ],
+    "chapterIdsPattern": false,
+    "chaptersLang": [
+     null
+    ],
+    "chaptersDir": [
+     null
+    ],
+    "headings": {
+     "h1": 0,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 0
+    },
+    "p": 30,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 1,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 30
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 30,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "txt-one-line-per-paragraph",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-one-line-per-paragraph.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "txt-multilang",
+   "file": "txt-multilang.txt",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 675,
+   "ms": 16.70000000001164,
+   "thrown": null,
+   "book": {
+    "id": "b08d52cdfeea8",
+    "title": "txt-multilang",
+    "format": "epub",
+    "orig": "TXT",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 19,
+   "heapStartMB": 4.8,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "20c682fb5a198a15c915525ae56a56f6350d204756a70edba3effb4320b6c90c",
+   "metrics": {
+    "bytes": 7153,
+    "textLen": 1325,
+    "textHead": "txt-multilangTXT · 5 sections · ~1 min readStart reading ContentsChapitre premier qxtxtmlHfrCapítulo uno qxtxtmlHesCapitolo primo qxtxtmlHitBab satu qxtxtmlHidا",
+    "chapters": 5,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4",
+     "ch5"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 6,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 7
+    },
+    "p": 6,
+    "li": 5,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 19,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 21,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 5,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 24
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "txt-multilang",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "txt-multilang.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "md-en",
+   "file": "md-en.md",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 689,
+   "ms": 14.299999999988358,
+   "thrown": null,
+   "book": {
+    "id": "be783f354d25a",
+    "title": "Test Book qxmdenH1",
+    "format": "epub",
+    "orig": "MD",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 17,
+   "heapStartMB": 4.7,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "75e2f9331cb1fe8477b9d564d71f192f5a365efc69a54d0525e0f69bed173aa5",
+   "metrics": {
+    "bytes": 6491,
+    "textLen": 1028,
+    "textHead": "Test Book qxmdenH1MD · 2 sections · ~1 min readStart reading ContentsTest Book qxmdenH1Setext heading qxmdenSH Test Book qxmdenH1 Second Section qxmdenH2 Sub he",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 3,
+     "h2": 2,
+     "h3": 1,
+     "h4": 1,
+     "h5": 1,
+     "h6": 1,
+     "total": 9
+    },
+    "p": 5,
+    "li": 8,
+    "ul": 2,
+    "ol": 2,
+    "blockquote": 2,
+    "pre": 1,
+    "code": 2,
+    "hr": 1,
+    "table": 1,
+    "tr": 2,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 2,
+     "i": 1,
+     "u": 0,
+     "s": 1,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 2
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 14,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 5
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 23,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book qxmdenH1",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "md-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "md-ar-frontmatter",
+   "file": "md-ar-frontmatter.md",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 922,
+   "ms": 13.800000000046566,
+   "thrown": null,
+   "book": {
+    "id": "b6c41a045354e",
+    "title": "كتاب الاختبار qxmdarFM",
+    "format": "epub",
+    "orig": "MD",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": "Synthetic"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 18,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "d28a4e8f3da5e125a68b40cd6efcc479f3cb4a89009cee088510d8787464ea69",
+   "metrics": {
+    "bytes": 6788,
+    "textLen": 1048,
+    "textHead": "كتاب الاختبار qxmdarFMSyntheticMD · 2 sections · ~1 min readStart reading Contentsكتاب الاختبار qxmdarH1Setext heading qxmdarSH كتاب الاختبار qxmdarH1 القسم الث",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 3,
+     "h2": 2,
+     "h3": 1,
+     "h4": 1,
+     "h5": 1,
+     "h6": 1,
+     "total": 9
+    },
+    "p": 6,
+    "li": 8,
+    "ul": 2,
+    "ol": 2,
+    "blockquote": 2,
+    "pre": 1,
+    "code": 2,
+    "hr": 1,
+    "table": 1,
+    "tr": 2,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 2,
+     "i": 1,
+     "u": 0,
+     "s": 1,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 2
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 15,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 6
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 24,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار qxmdarFM",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "md-ar-frontmatter.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "md-hostile-html",
+   "file": "md-hostile-html.md",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 878,
+   "ms": 13.900000000023283,
+   "thrown": null,
+   "book": {
+    "id": "bc897f5fe007c",
+    "title": "Test Book qxmdhostH1",
+    "format": "epub",
+    "orig": "MD",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 16,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "native",
+   "epubReport": null,
+   "htmlSha": "25dc549da876b3c672208c515f06e3bb0bb220057edd104d1f54efcb7d1a7a64",
+   "metrics": {
+    "bytes": 6568,
+    "textLen": 1091,
+    "textHead": "Test Book qxmdhostH1MD · 2 sections · ~1 min readStart reading ContentsTest Book qxmdhostH1Setext heading qxmdhostSH Test Book qxmdhostH1 Second Section qxmdhos",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 3,
+     "h2": 2,
+     "h3": 1,
+     "h4": 1,
+     "h5": 1,
+     "h6": 1,
+     "total": 9
+    },
+    "p": 4,
+    "li": 8,
+    "ul": 2,
+    "ol": 2,
+    "blockquote": 2,
+    "pre": 1,
+    "code": 2,
+    "hr": 1,
+    "table": 1,
+    "tr": 2,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 2,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 2,
+     "i": 1,
+     "u": 0,
+     "s": 1,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 2
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 14,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 5
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 23,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book qxmdhostH1",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "md-hostile-html.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "fb2-en",
+   "file": "fb2-en.fb2",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 4506,
+   "ms": 9.5,
+   "thrown": null,
+   "book": {
+    "id": "bacfc1b191848",
+    "title": "Test Book fb2-en",
+    "format": "epub",
+    "orig": "FB2",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": "Syn Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 12,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "9ef0bcee365890de2b20901cbfad09045210a1a43a219987c75d60158433294a",
+   "metrics": {
+    "bytes": 3124,
+    "textLen": 601,
+    "textHead": "Annotation qxfb2enANN Test Book qxfb2enTHe who seeks shall find qxfb2enEP.Author qxfb2enEPAChapter One qxfb2enH1Reading is the first door to knowledge, and thro",
+    "chapters": 2,
+    "chapterIds": [
+     "",
+     ""
+    ],
+    "chapterIdsPattern": false,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 1,
+     "h3": 2,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 4
+    },
+    "p": 13,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 3,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 2,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 2,
+     "noterefHref": 1,
+     "footnoteIds": 0,
+     "aside": 1
+    },
+    "poem": {
+     "classPoem": 3,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 2,
+     "i": 1,
+     "u": 0,
+     "s": 1,
+     "sup": 2,
+     "sub": 1,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 11,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 18,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book fb2-en",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "fb2-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "fb2-ar",
+   "file": "fb2-ar.fb2",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 4712,
+   "ms": 9,
+   "thrown": null,
+   "book": {
+    "id": "bc5212c272eec",
+    "title": "كتاب الاختبار fb2-ar",
+    "format": "epub",
+    "orig": "FB2",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": "Syn Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 12,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "83b7008f03088f735369e3de765f0e6f389cfa26b7e080e9422faf8cd10f2d60",
+   "metrics": {
+    "bytes": 3330,
+    "textLen": 547,
+    "textHead": "Annotation qxfb2arANN كتاب الاختبار qxfb2arTمن جدّ وجد ومن زرع حصد qxfb2arEP.Author qxfb2arEPAالفصل الأول qxfb2arH1القراءة هي الباب الأول إلى المعرفة، ومن خلاله",
+    "chapters": 2,
+    "chapterIds": [
+     "",
+     ""
+    ],
+    "chapterIdsPattern": false,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 1,
+     "h2": 1,
+     "h3": 2,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 4
+    },
+    "p": 13,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 3,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 2,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 2,
+     "noterefHref": 1,
+     "footnoteIds": 0,
+     "aside": 1
+    },
+    "poem": {
+     "classPoem": 3,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 2,
+     "i": 1,
+     "u": 0,
+     "s": 1,
+     "sup": 2,
+     "sub": 1,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 11,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "rtl": 1
+    },
+    "lang": {
+     "ar": 1
+    },
+    "rootDir": "rtl",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 18,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار fb2-ar",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "fb2-ar.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "fb2-malformed",
+   "file": "fb2-malformed.fb2",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 4327,
+   "ms": 5.600000000034925,
+   "thrown": null,
+   "book": null,
+   "nBooks": 0,
+   "toasts": [
+    "Could not import the file: fb2-malformed.fb2"
+   ],
+   "wallMs": 12,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null
+  },
+  {
+   "id": "cbz-natural-order",
+   "file": "cbz-natural-order.cbz",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 4707,
+   "ms": 17,
+   "thrown": null,
+   "book": {
+    "id": "b9fb769c8be34",
+    "title": "cbz-natural-order",
+    "format": "epub",
+    "orig": "CBZ",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 20,
+   "heapStartMB": 4.6,
+   "heapPeakMB": null,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "77910ea81ce6576595504ea59247d4d5bcb47d6dc1b4fa427588b5e685700095",
+   "metrics": {
+    "bytes": 529,
+    "textLen": 3,
+    "textHead": "",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 0,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 0
+    },
+    "p": 0,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 4,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 4,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 0,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": [
+     "p/0001.png",
+     "p/0002.png",
+     "p/0003.png",
+     "p/0004.png"
+    ]
+   },
+   "outputHtml": true,
+   "phrasesFound": 0,
+   "phrasesMissing": [],
+   "cbzOrderMatchesExpected": true,
+   "cbzStoredPages": 4,
+   "deterministic": true
+  },
+  {
+   "id": "cbz-comicinfo-manga-rtl",
+   "file": "cbz-comicinfo-manga-rtl.cbz",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 5015,
+   "ms": 20.699999999953434,
+   "thrown": null,
+   "book": {
+    "id": "b9f3b2cf88ae4",
+    "title": "Manga Test",
+    "format": "epub",
+    "orig": "CBZ",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": "W"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 28,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 5,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "9a218526dc472e35aaf6b14017a6fc4faec3cc13af77153456d537d37dfb7828",
+   "metrics": {
+    "bytes": 602,
+    "textLen": 3,
+    "textHead": "",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 0,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 0
+    },
+    "p": 0,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 4,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 4,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 0,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "rtl": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "rtl",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": [
+     "p/0001.png",
+     "p/0002.png",
+     "p/0003.png",
+     "p/0004.png"
+    ]
+   },
+   "outputHtml": true,
+   "phrasesFound": 0,
+   "phrasesMissing": [],
+   "cbzOrderMatchesExpected": true,
+   "cbzStoredPages": 4,
+   "deterministic": true
+  },
+  {
+   "id": "cbz-120-pages",
+   "file": "cbz-120-pages.cbz",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 133122,
+   "ms": 145.20000000001164,
+   "thrown": null,
+   "book": {
+    "id": "bd014c1fa35d7",
+    "title": "cbz-120-pages",
+    "format": "epub",
+    "orig": "CBZ",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 154,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 7,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "9e83de21e2e6d9e8acc69ac452e3bd3dc6f9ee38a870b4290124a97f6b140865",
+   "metrics": {
+    "bytes": 6441,
+    "textLen": 119,
+    "textHead": "",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 0,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 0
+    },
+    "p": 0,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 120,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 120,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 0,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": [
+     "p/0001.png",
+     "p/0002.png",
+     "p/0003.png",
+     "p/0004.png",
+     "p/0005.png",
+     "p/0006.png",
+     "p/0007.png",
+     "p/0008.png",
+     "p/0009.png",
+     "p/0010.png",
+     "p/0011.png",
+     "p/0012.png",
+     "p/0013.png",
+     "p/0014.png",
+     "p/0015.png",
+     "p/0016.png",
+     "p/0017.png",
+     "p/0018.png",
+     "p/0019.png",
+     "p/0020.png",
+     "p/0021.png",
+     "p/0022.png",
+     "p/0023.png",
+     "p/0024.png",
+     "p/0025.png",
+     "p/0026.png",
+     "p/0027.png",
+     "p/0028.png",
+     "p/0029.png",
+     "p/0030.png",
+     "p/0031.png",
+     "p/0032.png",
+     "p/0033.png",
+     "p/0034.png",
+     "p/0035.png",
+     "p/0036.png",
+     "p/0037.png",
+     "p/0038.png",
+     "p/0039.png",
+     "p/0040.png",
+     "p/0041.png",
+     "p/0042.png",
+     "p/0043.png",
+     "p/0044.png",
+     "p/0045.png",
+     "p/0046.png",
+     "p/0047.png",
+     "p/0048.png",
+     "p/0049.png",
+     "p/0050.png",
+     "p/0051.png",
+     "p/0052.png",
+     "p/0053.png",
+     "p/0054.png",
+     "p/0055.png",
+     "p/0056.png",
+     "p/0057.png",
+     "p/0058.png",
+     "p/0059.png",
+     "p/0060.png",
+     "p/0061.png",
+     "p/0062.png",
+     "p/0063.png",
+     "p/0064.png",
+     "p/0065.png",
+     "p/0066.png",
+     "p/0067.png",
+     "p/0068.png",
+     "p/0069.png",
+     "p/0070.png",
+     "p/0071.png",
+     "p/0072.png",
+     "p/0073.png",
+     "p/0074.png",
+     "p/0075.png",
+     "p/0076.png",
+     "p/0077.png",
+     "p/0078.png",
+     "p/0079.png",
+     "p/0080.png",
+     "p/0081.png",
+     "p/0082.png",
+     "p/0083.png",
+     "p/0084.png",
+     "p/0085.png",
+     "p/0086.png",
+     "p/0087.png",
+     "p/0088.png",
+     "p/0089.png",
+     "p/0090.png",
+     "p/0091.png",
+     "p/0092.png",
+     "p/0093.png",
+     "p/0094.png",
+     "p/0095.png",
+     "p/0096.png",
+     "p/0097.png",
+     "p/0098.png",
+     "p/0099.png",
+     "p/0100.png",
+     "p/0101.png",
+     "p/0102.png",
+     "p/0103.png",
+     "p/0104.png",
+     "p/0105.png",
+     "p/0106.png",
+     "p/0107.png",
+     "p/0108.png",
+     "p/0109.png",
+     "p/0110.png",
+     "p/0111.png",
+     "p/0112.png",
+     "p/0113.png",
+     "p/0114.png",
+     "p/0115.png",
+     "p/0116.png",
+     "p/0117.png",
+     "p/0118.png",
+     "p/0119.png",
+     "p/0120.png"
+    ]
+   },
+   "outputHtml": true,
+   "phrasesFound": 0,
+   "phrasesMissing": [],
+   "cbzOrderMatchesExpected": true,
+   "cbzStoredPages": 120,
+   "deterministic": true
+  },
+  {
+   "id": "mobi6-en",
+   "file": "mobi6-en.mobi",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1445,
+   "ms": 31.899999999965075,
+   "thrown": null,
+   "book": {
+    "id": "b792d8e280e33",
+    "title": "Test Book mobi-en",
+    "format": "epub",
+    "orig": "MOBI",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 34,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.2,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "b07590c18ce8468eff6aa1a023d9cca10a66fb608339716b8c04f2978e734e12",
+   "metrics": {
+    "bytes": 2039,
+    "textLen": 342,
+    "textHead": "Chapter One qxmobienH1Reading is the first door to knowledge, and through it people come to know the world qxmobienP1.bold qxmobienB it qxmobienIList item qxmob",
+    "chapters": 2,
+    "chapterIds": [
+     "",
+     ""
+    ],
+    "chapterIdsPattern": false,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 2
+    },
+    "p": 3,
+    "li": 1,
+    "ul": 1,
+    "ol": 0,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 1,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 2,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book mobi-en",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "mobi6-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "mobi6-ar",
+   "file": "mobi6-ar.mobi",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1620,
+   "ms": 35.09999999997672,
+   "thrown": null,
+   "book": {
+    "id": "b4e9370b30db2",
+    "title": "كتاب الاختبار mobi-ar",
+    "format": "epub",
+    "orig": "MOBI",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 40,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "01bc07e67cf96a6095a2f827dcb0906b39e693c1608b92b38ca80428cb619c13",
+   "metrics": {
+    "bytes": 2198,
+    "textLen": 316,
+    "textHead": "الفصل الأول qxmobiarH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف الإنسان على العالم qxmobiarP1.bold qxmobiarB it qxmobiarIعنصر القائمة qxmobiarL1من جد",
+    "chapters": 2,
+    "chapterIds": [
+     "",
+     ""
+    ],
+    "chapterIdsPattern": false,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 2
+    },
+    "p": 3,
+    "li": 1,
+    "ul": 1,
+    "ol": 0,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 1,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 2,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "rtl": 1
+    },
+    "lang": {
+     "ar": 1
+    },
+    "rootDir": "rtl",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "كتاب الاختبار mobi-ar",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "mobi6-ar.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "azw6-en",
+   "file": "azw6-en.azw",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1434,
+   "ms": 30.29999999998836,
+   "thrown": null,
+   "book": {
+    "id": "b2dcf313b2cbd",
+    "title": "Test Book azw-en",
+    "format": "epub",
+    "orig": "AZW3",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 32,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 5.1,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "cb573fa2e14bf8adc399e8876beadc213a65f1caa8c2d576a3bce315727887c8",
+   "metrics": {
+    "bytes": 2028,
+    "textLen": 332,
+    "textHead": "Chapter One qxazwenH1Reading is the first door to knowledge, and through it people come to know the world qxazwenP1.bold qxazwenB it qxazwenIList item qxazwenL1",
+    "chapters": 2,
+    "chapterIds": [
+     "",
+     ""
+    ],
+    "chapterIdsPattern": false,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 2
+    },
+    "p": 3,
+    "li": 1,
+    "ul": 1,
+    "ol": 0,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 1,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 2,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book azw-en",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "azw6-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "prc6-en",
+   "file": "prc6-en.prc",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1434,
+   "ms": 30.600000000034925,
+   "thrown": null,
+   "book": {
+    "id": "bb5ad63d7c5c0",
+    "title": "Test Book prc-en",
+    "format": "epub",
+    "orig": "MOBI",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": "Synthetic Author"
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 33,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.2,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "e1f22c2e2239956c8151370a383351ea4be8606f4ed0797217cd933fb2160cc2",
+   "metrics": {
+    "bytes": 2028,
+    "textLen": 332,
+    "textHead": "Chapter One qxprcenH1Reading is the first door to knowledge, and through it people come to know the world qxprcenP1.bold qxprcenB it qxprcenIList item qxprcenL1",
+    "chapters": 2,
+    "chapterIds": [
+     "",
+     ""
+    ],
+    "chapterIdsPattern": false,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 2
+    },
+    "p": 3,
+    "li": 1,
+    "ul": 1,
+    "ol": 0,
+    "blockquote": 1,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 1,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 1,
+     "styleAttrs": 0,
+     "classAttrs": 2,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "Test Book prc-en",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "prc6-en.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "mobi6-drm-flag",
+   "file": "mobi6-drm-flag.mobi",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 1446,
+   "ms": 19.79999999998836,
+   "thrown": null,
+   "book": null,
+   "nBooks": 0,
+   "toasts": [
+    "Protected file (DRM): mobi6-drm-flag.mobi"
+   ],
+   "wallMs": 22,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.2,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null
+  },
+  {
+   "id": "pdf1col",
+   "file": "pdf1col.pdf",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 20816,
+   "ms": 293.8999999999651,
+   "thrown": null,
+   "book": {
+    "id": "ba11b5e5d36ea",
+    "title": "about:blank",
+    "format": "epub",
+    "orig": "PDF",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 301,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 7.9,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "15f9c2576c7a649cc8c5ab2760932cc4d826f051d5f36ec8879684b9b31a29a4",
+   "metrics": {
+    "bytes": 7618,
+    "textLen": 2258,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdf1coH1 qxpdf1coHDR running headContentsChapter One qxpdf1coH1 → Chapter One",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 1,
+     "h3": 1,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 4
+    },
+    "p": 22,
+    "li": 2,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 28
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 18,
+   "phrasesMissing": [],
+   "orderOk": true,
+   "headerFooterSeen": [
+    2,
+    2
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "about:blank",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "pdf1col.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "pdf2col",
+   "file": "pdf2col.pdf",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 19078,
+   "ms": 315.20000000001164,
+   "thrown": null,
+   "book": {
+    "id": "bfd39da8bc5cc",
+    "title": "about:blank",
+    "format": "epub",
+    "orig": "PDF",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 318,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 8.4,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "ebbd12ffa5b4577e75798c1e32e8106ddfb49350671a67b6b0fe7d3cc52c7969",
+   "metrics": {
+    "bytes": 7365,
+    "textLen": 2091,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdf2coH1 qxpdf2coHDR running headContentsChapter One qxpdf2coH1 → Chapter One",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 3
+    },
+    "p": 19,
+    "li": 2,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 24
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 16,
+   "phrasesMissing": [],
+   "orderOk": true,
+   "headerFooterSeen": [
+    1,
+    1
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "about:blank",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "pdf2col.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "pdf3colar",
+   "file": "pdf3colar.pdf",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 43405,
+   "ms": 352.20000000001164,
+   "thrown": null,
+   "book": {
+    "id": "b560ba19001f1",
+    "title": "about:blank",
+    "format": "epub",
+    "orig": "PDF",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 359,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 9.4,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "2b1703d55daec19568749710b2143ae7499d06422a8d4acf5d14b79f8ea6fa6d",
+   "metrics": {
+    "bytes": 9484,
+    "textLen": 2570,
+    "textHead": "about:blankPDF · ٢ أقسام · نحو ٢ دقيقة قراءةابدأ القراءة المحتوياتالقسم ١الفصل الأول qxpdf3coH1 qxpdf3coHDR running headالمحتوياتالفصل الأول qxpdf3coH1 ← الفصل ",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 3
+    },
+    "p": 24,
+    "li": 2,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "rtl": 1,
+     "auto": 29
+    },
+    "lang": {
+     "ar": 1
+    },
+    "rootDir": "rtl",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 24,
+   "phrasesMissing": [],
+   "orderOk": true,
+   "headerFooterSeen": [
+    1,
+    1
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "about:blank",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "pdf3colar.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "pdftblfn",
+   "file": "pdftblfn.pdf",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 106164,
+   "ms": 301.70000000001164,
+   "thrown": null,
+   "book": {
+    "id": "b72fcce5db6fa",
+    "title": "about:blank",
+    "format": "epub",
+    "orig": "PDF",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 308,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 8.1,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "1419347536cb62bfea0707b6f3b501ef1fc9824664b73d0f4c37d34b3052ce43",
+   "metrics": {
+    "bytes": 6101,
+    "textLen": 868,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdftblH1 qxpdftblHDR running headContentsChapter One qxpdftblH1 → Chapter One",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 3
+    },
+    "p": 9,
+    "li": 2,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 1,
+    "tr": 2,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 13,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 18
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 10,
+   "phrasesMissing": [],
+   "orderOk": true,
+   "headerFooterSeen": [
+    1,
+    1
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "about:blank",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "pdftblfn.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "pdfrot",
+   "file": "pdfrot.pdf",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 17681,
+   "ms": 256.6000000000349,
+   "thrown": null,
+   "book": {
+    "id": "be9c5e1d36c0a",
+    "title": "about:blank",
+    "format": "epub",
+    "orig": "PDF",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 260,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 7.2,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "c93b8d04b93daddfefe01bcaf85c59bfc7f1e7ab642927ce6eaf4d21283f7b57",
+   "metrics": {
+    "bytes": 5979,
+    "textLen": 921,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdfrotH1 qxpdfrotHDR running headContentsChapter One qxpdfrotH1 → Chapter One",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 3
+    },
+    "p": 7,
+    "li": 2,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 12
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 5,
+   "phrasesMissing": [
+    "qxpdfrotROT"
+   ],
+   "orderOk": true,
+   "headerFooterSeen": [
+    1,
+    1
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "about:blank",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "pdfrot.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "pdfmixlang",
+   "file": "pdfmixlang.pdf",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 42454,
+   "ms": 313.8999999999651,
+   "thrown": null,
+   "book": {
+    "id": "b10bfb73897b2",
+    "title": "about:blank",
+    "format": "epub",
+    "orig": "PDF",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 319,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 8.4,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "1f74c9242f3ef38233026902d975562aba922df95b879b8a8e5a97a034d79a9e",
+   "metrics": {
+    "bytes": 6173,
+    "textLen": 923,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1الفصل الأول qxpdfmixH1 qxpdfmixHDR running headContentsالفصل الأول qxpdfmixH1 → الفصل الأول",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 3
+    },
+    "p": 6,
+    "li": 2,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 11
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 6,
+   "phrasesMissing": [],
+   "orderOk": true,
+   "headerFooterSeen": [
+    1,
+    1
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "about:blank",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "pdfmixlang.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "pdfscan",
+   "file": "pdfscan.pdf",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 124170,
+   "ms": 188.10000000003492,
+   "thrown": null,
+   "book": {
+    "id": "b7b54745aefa9",
+    "title": "pdfscan",
+    "format": "pdf",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 196,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 7.5,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "metrics": {
+    "bytes": 0,
+    "textLen": 0,
+    "textHead": "",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 0,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 0
+    },
+    "p": 0,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 0,
+     "styleAttrs": 0,
+     "classAttrs": 0,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {},
+    "lang": {},
+    "rootDir": null,
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": false,
+   "phrasesFound": 0,
+   "phrasesMissing": [],
+   "deterministic": true
+  },
+  {
+   "id": "pdfscan",
+   "file": "pdfscan.pdf",
+   "label": "S",
+   "askOcr": true,
+   "bytesIn": 124170,
+   "ms": 449.70000000001164,
+   "thrown": null,
+   "book": {
+    "id": "b46047c2526e6",
+    "title": "pdfscan",
+    "format": "pdf",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Text recognition is not available in this version. The file was opened as it is",
+    "Added 1 book"
+   ],
+   "wallMs": 457,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 23.5,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "metrics": {
+    "bytes": 0,
+    "textLen": 0,
+    "textHead": "",
+    "chapters": 0,
+    "chapterIds": [],
+    "chapterIdsPattern": true,
+    "chaptersLang": [],
+    "chaptersDir": [],
+    "headings": {
+     "h1": 0,
+     "h2": 0,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 0
+    },
+    "p": 0,
+    "li": 0,
+    "ul": 0,
+    "ol": 0,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 0,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 0,
+     "styleAttrs": 0,
+     "classAttrs": 0,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": false,
+     "bkToc": false,
+     "navEls": 0,
+     "tocListId": false,
+     "tocLinks": 0,
+     "tocLinksBroken": 0
+    },
+    "dir": {},
+    "lang": {},
+    "rootDir": null,
+    "bodyDir": null,
+    "mainBk": false,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": false,
+   "phrasesFound": 0,
+   "phrasesMissing": []
+  },
+  {
+   "id": "pdfmixed",
+   "file": "pdfmixed.pdf",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 142592,
+   "ms": 297.20000000001164,
+   "thrown": null,
+   "book": {
+    "id": "b20bc4fe23d3e",
+    "title": "about:blank",
+    "format": "epub",
+    "orig": "PDF",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 307,
+   "heapStartMB": 4.6,
+   "heapPeakMB": 8.4,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "eb96022e6a70657a04fe95011ffcef4b3e934e80d4fe1432009ee4958461f37e",
+   "metrics": {
+    "bytes": 6593,
+    "textLen": 1409,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdfmixH1 qxpdfmixHDR running headContentsChapter One qxpdfmixH1 → Chapter One",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 3
+    },
+    "p": 14,
+    "li": 2,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 19
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 9,
+   "phrasesMissing": [],
+   "orderOk": true,
+   "headerFooterSeen": [
+    3,
+    3
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "about:blank",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "pdfmixed.jpg",
+   "deterministic": true
+  },
+  {
+   "id": "pdfmixed",
+   "file": "pdfmixed.pdf",
+   "label": "S",
+   "askOcr": true,
+   "bytesIn": 142592,
+   "ms": 276.20000000001164,
+   "thrown": null,
+   "book": {
+    "id": "b24323fa0294d",
+    "title": "about:blank",
+    "format": "epub",
+    "orig": "PDF",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": true,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 285,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 8.5,
+   "errors": [],
+   "impl": "js",
+   "epubReport": null,
+   "htmlSha": "eb96022e6a70657a04fe95011ffcef4b3e934e80d4fe1432009ee4958461f37e",
+   "metrics": {
+    "bytes": 6593,
+    "textLen": 1409,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdfmixH1 qxpdfmixHDR running headContentsChapter One qxpdfmixH1 → Chapter One",
+    "chapters": 2,
+    "chapterIds": [
+     "ch1",
+     "ch2"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 2,
+     "h2": 1,
+     "h3": 0,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 3
+    },
+    "p": 14,
+    "li": 2,
+    "ul": 0,
+    "ol": 1,
+    "blockquote": 0,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 0,
+    "tr": 0,
+    "colspan": 0,
+    "rowspan": 0,
+    "nestedTables": 0,
+    "img": 0,
+    "imgDataUri": 0,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 7,
+     "internalBroken": 0,
+     "external": 0,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 0,
+     "noterefHref": 0,
+     "footnoteIds": 0,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 0,
+     "i": 0,
+     "u": 0,
+     "s": 0,
+     "sup": 0,
+     "sub": 0,
+     "mark": 0,
+     "color": 0,
+     "fontFamily": 0,
+     "fontSize": 0,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 0,
+     "classAttrs": 12,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 0,
+     "remoteLoads": 0,
+     "remoteSamples": [],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 2,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 19
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 9,
+   "phrasesMissing": [],
+   "orderOk": true,
+   "headerFooterSeen": [
+    3,
+    3
+   ],
+   "readingReport": null,
+   "scriptsRanInFrame": {
+    "ran": false,
+    "title": "about:blank",
+    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+   },
+   "screenshot": "pdfmixed.ocr.jpg"
+  }
+ ]
+}

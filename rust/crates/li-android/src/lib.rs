@@ -36,6 +36,14 @@ pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_info<'l>(m
 }
 
 #[no_mangle]
+pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_documentProcess<'l>(mut env: JNIEnv<'l>, _class: JClass<'l>, request: JString<'l>) -> jstring {
+    guard(&mut env, |env| {
+        let request = text(env, &request)?;
+        li_core::document_process(&request)
+    })
+}
+
+#[no_mangle]
 pub extern "system" fn Java_com_livingideas_library_core_LiCoreNative_ortProbe<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,

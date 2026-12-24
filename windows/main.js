@@ -28,6 +28,7 @@ function createWindow() {
 // ---------- Rust core (API v1) ----------
 const liCore = require('./li-core.js');
 ipcMain.handle('licore:info', () => liCore.info());
+ipcMain.handle('licore:doc', (_e, json) => liCore.documentProcess(json));
 ipcMain.handle('licore:ortProbe', () => liCore.ortProbe());
 ipcMain.handle('licore:selftest', (e, arg) => liCore.selfTest(arg || {}, (m) => { if (!e.sender.isDestroyed()) e.sender.send('licore:progress', m); }));
 ipcMain.handle('licore:cancel', (_e, arg) => liCore.cancel(arg && arg.id));

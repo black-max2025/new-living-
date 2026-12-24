@@ -1,0 +1,190 @@
+{
+ "id": "fb2-ar",
+ "file": "fb2-ar.fb2",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 4712,
+ "ms": 9,
+ "thrown": null,
+ "book": {
+  "id": "bc5212c272eec",
+  "title": "كتاب الاختبار fb2-ar",
+  "format": "epub",
+  "orig": "FB2",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": true,
+  "author": "Syn Author"
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 12,
+ "heapStartMB": 4.6,
+ "heapPeakMB": null,
+ "errors": [],
+ "impl": "js",
+ "epubReport": null,
+ "htmlSha": "83b7008f03088f735369e3de765f0e6f389cfa26b7e080e9422faf8cd10f2d60",
+ "metrics": {
+  "bytes": 3330,
+  "textLen": 547,
+  "textHead": "Annotation qxfb2arANN كتاب الاختبار qxfb2arTمن جدّ وجد ومن زرع حصد qxfb2arEP.Author qxfb2arEPAالفصل الأول qxfb2arH1القراءة هي الباب الأول إلى المعرفة، ومن خلاله",
+  "chapters": 2,
+  "chapterIds": [
+   "",
+   ""
+  ],
+  "chapterIdsPattern": false,
+  "chaptersLang": [
+   null,
+   null
+  ],
+  "chaptersDir": [
+   null,
+   null
+  ],
+  "headings": {
+   "h1": 1,
+   "h2": 1,
+   "h3": 2,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 4
+  },
+  "p": 13,
+  "li": 0,
+  "ul": 0,
+  "ol": 0,
+  "blockquote": 3,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 1,
+  "tr": 2,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 1,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 2,
+   "internalBroken": 0,
+   "external": 1,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 2,
+   "noterefHref": 1,
+   "footnoteIds": 0,
+   "aside": 1
+  },
+  "poem": {
+   "classPoem": 3,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 2,
+   "i": 1,
+   "u": 0,
+   "s": 1,
+   "sup": 2,
+   "sub": 1,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 11,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 1,
+   "remoteLoads": 0,
+   "remoteSamples": [
+    "https://example.org/"
+   ],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "rtl": 1
+  },
+  "lang": {
+   "ar": 1
+  },
+  "rootDir": "rtl",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 18,
+ "phrasesMissing": [],
+ "readingReport": null,
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "كتاب الاختبار fb2-ar",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "fb2-ar.jpg",
+ "deterministic": true
+}

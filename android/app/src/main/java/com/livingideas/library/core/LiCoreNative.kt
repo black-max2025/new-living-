@@ -10,6 +10,8 @@ object LiCoreNative {
     val available: Boolean by lazy { runCatching { System.loadLibrary("li_android") }.isSuccess }
 
     @JvmStatic external fun info(): String
+    /** Document Core: JSON request in, JSON reply out. Text only (no images or books cross here). Blocking. */
+    @JvmStatic external fun documentProcess(request: String): String
     @JvmStatic external fun ortProbe(library: String): String
     @JvmStatic external fun selfTest(id: String, steps: Int, stepMs: Int, listener: Listener): String
     @JvmStatic external fun cancel(id: String): Boolean

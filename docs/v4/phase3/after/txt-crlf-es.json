@@ -1,0 +1,189 @@
+{
+ "id": "txt-crlf-es",
+ "file": "txt-crlf-es.txt",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 568,
+ "ms": 13.700000000011642,
+ "thrown": null,
+ "book": {
+  "id": "bc945ac4fe7b2",
+  "title": "Libro de prueba qxtxtcrlTITLE",
+  "format": "epub",
+  "orig": "TXT",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": false,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 17,
+ "heapStartMB": 4.6,
+ "heapPeakMB": null,
+ "errors": [],
+ "impl": "native",
+ "epubReport": null,
+ "htmlSha": "9a5fba1f1793e4891d5090de4d7688b301f8c9c48814a0113e204200b9ed1d27",
+ "metrics": {
+  "bytes": 6211,
+  "textLen": 1049,
+  "textHead": "Libro de prueba qxtxtcrlTITLETXT · 2 sections · ~1 min readStart reading ContentsLibro de prueba qxtxtcrlTITLECapítulo uno qxtxtcrlH1 Libro de prueba qxtxtcrlTI",
+  "chapters": 2,
+  "chapterIds": [
+   "ch1",
+   "ch2"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   null,
+   null
+  ],
+  "chaptersDir": [
+   null,
+   null
+  ],
+  "headings": {
+   "h1": 1,
+   "h2": 3,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 4
+  },
+  "p": 6,
+  "li": 4,
+  "ul": 1,
+  "ol": 1,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 0,
+  "tr": 0,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 0,
+  "imgDataUri": 0,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 7,
+   "internalBroken": 0,
+   "external": 0,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 2
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 2,
+   "styleAttrs": 0,
+   "classAttrs": 12,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 0,
+   "remoteLoads": 0,
+   "remoteSamples": [],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": true,
+   "bkToc": true,
+   "navEls": 1,
+   "tocListId": false,
+   "tocLinks": 2,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 1,
+   "auto": 14
+  },
+  "lang": {
+   "en": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": true,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 10,
+ "phrasesMissing": [],
+ "readingReport": null,
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "Libro de prueba qxtxtcrlTITLE",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "txt-crlf-es.jpg",
+ "deterministic": true
+}

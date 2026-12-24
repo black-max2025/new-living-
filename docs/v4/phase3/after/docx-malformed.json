@@ -1,0 +1,20 @@
+{
+ "id": "docx-malformed",
+ "file": "docx-malformed.docx",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 10343,
+ "ms": 87.70000000001164,
+ "thrown": null,
+ "book": null,
+ "nBooks": 0,
+ "toasts": [
+  "Could not import the file: docx-malformed.docx"
+ ],
+ "wallMs": 95,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 5.2,
+ "errors": [],
+ "impl": "js",
+ "epubReport": null
+}

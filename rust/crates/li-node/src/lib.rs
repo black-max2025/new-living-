@@ -17,6 +17,12 @@ pub fn info() -> String {
     li_core::info_json()
 }
 
+/// Document Core (EPUB assembly, sanitizer, Markdown, text structure, layout): JSON in, JSON out.
+#[napi]
+pub fn document_process(request: String) -> Result<String> {
+    li_core::document_process(&request).map_err(Error::from_reason)
+}
+
 /// Starts a self-test job on its own thread. `on_event(step, total, state)`; the last call has a
 /// state of "done" or "cancelled".
 #[napi]

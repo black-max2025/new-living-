@@ -19,9 +19,9 @@
     return JSZip.loadAsync(buf).then(function (z) {
       zip = z; if (!zip.file('word/document.xml')) throw new Error('nodoc');
       var rd = function (n) { return zip.file(n) ? zip.file(n).async('string') : Promise.resolve(''); };
-      return Promise.all([rd('word/document.xml'), rd('word/_rels/document.xml.rels'), rd('word/numbering.xml'), rd('word/styles.xml'), rd('docProps/core.xml'), rd('word/footnotes.xml')]);
+      return Promise.all([rd('word/document.xml'), rd('word/_rels/document.xml.rels'), rd('word/numbering.xml'), rd('word/styles.xml'), rd('docProps/core.xml'), rd('word/footnotes.xml'), rd('word/endnotes.xml')]);
     }).then(function (r) {
-      var doc = parse(r[0]), relDoc = parse(r[1]), numDoc = parse(r[2]), styDoc = parse(r[3]), core = parse(r[4]), fnDoc = parse(r[5]);
+      var doc = parse(r[0]), relDoc = parse(r[1]), numDoc = parse(r[2]), styDoc = parse(r[3]), core = parse(r[4]), fnDoc = parse(r[5]), enDoc = parse(r[6]);
       if (!doc || doc.getElementsByTagName('parsererror').length) throw new Error('bad');
       if (relDoc) kids(relDoc.documentElement, 'Relationship').forEach(function (e) { rels[e.getAttribute('Id')] = { t: e.getAttribute('Target'), m: e.getAttribute('TargetMode') }; });
       if (styDoc) kids(styDoc.documentElement, 'style').forEach(function (s) {
@@ -32,11 +32,12 @@
         var abs = {}; kids(numDoc.documentElement, 'abstractNum').forEach(function (a) { var lv = {}; kids(a, 'lvl').forEach(function (l) { var f = kid(l, 'numFmt'); lv[wattr(l, 'ilvl')] = f ? wattr(f, 'val') : 'decimal'; }); abs[wattr(a, 'abstractNumId')] = lv; });
         kids(numDoc.documentElement, 'num').forEach(function (n) { var a = kid(n, 'abstractNumId'); nums[wattr(n, 'numId')] = a ? abs[wattr(a, 'val')] || {} : {}; });
       }
-      var fnList = [];
+      var fnList = [], endn = {};
       var fnText = function (id) { return foot[id] || ''; };
       // footnotes
       var fnProm = Promise.resolve();
-      var ctx = { footRefs: [] };
+      var ctx = { footRefs: [], endRefs: [] };
+      if (enDoc) kids(enDoc.documentElement, 'endnote').forEach(function (f) { var id = wattr(f, 'id'); if (+id > 0) endn[id] = kids(f, 'p').map(function (p) { return textOf(p); }).join(' ').trim(); });
       if (fnDoc) kids(fnDoc.documentElement, 'footnote').forEach(function (f) { var id = wattr(f, 'id'); if (+id > 0) foot[id] = kids(f, 'p').map(function (p) { return textOf(p); }).join(' ').trim(); });
 
       function textOf(p) { var s = ''; (function walk(n) { for (var c = n.firstElementChild; c; c = c.nextElementSibling) { if (c.localName === 't') s += c.textContent; else if (c.localName === 'tab') s += ' '; else if (c.localName !== 'instrText' && c.localName !== 'del') walk(c); } })(p); return s; }
@@ -54,21 +55,33 @@
       function runsHtml(p) {
         var out = '', pending = null;
         var flush = function () { if (pending) { out += wrap(pending.t, pending.f); pending = null; } };
-        var wrap = function (t, f) { if (!t) return ''; var h = esc(t).replace(/\t/g, ' '); if (f.sup) h = '<sup>' + h + '</sup>'; else if (f.sub) h = '<sub>' + h + '</sub>'; if (f.b) h = '<strong>' + h + '</strong>'; if (f.i) h = '<em>' + h + '</em>'; if (f.u) h = '<u>' + h + '</u>'; if (f.s) h = '<s>' + h + '</s>'; return h; };
-        var add = function (t, f) { var k = [f.b, f.i, f.u, f.s, f.sup, f.sub].join(); if (pending && pending.k === k) pending.t += t; else { flush(); pending = { t: t, f: f, k: k }; } };
+        var wrap = function (t, f) { if (!t) return ''; var h = esc(t).replace(/\t/g, ' '); if (f.sup) h = '<sup>' + h + '</sup>'; else if (f.sub) h = '<sub>' + h + '</sub>'; if (f.b) h = '<strong>' + h + '</strong>'; if (f.i) h = '<em>' + h + '</em>'; if (f.u) h = '<u>' + h + '</u>'; if (f.s) h = '<s>' + h + '</s>'; var st = (f.c ? 'color:#' + f.c + ';' : '') + (f.hl ? 'background-color:' + f.hl + ';' : '') + (f.ff ? 'font-family:' + f.ff + ';' : '') + (f.sz ? 'font-size:' + f.sz + 'pt;' : ''); if (st) h = '<span style="' + st + '">' + h + '</span>'; return h; };
+        var add = function (t, f) { var k = [f.b, f.i, f.u, f.s, f.sup, f.sub, f.c, f.hl, f.ff, f.sz].join(); if (pending && pending.k === k) pending.t += t; else { flush(); pending = { t: t, f: f, k: k }; } };
         (function walk(n, link) {
           for (var c = n.firstElementChild; c; c = c.nextElementSibling) {
             var ln = c.localName;
             if (ln === 'r') {
               var rpr = kid(c, 'rPr'), f = { b: rpr && on(kid(rpr, 'b')), i: rpr && on(kid(rpr, 'i')), u: rpr && on(kid(rpr, 'u')), s: rpr && on(kid(rpr, 'strike')) };
+              if (rpr) { // Phase 3: colour, highlight, font and size survive (allowlisted values only)
+                var co = kid(rpr, 'color'), cv = co && wattr(co, 'val'); if (cv && /^[0-9a-fA-F]{6}$/.test(cv) && !/^0{6}$/.test(cv)) f.c = cv.toLowerCase();
+                var hi = kid(rpr, 'highlight'), hv = hi && wattr(hi, 'val'); if (hv && /^[a-zA-Z]+$/.test(hv) && hv !== 'none') f.hl = ({ darkYellow: '#808000', darkBlue: '#000080', darkCyan: '#008080', darkGreen: '#008000', darkMagenta: '#800080', darkRed: '#800000', lightGray: '#d3d3d3', darkGray: '#a9a9a9' })[hv] || hv.toLowerCase();
+                var rf = kid(rpr, 'rFonts'), fv = rf && (wattr(rf, 'ascii') || wattr(rf, 'cs') || wattr(rf, 'hAnsi')); if (fv && /^[\w .\-]{1,40}$/.test(fv)) f.ff = "'" + fv + "'";
+                var sz = kid(rpr, 'sz'), zv = sz && +wattr(sz, 'val'); if (zv && zv >= 12 && zv <= 144) f.sz = zv / 2;
+              }
               var va = rpr && kid(rpr, 'vertAlign'); if (va) { var v = wattr(va, 'val'); f.sup = v === 'superscript'; f.sub = v === 'subscript'; }
               kids(c).forEach(function (x) {
                 var xn = x.localName;
                 if (xn === 't') add(x.textContent, f);
                 else if (xn === 'tab') add(' ', f);
                 else if (xn === 'br') { if (wattr(x, 'type') !== 'page') { flush(); out += '<br>'; } }
+                else if (xn === 'endnoteReference') { var eid = wattr(x, 'id'); if (endn[eid]) { ctx.endRefs.push(eid); flush(); out += '<sup><a href="#en' + eid + '" id="er' + eid + '">[' + ctx.endRefs.length + ']</a></sup>'; } }
                 else if (xn === 'footnoteReference') { var id = wattr(x, 'id'); if (foot[id]) { ctx.footRefs.push(id); flush(); out += '<sup><a href="#fn' + id + '" id="fr' + id + '">[' + ctx.footRefs.length + ']</a></sup>'; } }
-                else if (xn === 'drawing' || xn === 'pict') { var bl = x.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main', 'blip')[0]; if (bl) { flush(); out += imgHtml(bl); } }
+                else if (xn === 'drawing' || xn === 'pict' || xn === 'AlternateContent') {
+                  var tg = x; if (xn === 'AlternateContent') { tg = kid(x, 'Choice') || kid(x, 'Fallback') || x; }
+                  var bl = tg.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main', 'blip')[0]; if (bl) { flush(); out += imgHtml(bl); }
+                  var tbx = [].slice.call(tg.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'txbxContent')).filter(function (t) { return !t.parentNode || t.parentNode.localName !== 'txbxContent'; });
+                  tbx.forEach(function (t) { var ps = kids(t, 'p').map(function (q) { return para(q, true); }).filter(Boolean); if (ps.length) { flush(); out += '<blockquote class="li-textbox">' + ps.join('<br>') + '</blockquote>'; } });
+                }
               });
             } else if (ln === 'hyperlink') {
               var rid = rattr(c, 'id'), tgt = rid && rels[rid] && rels[rid].m === 'External' ? rels[rid].t : '';
@@ -103,7 +116,7 @@
         closeLists(); var rows = kids(t, 'tr').map(function (tr) {
           return '<tr>' + kids(tr, 'tc').map(function (tc) {
             var pr = kid(tc, 'tcPr'), gs = pr && kid(pr, 'gridSpan'), span = gs ? ' colspan="' + wattr(gs, 'val') + '"' : '';
-            var inner = []; kids(tc).forEach(function (x) { if (x.localName === 'p') { var s = para(x, true); if (s) inner.push(s); } else if (x.localName === 'tbl') inner.push('[table]'); });
+            var inner = []; kids(tc).forEach(function (x) { if (x.localName === 'p') { var s = para(x, true); if (s) inner.push(s); } else if (x.localName === 'tbl') inner.push(table(x)); });
             return '<td' + span + '>' + inner.join('<br>') + '</td>';
           }).join('') + '</tr>';
         }).join('');
@@ -128,9 +141,10 @@
           var title = '';
           html += '\n<h2 dir="auto" data-lv="2">__FN__</h2>\n<ol class="fn">' + ctx.footRefs.map(function (id) { return '<li id="fn' + id + '" dir="auto">' + esc(fnText(id)) + ' <a href="#fr' + id + '">↩</a></li>'; }).join('') + '</ol>';
         }
+        if (ctx.endRefs.length) html += '\n<h2 dir="auto" data-lv="2">__EN__</h2>\n<ol class="fn en">' + ctx.endRefs.map(function (id) { return '<li id="en' + id + '" dir="auto">' + esc(endn[id]) + ' <a href="#er' + id + '">↩</a></li>'; }).join('') + '</ol>';
         var tmeta = core && core.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'title')[0], cmeta = core && core.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'creator')[0];
         var sample = html.replace(/<[^>]+>/g, ' ').slice(0, 6000), rtl = isArabic(sample);
-        html = html.replace('__FN__', rtl ? 'الهوامش' : 'Notes');
+        html = html.replace('__FN__', rtl ? 'الهوامش' : 'Notes').replace('__EN__', rtl ? 'الحواشي الختامية' : 'Endnotes');
         var title = (tmeta && tmeta.textContent.trim()) || '', first = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html);
         if (!title && first) title = first[1].replace(/<[^>]+>/g, '').trim();
         if (!title) title = String(name || '').replace(/\.[^.]+$/, '');
@@ -733,7 +747,7 @@
       });
       G.paragraphs(segs, p.w, p.h, body, pitch).forEach(function (it) {
         it.page = p.i; var prev = out[out.length - 1];
-        if (it.cont && prev && !prev.head && !prev.li && !it.head && !it.li && !/[.!?؟:”"»)\]]$/.test(prev.txt)) prev.txt = /[A-Za-z]-$/.test(prev.txt) && /^[a-z]/.test(it.txt) ? prev.txt.slice(0, -1) + it.txt : prev.txt + ' ' + it.txt;   // the sentence continues from the previous column or page
+        if (it.cont && prev && !prev.head && !prev.li && !prev.tbl && !it.head && !it.li && !/[.!?؟:”"»)\]]$/.test(prev.txt)) prev.txt = /[A-Za-z]-$/.test(prev.txt) && /^[a-z]/.test(it.txt) ? prev.txt.slice(0, -1) + it.txt : prev.txt + ' ' + it.txt;   // the sentence continues from the previous column or page
         else out.push(it);
       });
     });
@@ -755,6 +769,7 @@
         if (it.head && it.txt.toLowerCase().replace(/\s+/g, ' ').indexOf(tn.slice(0, 12)) === 0) { newChapter(''); } else newChapter(t);
       } else if (ol.length < 2 && it.head && it.lvl === (hasTop ? 1 : 2) && cur.length) { newChapter(''); }
       if (it.head) { closeList(); var l = Math.min(Math.max(it.lvl, 1), 3); cur.push('<h' + l + ' dir="auto" data-lv="' + l + '">' + esc(it.txt) + '</h' + l + '>'); }
+      else if (it.tbl) { closeList(); cur.push('<div class="li-tbl"><table>' + it.tbl.map(function (r) { return '<tr>' + r.map(function (c) { return '<td dir="auto">' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>'); }
       else if (it.li) { if (!listOpen) { cur.push('<ul>'); listOpen = true; } cur.push('<li dir="auto">' + esc(it.txt.replace(/^([•●▪◦‣·\-–—*]|\(?\d{1,2}[.)]|[a-z][.)])\s+/, '')) + '</li>'); }
       else { closeList(); cur.push('<p dir="auto">' + esc(it.txt) + '</p>'); }
     });
@@ -763,5 +778,16 @@
     return bookPage(title, author, rtl, parts, 'PDF');
   }
 
+  // Phase 3: TXT / Markdown through the Document Core (structure from Rust, page wrapper unchanged). `call(req)` is LiCore.doc.
+  F.textNative = function (buf, name, ext, call) {
+    var text = F.decodeText(buf).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (!text.trim()) return Promise.reject(new Error('empty'));
+    var rtl = F.isArabic(text), kind = ext === 'md' ? 'MD' : 'TXT';
+    return call({ op: ext === 'md' ? 'md_render' : 'txt_render', text: text }).then(function (r) {
+      var title = r.title || String(name || '').replace(/\.[^.]+$/, ''), parts = splitChapters(r.html);
+      if (parts.length < 2 && ext !== 'md') return { html: F.shell(title, '', rtl ? 'ar' : 'en', rtl, '<section class="epub-ch">' + r.html + '</section>'), title: title, author: '', cover: null, impl: 'native' };
+      return { html: bookPage(title, r.author || '', rtl, parts, kind), title: title, author: r.author || '', cover: null, impl: 'native' };
+    });
+  };
   F.docxToHtml = docxToHtml; F.pdfToHtml = pdfToHtml; F.imagesToHtml = imagesToHtml; F.isBlank = isBlankCanvas; F._eta = etaText; F._ocr = { mdParas: mdParas, cleanCanvas: cleanCanvas, pageParas: pageParas, ocrBuild: ocrBuild }; F.IMG = /\.(jpe?g|png|webp|bmp)$/i; F.EXT2 = /\.(docx)$/i;
 })();

@@ -72,7 +72,8 @@
       var id = attr(el, 'href').replace(/^#/, ''), bn = bins[id]; if (!bn) return '';
       return '<img alt="" src="data:' + bn.type + ';base64,' + bn.b64.replace(/\s+/g, '') + '">';
     };
-    var wrap = function (tag, el, cls, depth) { return '<' + tag + (cls ? ' class="' + cls + '"' : '') + '>' + kids(el, depth) + '</' + tag + '>'; };
+    var tables = 0, notes = [];
+    var wrap = function (tag, el, cls, depth) { var fid = el.getAttribute && el.getAttribute('id'); return '<' + tag + (cls ? ' class="' + cls + '"' : '') + (fid ? ' id="fb-' + esc(fid) + '"' : '') + '>' + kids(el, depth) + '</' + tag + '>'; };
     function kids(el, depth) { var s = ''; for (var n = el.firstChild; n; n = n.nextSibling) s += conv(n, depth); return s; }
     function conv(n, depth) {
       if (n.nodeType === 3) return esc(n.nodeValue);
@@ -89,24 +90,36 @@
         case 'sub': return wrap('sub', n, '', depth);
         case 'sup': return wrap('sup', n, '', depth);
         case 'code': return wrap('code', n, '', depth);
-        case 'a': return attr(n, 'type') === 'note' ? '<sup>' + kids(n, depth) + '</sup>' : kids(n, depth);
+        case 'a': { // notes and internal links are restored (Phase 3); external links are kept, anything else is plain text
+          var hr = attr(n, 'href');
+          if (/^#/.test(hr)) return '<a href="#fb-' + esc(hr.slice(1)) + '"' + (attr(n, 'type') === 'note' ? ' class="noteref"><sup>' + kids(n, depth) + '</sup></a>' : '>' + kids(n, depth) + '</a>');
+          if (/^https?:|^mailto:/i.test(hr)) return '<a href="' + esc(hr) + '">' + kids(n, depth) + '</a>';
+          return attr(n, 'type') === 'note' ? '<sup>' + kids(n, depth) + '</sup>' : kids(n, depth); }
         case 'image': return imgTag(n);
         case 'poem': return wrap('div', n, 'poem', depth);
         case 'stanza': return wrap('div', n, 'stanza', depth);
         case 'v': return wrap('p', n, '', depth);
         case 'text-author': return wrap('p', n, 'ta', depth);
         case 'epigraph': case 'cite': case 'annotation': return wrap('blockquote', n, '', depth);
-        case 'table': case 'tr': case 'td': case 'th': return kids(n, depth);
+        case 'table': tables++; return '<div class="li-tbl"><table>' + kids(n, depth) + '</table></div>';
+        case 'tr': return '<tr>' + kids(n, depth) + '</tr>';
+        case 'td': case 'th': { var cs = n.getAttribute('colspan'), rs = n.getAttribute('rowspan'); return '<' + n.localName + (cs ? ' colspan="' + (parseInt(cs, 10) || 1) + '"' : '') + (rs ? ' rowspan="' + (parseInt(rs, 10) || 1) + '"' : '') + '>' + kids(n, depth) + '</' + n.localName + '>'; }
         default: return kids(n, depth);
       }
     }
+    // note bodies (<body name="notes">) are kept as a final section; each note keeps its id so the reference links resolve
+    [].forEach.call(doc.getElementsByTagName('body'), function (b) { if (b.getAttribute('name') === 'notes') [].forEach.call(b.children, function (c) { if (c.localName === 'section') notes.push('<aside class="fn"' + (c.getAttribute('id') ? ' id="fb-' + esc(c.getAttribute('id')) + '"' : '') + '>' + [].map.call(c.children, function (k) { return k.localName === 'title' ? '<strong>' + esc(txt(k)) + '</strong> ' : conv(k, 1); }).join('') + '</aside>'); });
+    });
+    var annEl = ti && first(ti, 'annotation'), annHtml = annEl ? '<blockquote class="ann">' + kids(annEl, 1) + '</blockquote>' : '';
     var body = [].filter.call(doc.getElementsByTagName('body'), function (b) { return b.getAttribute('name') !== 'notes'; }).map(function (b) {
       var secs = [].filter.call(b.children, function (c) { return c.localName === 'section'; }), head = [].filter.call(b.children, function (c) { return c.localName !== 'section'; });
       return head.map(function (c) { return conv(c, 0); }).join('') + secs.map(function (c) { return conv(c, 0); }).join('\n');
     }).join('\n');
     if (txt(doc.documentElement).length < 3) return Promise.reject(new Error('fb2-empty'));
+    if (annHtml) body = annHtml + '\n' + body;
+    if (notes.length) body += '\n<section class="epub-ch fb-notes">' + notes.join('\n') + '</section>';
     var rtl = RTL_LANG.test(lang) || isArabic(txt(doc.getElementsByTagName('body')[0]));
-    var res = { html: shell(title, author, lang, rtl, body), title: title, author: author, cover: null };
+    var res = { html: shell(title, author, lang, rtl, body, tables ? CSS + '.li-tbl{overflow-x:auto;margin:1.2em 0}.li-tbl table{border-collapse:collapse;width:100%;font-size:.9em}.li-tbl td,.li-tbl th{border:1px solid #bbb;padding:.35em .6em;vertical-align:top}' : ''), title: title, author: author, cover: null };
     var cp = ti && first(ti, 'coverpage'), ci = cp && first(cp, 'image'), cid = ci && attr(ci, 'href').replace(/^#/, '');
     if (cid && bins[cid]) { var t = bins[cid].type, e = (t.split('/')[1] || 'jpg').replace('jpeg', 'jpg'); try { res.cover = { ext: e, blob: b64Blob(bins[cid].b64, t) }; } catch (x) {} }
     return Promise.resolve(res);
@@ -117,6 +130,7 @@
   // Stores every page as its own file (id/p/0001.jpg) and returns a light HTML whose <img data-page> are resolved when opening.
   function cbzImport(buf, id, fSet, name) {
     return JSZip.loadAsync(buf).then(function (zip) {
+      if (window.__liZipGuard) window.__liZipGuard(zip);
       var names = Object.keys(zip.files).filter(function (n) { return !zip.files[n].dir && /\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(n) && !/(^|\/)(__MACOSX|\.)/.test(n); }).sort(natural);
       if (!names.length) throw new Error('cbz-empty');
       var pad = function (i) { return String(i + 1).padStart(4, '0'); }, tags = [], cover = null, chain = Promise.resolve();
@@ -128,9 +142,14 @@
           return fSet(id + '/' + p, blob);
         });
       });
-      return chain.then(function () {
-        var title = String(name || '').replace(/\.[^.]+$/, '');
-        return { html: shell(title, '', 'en', false, tags.join('\n'), CSS_COMIC), title: title, author: '', cover: cover, pages: names.length };
+      var ciName = Object.keys(zip.files).filter(function (n) { return /(^|\/)comicinfo\.xml$/i.test(n) && !zip.files[n].dir; })[0];
+      var ciP = ciName ? zip.file(ciName).async('string').catch(function () { return ''; }) : Promise.resolve('');
+      return chain.then(function () { return ciP; }).then(function (ci) {
+        var tg = function (t) { var m = new RegExp('<' + t + '>([\\s\\S]*?)</' + t + '>', 'i').exec(ci || ''); return m ? m[1].replace(/<[^>]+>/g, '').trim() : ''; };
+        var manga = /RightToLeft/i.test(tg('Manga')), title = tg('Title') || String(name || '').replace(/\.[^.]+$/, ''), author = tg('Writer');
+        var html = shell(title, author, tg('LanguageISO') || 'en', manga, tags.join('\n'), CSS_COMIC);
+        if (manga) html = html.replace('<head>', '<head><meta name="li-reading-direction" content="rtl">');
+        return { html: html, title: title, author: author, cover: cover, pages: names.length, manga: manga };
       });
     });
   }
@@ -197,5 +216,5 @@
     });
   }
 
-  window.__FMT = { esc: esc, isArabic: isArabic, shell: shell, typedImage: typedImage, toDataURL: toDataURL, txtToHtml: txtToHtml, fb2ToHtml: fb2ToHtml, cbzImport: cbzImport, mobiToHtml: mobiToHtml, resolvePages: resolvePages, EXT: /\.(txt|md|fb2|cbz|mobi|azw3?|prc)$/i };
+  window.__FMT = { decodeText: decodeText, esc: esc, isArabic: isArabic, shell: shell, typedImage: typedImage, toDataURL: toDataURL, txtToHtml: txtToHtml, fb2ToHtml: fb2ToHtml, cbzImport: cbzImport, mobiToHtml: mobiToHtml, resolvePages: resolvePages, EXT: /\.(txt|md|fb2|cbz|mobi|azw3?|prc)$/i };
 })();

@@ -2,7 +2,7 @@ name: phase3-baseline
 on:
   workflow_dispatch:
   push:
-    paths: ['scripts/phase3/**', 'web-src/convert.js', 'web-src/formats.js', 'platform/platform-android.js', '.github/workflows/phase3-baseline.yml']
+    paths: ['scripts/phase3/**', 'web-src/convert.js', 'web-src/formats.js', 'web-src/pdfgeo.js', 'web-src/li-core.js', 'platform/platform-android.js', 'rust/crates/li-document/**', '.github/workflows/phase3-baseline.yml']
 permissions: { contents: read }
 jobs:
   baseline:
@@ -12,14 +12,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Rust unit tests and the li-doc CLI (Document Core, shared by Windows and Android)
+        run: |
+          cd rust && cargo test --locked -p li-document && cargo build --release --locked -p li-document --bin li-doc
       - run: npm ci --ignore-scripts || npm install --ignore-scripts
       - run: npm i --no-save playwright-core pngjs iconv-lite
       - run: node scripts/phase3/gen-fixtures.mjs build/phase3/fixtures
         env: { CHROME_PATH: /usr/bin/google-chrome }
-      - run: DETERMINISM=1 node scripts/phase3/baseline.mjs build/phase3/fixtures build/phase3/baseline
+      - run: LI_DOC=native DETERMINISM=1 node scripts/phase3/baseline.mjs build/phase3/fixtures build/phase3/baseline
         env: { CHROME_PATH: /usr/bin/google-chrome }
       - run: node scripts/phase3/summarize.mjs build/phase3/baseline build/phase3/fixtures
-      - run: node scripts/phase3/compare-baseline.mjs build/phase3/baseline docs/v4/phase3/baseline
+      - run: node scripts/phase3/compare-baseline.mjs build/phase3/baseline docs/v4/phase3/after
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: phase3-baseline, path: build/phase3/baseline, retention-days: 3 }

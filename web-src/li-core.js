@@ -19,6 +19,14 @@
     available: function () { return !!(desk() || plugin()); },
     info: function () { return call('info'); },
     ortProbe: function () { return call('ortProbe'); },
+    /* Document Core (Phase 3): request object in, reply object out; text only. Rejects when the native core is missing. */
+    doc: function (req) {
+      var json = JSON.stringify(req);
+      if (desk() && desk().doc) return desk().doc(json).then(function (s) { return JSON.parse(s); });
+      var p = plugin();
+      if (p && p.docProcess) return p.docProcess({ json: json }).then(function (r) { return JSON.parse(r.json); });
+      return Promise.reject(new Error('Rust core not available'));
+    },
     activeJobs: function () { return call('activeJobs').then(function (r) { return r.count; }); },
     /* Native Waraqa (official waraqa-rs). Windows: through the main process (sidecar); Android: Kotlin plugin.
        Android has no binary channel: one lossless PNG per page travels as base64 (bounded, read at once). */

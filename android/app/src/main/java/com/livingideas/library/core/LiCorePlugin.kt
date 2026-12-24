@@ -70,6 +70,13 @@ class LiCorePlugin : Plugin() {
     @PluginMethod
     fun info(call: PluginCall) = reply(call) { JSObject(LiCoreNative.info()) }
 
+    /** Document Core. `json` is a request object serialised as text; the reply is `{json}` (text). Runs off the UI thread. */
+    @PluginMethod
+    fun docProcess(call: PluginCall) {
+        val json = call.getString("json") ?: return call.reject("json is required")
+        workers.execute { reply(call) { JSObject().put("json", LiCoreNative.documentProcess(json)) } }
+    }
+
     /** The soname resolves inside the app's own native libraries (the official ONNX Runtime AAR). */
     @PluginMethod
     fun ortProbe(call: PluginCall) {

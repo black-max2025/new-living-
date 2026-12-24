@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('liDesk', {
   core: {
     info: () => ipcRenderer.invoke('licore:info'),
+    doc: (json) => ipcRenderer.invoke('licore:doc', json),
     ortProbe: () => ipcRenderer.invoke('licore:ortProbe'),
     selfTest: (arg) => ipcRenderer.invoke('licore:selftest', arg),
     cancel: (arg) => ipcRenderer.invoke('licore:cancel', arg),

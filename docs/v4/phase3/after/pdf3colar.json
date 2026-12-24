@@ -1,0 +1,194 @@
+{
+ "id": "pdf3colar",
+ "file": "pdf3colar.pdf",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 43405,
+ "ms": 352.20000000001164,
+ "thrown": null,
+ "book": {
+  "id": "b560ba19001f1",
+  "title": "about:blank",
+  "format": "epub",
+  "orig": "PDF",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": true,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 359,
+ "heapStartMB": 4.6,
+ "heapPeakMB": 9.4,
+ "errors": [],
+ "impl": "js",
+ "epubReport": null,
+ "htmlSha": "2b1703d55daec19568749710b2143ae7499d06422a8d4acf5d14b79f8ea6fa6d",
+ "metrics": {
+  "bytes": 9484,
+  "textLen": 2570,
+  "textHead": "about:blankPDF · ٢ أقسام · نحو ٢ دقيقة قراءةابدأ القراءة المحتوياتالقسم ١الفصل الأول qxpdf3coH1 qxpdf3coHDR running headالمحتوياتالفصل الأول qxpdf3coH1 ← الفصل ",
+  "chapters": 2,
+  "chapterIds": [
+   "ch1",
+   "ch2"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   null,
+   null
+  ],
+  "chaptersDir": [
+   null,
+   null
+  ],
+  "headings": {
+   "h1": 2,
+   "h2": 1,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 3
+  },
+  "p": 24,
+  "li": 2,
+  "ul": 0,
+  "ol": 1,
+  "blockquote": 0,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 0,
+  "tr": 0,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 0,
+  "imgDataUri": 0,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 7,
+   "internalBroken": 0,
+   "external": 0,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 2,
+   "styleAttrs": 0,
+   "classAttrs": 12,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 0,
+   "remoteLoads": 0,
+   "remoteSamples": [],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": true,
+   "bkToc": true,
+   "navEls": 1,
+   "tocListId": false,
+   "tocLinks": 2,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "rtl": 1,
+   "auto": 29
+  },
+  "lang": {
+   "ar": 1
+  },
+  "rootDir": "rtl",
+  "bodyDir": null,
+  "mainBk": true,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 24,
+ "phrasesMissing": [],
+ "orderOk": true,
+ "headerFooterSeen": [
+  1,
+  1
+ ],
+ "readingReport": null,
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "about:blank",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "pdf3colar.jpg",
+ "deterministic": true
+}

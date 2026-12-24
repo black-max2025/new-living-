@@ -15,6 +15,11 @@ pub fn info_json() -> String {
     .to_string()
 }
 
+/// Document Core entry (JSON in, JSON out); same call on Windows and Android.
+pub fn document_process(request: &str) -> Result<String, String> {
+    li_document::process(request)
+}
+
 pub fn ort_probe_json(path: &std::path::Path) -> Result<String, String> {
     li_ocr::probe(path).map(|i| i.to_json())
 }

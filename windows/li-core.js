@@ -45,6 +45,7 @@ function selfTest(arg, send) {
 
 module.exports = {
   info: () => JSON.parse(need().info()),
+  documentProcess: (json) => need().documentProcess(String(json)),
   ortProbe,
   selfTest,
   cancel: (id) => ({ cancelled: need().cancel(String(id)) }),
