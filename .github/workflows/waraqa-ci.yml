@@ -135,7 +135,7 @@ jobs:
             cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.package=com.livingideas.library.core || touch /tmp/wq-failed
             adb logcat -d -s LiWaraqa:I | sed 's/^/API24 /' | tee -a "$GITHUB_STEP_SUMMARY"
             test ! -f /tmp/wq-failed
-      - name: Free disk again for the API 34 emulator (run 51661846401: 7331 MB free, 7373 MB needed)
+      - name: Free disk again for the API 34 emulator (run 51661846401 had 7331 MB free, 7373 MB needed)
         if: ${{ always() }}
         run: |
           rm -rf ~/.android/avd/test.avd ~/.android/avd/test.ini "$ANDROID_HOME/system-images/android-24" || true
