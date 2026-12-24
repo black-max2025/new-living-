@@ -49,6 +49,8 @@ Android instrumented tests (API 24, API 34, JNI `DocumentInstrumentedTest`, larg
 
 Separate infrastructure issue: GitHub's artifact storage quota is full (`phase3-baseline` upload failed after all its checks passed). No artifacts, releases or pre-releases were deleted.
 
+**Update (run 51661846401, cancelled by me after the API 34 step hung):** with the disk step, the **API 24 emulator booted and the instrumented tests passed** (including `DocumentInstrumentedTest`; JNI text round trips on Android 7.0 x86_64 emulator: 0.52M chars 87 ms, 2.1M chars 150 ms, 8.4M chars 424 ms; emulator numbers, not a phone; the Capacitor bridge hop is still not measured). The API 34 step then failed to start its emulator for the same disk reason, only 42 MB short (7331 of 7373 MB), so API 34 is still BLOCKED. A second disk-freeing step before API 34 was added (workflow only).
+
 ## 5. Candidate builds
 
 Windows build passed in run 51658698567; the Android candidate is blocked as above. Produced by the CI cycle (`[publish]` mechanism, test pre-release only). No official release, no merge, no change to Stable/Pre-release.

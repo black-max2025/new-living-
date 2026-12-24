@@ -135,6 +135,12 @@ jobs:
             cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.package=com.livingideas.library.core || touch /tmp/wq-failed
             adb logcat -d -s LiWaraqa:I | sed 's/^/API24 /' | tee -a "$GITHUB_STEP_SUMMARY"
             test ! -f /tmp/wq-failed
+      - name: Free disk again for the API 34 emulator (run 51661846401: 7331 MB free, 7373 MB needed)
+        if: ${{ always() }}
+        run: |
+          rm -rf ~/.android/avd/test.avd ~/.android/avd/test.ini "$ANDROID_HOME/system-images/android-24" || true
+          sudo rm -rf /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell /opt/hostedtoolcache/Python /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/PyPy 2>/dev/null || true
+          df -h / | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Page to Rust and back inside the app, and native Waraqa vs the official output (API 34)
         uses: reactivecircus/android-emulator-runner@v2
         with:
