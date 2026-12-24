@@ -43,6 +43,12 @@ Added for CI (single consolidated cycle): `phase3-baseline.yml` now runs `cargo 
 - DOCX headers/footers are not rendered (page furniture, by design); CBZ manga paging, AZW3, P/U samples, real-device performance, and the 26 Arabic pages remain open.
 - Stray pre-releases `waraqa-test-edfd2ae`, `waraqa-test-4f98119` still exist, awaiting your decision.
 
+## 4b. Android gate: BLOCKED (tests did not start)
+
+Android instrumented tests (API 24, API 34, JNI `DocumentInstrumentedTest`, large-text round trips) have **not run**: no pass and no fail is claimed. In Branch CI run 51658698567 the API 24 emulator step stopped before any test: the emulator printed `FATAL | Not enough space to create userdata partition. Available: 3193.42 MB ... need 7372.80 MB`, so `emulator-5554` never existed and adb waited on it until timeout. The API 34 step, APK artifact and test-pre-release upload were skipped as a consequence. The preceding steps (APK build, minSdk 24 in the APK and every ABI library, Waraqa content check, KVM) passed. The cause is runner disk space during the job, not app code; whether the added Rust crates made the margin smaller is plausible but not measured. A disk-freeing step was added to the workflow only (no app change) and still has to prove itself in the next cycle. **Phase 3 is not complete until Android passes.**
+
+Separate infrastructure issue: GitHub's artifact storage quota is full (`phase3-baseline` upload failed after all its checks passed). No artifacts, releases or pre-releases were deleted.
+
 ## 5. Candidate builds
 
-Produced by the same CI cycle (`[publish]` mechanism, test pre-release only). No official release, no merge, no change to Stable/Pre-release.
+Windows build passed in run 51658698567; the Android candidate is blocked as above. Produced by the CI cycle (`[publish]` mechanism, test pre-release only). No official release, no merge, no change to Stable/Pre-release.
