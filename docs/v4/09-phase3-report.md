@@ -43,14 +43,20 @@ Added for CI (single consolidated cycle): `phase3-baseline.yml` now runs `cargo 
 - DOCX headers/footers are not rendered (page furniture, by design); CBZ manga paging, AZW3, P/U samples, real-device performance, and the 26 Arabic pages remain open.
 - Stray pre-releases `waraqa-test-edfd2ae`, `waraqa-test-4f98119` still exist, awaiting your decision.
 
-## 4b. Android gate: BLOCKED (tests did not start)
+## 4b. Android gate: PASSED (CI run 51665189677, commit 6c9759b)
 
-Android instrumented tests (API 24, API 34, JNI `DocumentInstrumentedTest`, large-text round trips) have **not run**: no pass and no fail is claimed. In Branch CI run 51658698567 the API 24 emulator step stopped before any test: the emulator printed `FATAL | Not enough space to create userdata partition. Available: 3193.42 MB ... need 7372.80 MB`, so `emulator-5554` never existed and adb waited on it until timeout. The API 34 step, APK artifact and test-pre-release upload were skipped as a consequence. The preceding steps (APK build, minSdk 24 in the APK and every ABI library, Waraqa content check, KVM) passed. The cause is runner disk space during the job, not app code; whether the added Rust crates made the margin smaller is plausible but not measured. A disk-freeing step was added to the workflow only (no app change) and still has to prove itself in the next cycle. **Phase 3 is not complete until Android passes.**
+Earlier cycles were blocked by the runner, not by the app: run 51658698567 (emulator `FATAL: Not enough space to create userdata partition`, 3193 of 7373 MB) and run 51661846401 (API 24 passed; API 34 emulator 42 MB short, then cancelled by me). Only the workflow was changed (disk-freeing steps; one YAML slip of mine in run 51664495390 was fixed at once). No app code, release, pre-release or artifact was changed or deleted.
 
-Separate infrastructure issue: GitHub's artifact storage quota is full (`phase3-baseline` upload failed after all its checks passed). No artifacts, releases or pre-releases were deleted.
+Run 51665189677 (all jobs green): instrumented tests in `com.livingideas.library.core` passed on the **API 24 (Android 7.0) and API 34 x86_64 emulators**, including `DocumentInstrumentedTest` (sanitize/Markdown through JNI, large text round trips). JNI text round trip, emulator timings (not phone numbers):
 
-**Update (run 51661846401, cancelled by me after the API 34 step hung):** with the disk step, the **API 24 emulator booted and the instrumented tests passed** (including `DocumentInstrumentedTest`; JNI text round trips on Android 7.0 x86_64 emulator: 0.52M chars 87 ms, 2.1M chars 150 ms, 8.4M chars 424 ms; emulator numbers, not a phone; the Capacitor bridge hop is still not measured). The API 34 step then failed to start its emulator for the same disk reason, only 42 MB short (7331 of 7373 MB), so API 34 is still BLOCKED. A second disk-freeing step before API 34 was added (workflow only).
+| chars | API 24 | API 34 |
+|---|---|---|
+| 0.52 M | 60 ms | 1608 ms |
+| 2.1 M | 106 ms | 855 ms |
+| 8.4 M | 429 ms | 2209 ms |
+
+The Capacitor JSON-bridge hop for very large chapters is still not measured (JNI only). GitHub's artifact storage quota is a separate infrastructure issue that did not affect these results.
 
 ## 5. Candidate builds
 
-Windows build passed in run 51658698567; the Android candidate is blocked as above. Produced by the CI cycle (`[publish]` mechanism, test pre-release only). No official release, no merge, no change to Stable/Pre-release.
+Windows and Android candidates were built by run 51665189677 and published by the `[publish]` mechanism to the test pre-release `waraqa-test-6c9759b`. Produced by the CI cycle (`[publish]` mechanism, test pre-release only). No official release, no merge, no change to Stable/Pre-release.
