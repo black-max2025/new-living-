@@ -281,14 +281,19 @@ name = "li-document"
 version = "0.1.0"
 dependencies = [
  "html5ever",
+ "li-layout",
  "percent-encoding",
  "pulldown-cmark",
+ "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "li-layout"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "li-node"

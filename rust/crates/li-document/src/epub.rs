@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 use serde_json::{json, Value};
 
 use crate::css::{scope_css, CssReport};
+use crate::dir::{self, Asset, Attrs, Chapter, CssEntry, Dir, TocEntry};
 use crate::sanitize::{self, resolve, Ctx, Mode};
 
 fn lower(s: &str) -> String { s.to_ascii_lowercase() }
@@ -166,7 +167,7 @@ pub fn render(req: &Value) -> Result<Value, String> {
     let mut group_css: Vec<String> = Vec::new();
     let mut css_rep = CssReport::default();
     let mut risks: BTreeMap<&'static str, usize> = BTreeMap::new();
-    let mut chapters = Vec::new();
+    let mut chapters: Vec<(usize, String, String, Attrs)> = Vec::new(); // (index, path, cleaned html, wrapper)
     let mut skipped = 0usize;
 
     for d in spine_in {
@@ -189,31 +190,33 @@ pub fn render(req: &Value) -> Result<Value, String> {
         let mut cleaned = sanitize::clean(doc.body, &ctx);
         let plain_len = strip_tags(&cleaned).chars().count();
         if plain_len < 3 && !cleaned.contains("<img") { skipped += 1; continue }
-        let mut attrs = String::new();
-        if let Some(l) = doc.lang.as_deref().map(safe_attr).filter(|s| !s.is_empty()) { attrs.push_str(&format!(" lang=\"{l}\"")) }
-        if let Some(dv) = doc.dir.as_deref().map(lower).filter(|s| s == "rtl" || s == "ltr" || s == "auto") { attrs.push_str(&format!(" dir=\"{dv}\"")) }
+        let mut wrap = Attrs { css_id: format!("ch{index}"), ..Default::default() };
+        if let Some(l) = doc.lang.as_deref().map(safe_attr).filter(|s| !s.is_empty()) { wrap.lang = l }
+        if let Some(dv) = doc.dir.as_deref().map(lower).filter(|s| s == "rtl" || s == "ltr" || s == "auto") { wrap.dir = dv }
         let bc: String = doc.body_class.as_deref().unwrap_or("").split_whitespace().map(safe_attr).filter(|s| !s.is_empty()).map(|s| format!(" {s}")).collect();
         if fixed {
             let (w, h) = doc.viewport.unwrap_or((0, 0));
             let st = if w > 0 && h > 0 { format!(" style=\"width:{w}px;height:{h}px;position:relative;overflow:hidden\"") } else { String::new() };
             cleaned = format!("<div class=\"li-fxl-page\"{st}>{cleaned}</div>");
         }
-        chapters.push(json!({"index": index, "html": format!("<section class=\"epub-ch{class}{bc}{}\" id=\"ch{index}\"{attrs}>{cleaned}</section>", if fixed { " li-fxl" } else { "" })}));
+        wrap.class = format!("epub-ch{class}{bc}{}", if fixed { " li-fxl" } else { "" });
+        chapters.push((index, path.to_owned(), cleaned, wrap));
     }
 
     // table of contents
     let items: Vec<TocItem> = match (req["nav"]["kind"].as_str(), req["nav"]["text"].as_str()) {
         (Some("nav"), Some(t)) => parse_nav(t), (Some("ncx"), Some(t)) => parse_ncx(t), _ => vec![],
     };
-    let present: HashSet<usize> = chapters.iter().filter_map(|c| c["index"].as_u64().map(|i| i as usize)).collect();
+    let present: HashSet<usize> = chapters.iter().map(|c| c.0).collect();
     let toc_base = if nav_path.is_empty() { req["nav"]["base"].as_str().unwrap_or("").to_owned() } else { nav_path.clone() };
-    let mut li = String::new(); let mut kept = 0usize;
+    let mut li = String::new(); let mut kept = 0usize; let mut toc_entries: Vec<TocEntry> = Vec::new();
     for it in &items {
         let (path, frag) = match it.href.split_once('#') { Some((p, f)) => (p, Some(f)), None => (it.href.as_str(), None) };
         let target = if path.is_empty() { None } else { spine_map.get(&resolve(&toc_base, path)).copied() };
         let Some(idx) = target.filter(|i| present.contains(i)) else { continue };
         let href = match frag { Some(f) if !f.is_empty() => format!("#e{idx}-{}", percent_encoding::percent_decode_str(f).decode_utf8_lossy()), _ => format!("#ch{idx}") };
         li.push_str(&format!("<li class=\"lv{}\"><a href=\"{}\" dir=\"auto\">{}</a></li>", it.level.min(4), esc(&href), esc(&it.title))); kept += 1;
+        toc_entries.push(TocEntry { title: it.title.clone(), target: href.clone(), level: it.level.min(4) as u8 });
     }
     let rtl = ["ar", "fa", "he", "ur"].iter().any(|p| lang_meta.to_ascii_lowercase().starts_with(p));
     let toc_html = if kept > 0 { let t = if rtl { "المحتويات" } else { "Contents" }; format!("<nav class=\"bk-toc\" id=\"toc\" aria-label=\"{t}\"><h2>{t}</h2><ol>{li}</ol></nav>") } else { String::new() };
@@ -221,11 +224,35 @@ pub fn render(req: &Value) -> Result<Value, String> {
     let mut css = group_css.join("\n");
     css.push_str("\n.bk-toc{margin:0 0 40px}.bk-toc ol{list-style:none;padding:0;margin:0}.bk-toc li{margin:.35em 0}.bk-toc .lv2{padding-inline-start:1.2em}.bk-toc .lv3{padding-inline-start:2.4em}.bk-toc .lv4{padding-inline-start:3.6em}.li-fxl{overflow-x:auto}.li-fxl-page img{max-width:100%}");
     let imgs = images.lock().map(|g| g.clone()).unwrap_or_default();
-    Ok(json!({
-        "ok": true, "chapters": chapters, "toc_html": toc_html, "css": css, "images": imgs,
-        "report": { "removed_risks": risks, "css": {"rules_kept": css_rep.rules_kept, "rules_dropped": css_rep.rules_dropped, "declarations_dropped": css_rep.declarations_dropped, "at_rules_dropped": css_rep.at_rules_dropped, "removed": css_rep.removed},
-                    "css_groups": groups.len(), "toc_entries_in": items.len(), "toc_entries_kept": kept, "chapters_skipped_empty": skipped, "fixed_layout": fixed }
-    }))
+    let report = json!({"removed_risks": risks, "css": {"rules_kept": css_rep.rules_kept, "rules_dropped": css_rep.rules_dropped, "declarations_dropped": css_rep.declarations_dropped, "at_rules_dropped": css_rep.at_rules_dropped, "removed": css_rep.removed},
+                    "css_groups": groups.len(), "toc_entries_in": items.len(), "toc_entries_kept": kept, "chapters_skipped_empty": skipped, "fixed_layout": fixed});
+
+    // The DIR document: every chapter's blocks become elements; the chapter HTML the reader shows is rendered from it.
+    let mut d = Dir::new("epub");
+    if !lang_meta.is_empty() { d.languages.push(lang_meta.split('-').next().unwrap_or("").to_ascii_lowercase()) }
+    let mut ranges = Vec::new();
+    for (index, path, cleaned, wrap) in &chapters {
+        let start = d.elements.len();
+        let mut els = dir::from_html(cleaned);
+        for e in els.iter_mut() { e.src = "epub".into() }
+        d.elements.append(&mut els);
+        ranges.push((start, d.elements.len(), *index, path.clone(), wrap.clone()));
+    }
+    d.finalize();
+    for (s, e, index, path, wrap) in ranges {
+        if s == e { continue }
+        let title = d.elements[s..e].iter().find(|x| x.kind == "heading").map(|x| x.text.clone()).unwrap_or_default();
+        d.chapters.push(Chapter { id: format!("ch{index}"), title, level: 1, from: d.elements[s].id.clone(), to: d.elements[e - 1].id.clone(), src: path, wrapper: wrap });
+    }
+    d.toc = toc_entries;
+    for (k, c) in group_css.iter().enumerate() { d.css.push(CssEntry { id: format!("li-s{k}"), origin: "epub".into(), scope: format!(".li-s{k}"), rules: c.clone() }) }
+    for (k, p) in imgs.iter().enumerate() { d.assets.push(Asset { id: format!("a{}", k + 1), kind: "image".into(), path: p.clone() }) }
+    if fixed { d.ext.push("fixed".into()) }
+    d.x = json!({"x-epub": report});
+    let chapters_json: Vec<Value> = d.chapters.iter().map(|c| { let idx: usize = c.id[2..].parse().unwrap_or(0); json!({"index": idx, "html": dir::chapter_html(&d, c)}) }).collect();
+    let mut out = json!({"ok": true, "chapters": chapters_json, "toc_html": toc_html, "css": css, "images": imgs, "report": report});
+    if req["dir"].as_bool().unwrap_or(false) { out["dir"] = d.to_value(); }
+    Ok(out)
 }
 
 #[cfg(test)]

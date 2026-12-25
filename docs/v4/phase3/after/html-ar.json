@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1276,
- "ms": 7.7000000000116415,
+ "ms": 5.5,
  "thrown": null,
  "book": {
-  "id": "bdbbd02be620b",
+  "id": "b6e1179b3362a",
   "title": "كتاب الاختبار html-ar",
   "format": "html",
   "keys": [
@@ -42,8 +42,8 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 12,
- "heapStartMB": 4.6,
+ "wallMs": 9,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "js",
@@ -169,19 +169,5 @@
  "phrasesFound": 10,
  "phrasesMissing": [],
  "storedByteIdentical": true,
- "readingReport": {
-  "css_at_rules_dropped": [],
-  "css_declarations_dropped": 0,
-  "css_rules_kept": 5,
-  "removed_risks": {
-   "style-tag": 1
-  }
- },
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "كتاب الاختبار html-ar",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "html-ar.jpg",
  "deterministic": true
 }

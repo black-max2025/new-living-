@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 5015,
- "ms": 20.699999999953434,
+ "ms": 20.79999999998836,
  "thrown": null,
  "book": {
-  "id": "b9f3b2cf88ae4",
+  "id": "b79a72bd80060",
   "title": "Manga Test",
   "format": "epub",
   "orig": "CBZ",
@@ -44,15 +44,15 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 28,
- "heapStartMB": 4.6,
+ "wallMs": 24,
+ "heapStartMB": 4.8,
  "heapPeakMB": 5,
  "errors": [],
- "impl": "js",
+ "impl": "js+dir",
  "epubReport": null,
- "htmlSha": "9a218526dc472e35aaf6b14017a6fc4faec3cc13af77153456d537d37dfb7828",
+ "htmlSha": "d5fe82bb193d0a72b126d68567d6769e6e15f7a276d4d70f45ed4ee73936c027",
  "metrics": {
-  "bytes": 602,
+  "bytes": 636,
   "textLen": 3,
   "textHead": "",
   "chapters": 0,

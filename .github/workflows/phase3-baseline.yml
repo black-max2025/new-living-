@@ -2,7 +2,7 @@ name: phase3-baseline
 on:
   workflow_dispatch:
   push:
-    paths: ['scripts/phase3/**', 'web-src/convert.js', 'web-src/formats.js', 'web-src/pdfgeo.js', 'web-src/li-core.js', 'platform/platform-android.js', 'rust/crates/li-document/**', '.github/workflows/phase3-baseline.yml']
+    paths: ['scripts/phase3/**', 'web-src/convert.js', 'web-src/formats.js', 'web-src/pdfgeo.js', 'web-src/li-core.js', 'platform/platform-android.js', 'rust/crates/li-document/**', 'rust/crates/li-layout/**', 'web-src/reader.js', '.github/workflows/phase3-baseline.yml']
 permissions: { contents: read }
 jobs:
   baseline:
@@ -14,7 +14,7 @@ jobs:
         with: { node-version: 22 }
       - name: Rust unit tests and the li-doc CLI (Document Core, shared by Windows and Android)
         run: |
-          cd rust && cargo test --locked -p li-document && cargo build --release --locked -p li-document --bin li-doc
+          cd rust && cargo test --locked -p li-document -p li-layout && cargo build --release --locked -p li-document --bin li-doc
       - run: npm ci --ignore-scripts || npm install --ignore-scripts
       - run: npm i --no-save playwright-core pngjs iconv-lite
       - run: node scripts/phase3/gen-fixtures.mjs build/phase3/fixtures

@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 552,
- "ms": 15.200000000011642,
+ "ms": 12.299999999988358,
  "thrown": null,
  "book": {
-  "id": "bebce72a3ad8b",
+  "id": "bab1b6965e605",
   "title": "Test Book qxtxtbomTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 17,
+ "wallMs": 14,
  "heapStartMB": 4.8,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",
  "epubReport": null,
- "htmlSha": "18e1416c627cdb19d6c037f4a91908e2961bda1be385f14fd7a2807e6117ed05",
+ "htmlSha": "5ccf5b4c663779f16fdb5d9b3272a3c2f90b738b1254a29b9864376b19322ebf",
  "metrics": {
-  "bytes": 6181,
-  "textLen": 1039,
-  "textHead": "Test Book qxtxtbomTITLETXT · 2 sections · ~1 min readStart reading ContentsTest Book qxtxtbomTITLEChapter One qxtxtbomH1 Test Book qxtxtbomTITLE ContentsChapter",
+  "bytes": 6334,
+  "textLen": 1032,
+  "textHead": "Test Book qxtxtbomTITLETXT · 2 sections · ~1 min readStart reading ContentsTest Book qxtxtbomTITLEChapter One qxtxtbomH1 Test Book qxtxtbomTITLEContentsChapter ",
   "chapters": 2,
   "chapterIds": [
    "ch1",
@@ -178,12 +178,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book qxtxtbomTITLE",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "txt-bom-en.jpg",
  "deterministic": true
 }

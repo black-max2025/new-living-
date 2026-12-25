@@ -11,7 +11,7 @@ Branch `feature/waraqa-arabic-ocr` (PR #1 open, not merged; `main` untouched). S
 | Switches | One per format: `localStorage li-doc-<fmt>='js'` (or `window.__liDocOff.<fmt>`) returns to the old converter (`epub`, `txt`, `md`, `pdf`). `li-sec-zip='off'` disables the zip guard, `li-sec-html='off'` disables HTML Reading Mode. Native failure falls back to the old converter with a console warning. `window.__liLastImpl` shows which path ran (not stored in book objects). |
 | Security | Zip guard (entries 12000; text ≤16 MB; other ≤64 MB; total ≤400 MB; ratio ≤250 for entries >1 MB), also for CBZ. Own token-level HTML sanitizer on html5ever (allowlist; scripts, handlers, `javascript:`, `data:text/html`, iframe/object/embed, forms, remote resources, active SVG removed and reported). Own CSS filter/scoper (property allowlist, no `@import`/`url()`/`var()`/viewport units/fixed positioning, per-document scope). HTML Reading Mode is non-destructive: stored HTML is byte-identical, a sanitized copy is rendered. |
 | Licenses | MIT/Apache-2.0/Unicode/Unlicense only. `ammonia` was dropped because it pulls `cssparser` (MPL-2.0); no MPL/GPL dependency added. |
-| PDF | In shared JS `pdfgeo.js` (not Rust — see §4): N-column detection from an x-projection profile, RTL column order, table detection (aligned multi-cell rows → `div.li-tbl`). Old geometry kept as `pageLinesV1` behind `li-doc-pdf='js'`. Phase 2 OCR routing untouched. |
+| PDF | In the shared Rust core (`li-layout`, see §4); JS `pdfgeo.js` only as rollback/fallback: N-column detection from an x-projection profile, RTL column order, table detection (aligned multi-cell rows → `div.li-tbl`). Old geometry kept as `pageLinesV1` behind `li-doc-pdf='js'`. Phase 2 OCR routing untouched. |
 
 ## 2. Before / after (synthetic fixtures, same harness; reference in `docs/v4/phase3/baseline` vs `docs/v4/phase3/after`)
 
@@ -23,7 +23,7 @@ Branch `feature/waraqa-arabic-ocr` (PR #1 open, not merged; `main` untouched). S
 | TXT | D11 one chapter, only `#` headings | chapters 1→2/3 (5 on multilang), lists, quotes; all 10/10 phrases kept |
 | DOCX | D12/D13 nested table, endnote, text box, colors/fonts/sizes lost | phrases 31→34 (34→37), nested table, endnotes chapter, text boxes, run formatting kept (allowlisted) |
 | FB2 | D15 annotation/notes/tables/links lost | phrases 16→18, tables, notes + links, annotation |
-| CBZ | D17 manga RTL ignored | ComicInfo read (title/author/lang/RTL meta); order unchanged. Reader has no paged comic mode yet, so no visible RTL effect |
+| CBZ | D17 manga RTL ignored | ComicInfo read (title/author/lang/RTL meta); order unchanged. Reader now pages comics right-to-left (§4) |
 | PDF | D18 3-column Arabic order wrong; D21 tables flat | 3-column RTL `orderOk` false→true; table detected (`table` 0→1). pdf1col/2col/mixlang/mixed unchanged |
 | MOBI/AZW3-family, scanned PDF | work | unchanged (no regression) |
 
@@ -35,13 +35,23 @@ Run locally and kept: Rust `li-document` 10 unit tests, clippy `-D warnings` cle
 
 Added for CI (single consolidated cycle): `phase3-baseline.yml` now runs `cargo test -p li-document`, builds `li-doc`, runs the harness in native mode and compares with `docs/v4/phase3/after`; `DocumentInstrumentedTest` (JNI sanitize/markdown + 1/4/16 MB text round trip, timings logged) runs in the existing API 24 and API 34 emulator steps of `waraqa-ci`.
 
-## 4. Not done / limits (stated plainly)
+## 4. Gap closure (review of 2026-12-24) and remaining limits
 
-- No full DIR objects or round-trip serializer in Rust: the core emits chapter HTML/TOC/report, not DIR v1 structs. DIR v1 extensions are specified (doc 03) but not implemented as types.
-- PDF layout lives in shared JS (`pdfgeo.js`), not Rust: the geometry is pure arithmetic over PDF.js items and already shared by Windows and Android; moving it adds a text-JSON hop with no demonstrated benefit. Digital-PDF figures and footnote linking are not addressed; rotated margin stamps are still intentionally dropped; headers/footers filter only on documents ≥4 pages (existing rule).
-- The Capacitor JSON bridge limit for very large chapters and API 24 behavior is **unproven**; the JNI path is measured in CI, the Capacitor hop is not. WebView `shouldInterceptRequest` cannot read POST bodies, so a chunked binary channel was rejected.
-- DOCX headers/footers are not rendered (page furniture, by design); CBZ manga paging, AZW3, P/U samples, real-device performance, and the 26 Arabic pages remain open.
+| # | Gap | Status | Evidence / limit |
+|---|---|---|---|
+| 1 | Universal DIR objects | Done | `li-document/src/dir.rs`: real DIR v1 model (typed elements with ids/order, runs, list/table/cell info, chapters, toc, css, assets, `x-<format>`). EPUB, Markdown, TXT and HTML-sanitize render **from the DIR**; DOCX/FB2/CBZ/PDF (JS adapters) pass their page through op `dir_from_html`, adopted only if the check (text equal + stable round trip) passes, otherwise the adapter's own HTML is kept. 4 DIR unit tests (round trip stable and text-preserving, typed elements, raw `<style>`, JSON). Limit: MOBI/AZW3 are not routed through the DIR. Stored HTML hashes changed for all converted formats (re-rendered from DIR); text, chapters, tables, images, phrases are equal. |
+| 2 | PDF layout in the shared Rust core | Done | `li-layout/src/pdf.rs` (lines, N-column, RTL order, tables, paragraphs/headings/lists, body stats, figure placement); ops `pdf_lines/pdf_stats/pdf_paras/pdf_blocks` reached from Windows (napi) and Android (JNI) through the same `li-document` dispatcher. 5 Rust tests. The JS geometry stays only as rollback (`li-doc-pdf='js'`) and automatic fallback if the core fails. Result on the seven PDF fixtures: identical metrics to the previous JS result. |
+| 3 | DOCX headers/footers | Done | Header/footer parts read per section (first-page variant honoured), emitted once per section as `<header|footer class="docx-hf">`; identical repeats collapsed; PAGE/NUMPAGES fields dropped. Fixtures `qxdocx{en,ar,mixed}HDR/FTR` phrases now found (+2 each; 34→36, 37→39). Limit: no per-page repetition, even/odd headers not distinguished. |
+| 4 | PDF figures | Done (raster only) | Raster images (and image-heavy regions) are cropped from a 2x page render, placed in reading order as `<figure class="li-fig">` (JPEG q0.78, max side 1100 px, 48 MB budget, <=40 per page, min 40 pt / 1.2% of page). `pdftblfn` img 0→1; `pdfmixed` img 0→2 (a scanned page image and a page image; both kept). Limits: vector charts/drawings that are not images are not extracted; figures over the budget are dropped and counted, not silently. |
+| 5 | CBZ manga direction and paging | Done | Reader pager in `web-src/reader.js`: one page at a time, only the current page shown, direction from ComicInfo (`li-reading-direction`/`dir=rtl`); RTL: left arrow / left tap / swipe right = next; LTR reverse; Home/End; position kept per book. Works for already-stored comics (detected from the body). `scripts/test-comic-reader.js`: 15 checks pass in Chromium. Limit: no two-page spread and no zoom for comics; not tested on a real device. |
+| 6 | Capacitor transfer of large chapters | Test added, **numbers pending CI** | `CapacitorTransportInstrumentedTest` (package `core`, so the existing API 24 and API 34 steps run it) drives the real path WebView JS → Capacitor bridge → `LiCorePlugin.docProcess` → JNI → Rust and back with 1/4/16/32 MB text chapters built inside the WebView; logs time, JS heap delta, native/Java heap (`LiWaraqa` tag). Only text JSON crosses; images never go through the bridge; no Base64 of large data. 1 MB and 4 MB are asserted; 16/32 MB are measured and reported as found. Numbers are emulator/runner numbers, never real-device numbers. |
+
+Remaining limits, stated plainly:
+- AZW3: no AZW3 fixture exists (`azw6-en`, `mobi6-*` cover the MOBI family only); AZW3/KF8 coverage is untested. No real books (P/U samples) and the 26 Arabic pages were never supplied: synthetic fixtures do not prove real-book quality.
+- Real-device performance is unmeasured (CI emulator numbers only).
+- HTML/EPUB security: hostile fixtures re-run after the changes (`epub-hostile`, `epub-zip-slip-names`, `html-hostile`, `md-hostile-html`): no script/handler/`javascript:`/iframe/object/embed/form/remote resource in converted output; `html-hostile` stored file stays byte-identical and its Reading Mode output contains only a plain `rel="noopener noreferrer"` link; the 64 MB entry is still refused.
 - Stray pre-releases `waraqa-test-edfd2ae`, `waraqa-test-4f98119` still exist, awaiting your decision.
+
 
 ## 4b. Android gate: PASSED (CI run 51665189677, commit 6c9759b)
 

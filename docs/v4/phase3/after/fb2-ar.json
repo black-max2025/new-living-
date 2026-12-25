@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 4712,
- "ms": 9,
+ "ms": 15.60000000000582,
  "thrown": null,
  "book": {
-  "id": "bc5212c272eec",
+  "id": "bd095cd47c5ed",
   "title": "كتاب الاختبار fb2-ar",
   "format": "epub",
   "orig": "FB2",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 12,
- "heapStartMB": 4.6,
+ "wallMs": 18,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
- "impl": "js",
+ "impl": "js+dir",
  "epubReport": null,
- "htmlSha": "83b7008f03088f735369e3de765f0e6f389cfa26b7e080e9422faf8cd10f2d60",
+ "htmlSha": "929b1cf244233a22ee5e3d18646758c0e03a367836429c51bd90cbe811f07216",
  "metrics": {
-  "bytes": 3330,
-  "textLen": 547,
-  "textHead": "Annotation qxfb2arANN كتاب الاختبار qxfb2arTمن جدّ وجد ومن زرع حصد qxfb2arEP.Author qxfb2arEPAالفصل الأول qxfb2arH1القراءة هي الباب الأول إلى المعرفة، ومن خلاله",
+  "bytes": 3328,
+  "textLen": 545,
+  "textHead": "Annotation qxfb2arANNكتاب الاختبار qxfb2arTمن جدّ وجد ومن زرع حصد qxfb2arEP.Author qxfb2arEPAالفصل الأول qxfb2arH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها",
   "chapters": 2,
   "chapterIds": [
    "",
@@ -179,12 +179,5 @@
  "outputHtml": true,
  "phrasesFound": 18,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "كتاب الاختبار fb2-ar",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "fb2-ar.jpg",
  "deterministic": true
 }

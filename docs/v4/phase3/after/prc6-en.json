@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1434,
- "ms": 30.600000000034925,
+ "ms": 26.20000000001164,
  "thrown": null,
  "book": {
-  "id": "bb5ad63d7c5c0",
+  "id": "ba25f7798bd10",
   "title": "Test Book prc-en",
   "format": "epub",
   "orig": "MOBI",
@@ -44,7 +44,7 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 33,
+ "wallMs": 27,
  "heapStartMB": 4.7,
  "heapPeakMB": 5.2,
  "errors": [],
@@ -177,12 +177,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book prc-en",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "prc6-en.jpg",
  "deterministic": true
 }

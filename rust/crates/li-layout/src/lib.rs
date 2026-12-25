@@ -3,3 +3,5 @@
 
 /// Name reported by `li_core::info_json`.
 pub const MODULE: &str = "layout";
+
+pub mod pdf;

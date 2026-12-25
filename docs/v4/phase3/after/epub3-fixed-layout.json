@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 3083,
- "ms": 45.79999999998836,
+ "ms": 33.20000000001164,
  "thrown": null,
  "book": {
-  "id": "b0ae4d6841f90",
+  "id": "b95f52ee7e4c2",
   "title": "Test Book epubfx",
   "format": "epub",
   "keys": [
@@ -42,9 +42,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 48,
+ "wallMs": 46,
  "heapStartMB": 4.7,
- "heapPeakMB": 5.7,
+ "heapPeakMB": 5.6,
  "errors": [],
  "impl": "native",
  "epubReport": {
@@ -64,7 +64,7 @@
   "toc_entries_in": 0,
   "toc_entries_kept": 0
  },
- "htmlSha": "f3780b8f69ae2ff2bc25a755e5c924c235459794ca6d4c3c6a80e98f34b2a9ab",
+ "htmlSha": "bc9254385b15fb5ded8204134406e68941b21f05fbfa7352d72ffc1390ded3d4",
  "metrics": {
   "bytes": 3441,
   "textLen": 195,
@@ -191,12 +191,5 @@
  "outputHtml": true,
  "phrasesFound": 2,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book epubfx",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "epub3-fixed-layout.jpg",
  "deterministic": true
 }

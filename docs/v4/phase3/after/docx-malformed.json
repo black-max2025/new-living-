@@ -4,16 +4,16 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 10343,
- "ms": 87.70000000001164,
+ "ms": 71.70000000001164,
  "thrown": null,
  "book": null,
  "nBooks": 0,
  "toasts": [
   "Could not import the file: docx-malformed.docx"
  ],
- "wallMs": 95,
+ "wallMs": 74,
  "heapStartMB": 4.7,
- "heapPeakMB": 5.2,
+ "heapPeakMB": 4.8,
  "errors": [],
  "impl": "js",
  "epubReport": null

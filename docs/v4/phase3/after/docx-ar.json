@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 6452,
- "ms": 89.59999999997672,
+ "ms": 96.10000000000582,
  "thrown": null,
  "book": {
-  "id": "baf7553089184",
+  "id": "b1792c49c2eea",
   "title": "كتاب الاختبار qxdocxarTITLE",
   "format": "epub",
   "orig": "DOCX",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 92,
- "heapStartMB": 4.7,
- "heapPeakMB": 5.9,
+ "wallMs": 99,
+ "heapStartMB": 4.8,
+ "heapPeakMB": 5.7,
  "errors": [],
- "impl": "js",
+ "impl": "js+dir",
  "epubReport": null,
- "htmlSha": "dbeafe999afbda1678528e56650200c19526b409b7a810e5b8c7c51fcac12367",
+ "htmlSha": "91f8f6f176f499dccb9e947b8ec1280ae3acf1841264666ddbf5f51a446be4ba",
  "metrics": {
-  "bytes": 9523,
-  "textLen": 1553,
-  "textHead": "كتاب الاختبار qxdocxarTITLEDOCX · 4 sections · ~1 min readStart reading Contentsكتاب الاختبار qxdocxarTITLEالقسم الثاني qxdocxarH2NotesEndnotes كتاب الاختبار qx",
+  "bytes": 9813,
+  "textLen": 1557,
+  "textHead": "كتاب الاختبار qxdocxarTITLEDOCX · 4 sections · ~1 min readStart readingContentsكتاب الاختبار qxdocxarTITLEالقسم الثاني qxdocxarH2NotesEndnotesheader qxdocxarHDR",
   "chapters": 4,
   "chapterIds": [
    "ch1",
@@ -84,7 +84,7 @@
    "h6": 0,
    "total": 8
   },
-  "p": 9,
+  "p": 11,
   "li": 11,
   "ul": 0,
   "ol": 5,
@@ -138,7 +138,7 @@
   "unsafe": {
    "styleTags": 2,
    "styleAttrs": 4,
-   "classAttrs": 24,
+   "classAttrs": 26,
    "script": 0,
    "onAttrs": 0,
    "iframe": 0,
@@ -168,7 +168,7 @@
   },
   "dir": {
    "ltr": 1,
-   "auto": 25,
+   "auto": 27,
    "rtl": 15
   },
   "lang": {
@@ -185,17 +185,7 @@
   "dataPageOrder": []
  },
  "outputHtml": true,
- "phrasesFound": 34,
- "phrasesMissing": [
-  "qxdocxarHDR",
-  "qxdocxarFTR"
- ],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "كتاب الاختبار qxdocxarTITLE",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "docx-ar.jpg",
+ "phrasesFound": 36,
+ "phrasesMissing": [],
  "deterministic": true
 }

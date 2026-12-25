@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 4596,
- "ms": 28,
+ "ms": 25.10000000000582,
  "thrown": null,
  "book": {
-  "id": "bfe21821d3156",
+  "id": "b20333c52ab89",
   "title": "Livre de test epub2-fr",
   "format": "epub",
   "keys": [
@@ -42,9 +42,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 31,
- "heapStartMB": 4.8,
- "heapPeakMB": 5.5,
+ "wallMs": 27,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 5.6,
  "errors": [],
  "impl": "native",
  "epubReport": {
@@ -64,7 +64,7 @@
   "toc_entries_in": 3,
   "toc_entries_kept": 3
  },
- "htmlSha": "bd7b3eb6031c07e079162f52af8d7b71d6a855d1f605e2255902e13e2cdc9123",
+ "htmlSha": "ab724a0741b79da8f0ec116b1da9999c941bd57b6d79937a01e1c03bf3a1ca48",
  "metrics": {
   "bytes": 4213,
   "textLen": 928,
@@ -201,12 +201,5 @@
  "outputHtml": true,
  "phrasesFound": 18,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Livre de test epub2-fr",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "epub2-fr-ncx.jpg",
  "deterministic": true
 }

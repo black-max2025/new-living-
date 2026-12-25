@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 4506,
- "ms": 9.5,
+ "ms": 14.799999999988358,
  "thrown": null,
  "book": {
-  "id": "bacfc1b191848",
+  "id": "b37b5ec5c3f01",
   "title": "Test Book fb2-en",
   "format": "epub",
   "orig": "FB2",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 12,
- "heapStartMB": 4.6,
+ "wallMs": 17,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
- "impl": "js",
+ "impl": "js+dir",
  "epubReport": null,
- "htmlSha": "9ef0bcee365890de2b20901cbfad09045210a1a43a219987c75d60158433294a",
+ "htmlSha": "030e0bdebcae3c3db21e987c0b35a8d3b04009766fa11891fd7571c8d3e7ebff",
  "metrics": {
-  "bytes": 3124,
-  "textLen": 601,
-  "textHead": "Annotation qxfb2enANN Test Book qxfb2enTHe who seeks shall find qxfb2enEP.Author qxfb2enEPAChapter One qxfb2enH1Reading is the first door to knowledge, and thro",
+  "bytes": 3122,
+  "textLen": 599,
+  "textHead": "Annotation qxfb2enANNTest Book qxfb2enTHe who seeks shall find qxfb2enEP.Author qxfb2enEPAChapter One qxfb2enH1Reading is the first door to knowledge, and throu",
   "chapters": 2,
   "chapterIds": [
    "",
@@ -179,12 +179,5 @@
  "outputHtml": true,
  "phrasesFound": 18,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book fb2-en",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "fb2-en.jpg",
  "deterministic": true
 }

@@ -72,7 +72,7 @@ async function run(fx, askOcr) {
   res.errors = errs.concat(logs.slice(0, 5)); res.impl = await pg.evaluate(() => window.__liLastImpl || 'js'); res.epubReport = await pg.evaluate(() => window.__liLastEpubReport || null);
   if (res.book) {
     const html = await pg.evaluate(async id => { try { const h = await window.api.bookHtml(id); return typeof h === 'string' ? h : (h && h.html) || '' } catch (e) { return '' } }, res.book.id);
-    res.htmlSha = sha(html); res.metrics = await pg.evaluate(analyze, [html, res.book.id]); res.outputHtml = html.length > 0;
+    res.htmlSha = sha(html); res.metrics = await pg.evaluate(analyze, [html, res.book.id]); res.outputHtml = html.length > 0; if (process.env.DUMP_HTML) fs.writeFileSync(path.join(OUT, fx.id + '.html'), html);
     // phrases / order
     const text = await pg.evaluate(html => { const d = new DOMParser().parseFromString(html, 'text/html'); return d.body.textContent }, html), exp = fx.exp || {};
     if (exp.phrases) { res.phrasesFound = exp.phrases.filter(p => text.includes(p)).length; res.phrasesMissing = exp.phrases.filter(p => !text.includes(p)); }

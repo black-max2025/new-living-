@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 6260,
- "ms": 92.79999999998836,
+ "ms": 98.79999999998836,
  "thrown": null,
  "book": {
-  "id": "b3d21fcd5ade1",
+  "id": "bb9344f903e8f",
   "title": "Test Book qxdocxenTITLE",
   "format": "epub",
   "orig": "DOCX",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 98,
+ "wallMs": 101,
  "heapStartMB": 4.7,
- "heapPeakMB": 5.9,
+ "heapPeakMB": 6,
  "errors": [],
- "impl": "js",
+ "impl": "js+dir",
  "epubReport": null,
- "htmlSha": "13622ed08bc1578403cfc81c9e15e2815b5fb12d93af284753dad38810b66c4b",
+ "htmlSha": "ee5d98947c65f4e2b15846008cdb7b9efe11d093ef3b6d1548cc105956b56445",
  "metrics": {
-  "bytes": 9144,
-  "textLen": 1594,
-  "textHead": "Test Book qxdocxenTITLEDOCX · 4 sections · ~1 min readStart reading ContentsTest Book qxdocxenTITLESecond Section qxdocxenH2NotesEndnotes Test Book qxdocxenTITL",
+  "bytes": 9434,
+  "textLen": 1598,
+  "textHead": "Test Book qxdocxenTITLEDOCX · 4 sections · ~1 min readStart readingContentsTest Book qxdocxenTITLESecond Section qxdocxenH2NotesEndnotesheader qxdocxenHDRTest B",
   "chapters": 4,
   "chapterIds": [
    "ch1",
@@ -84,7 +84,7 @@
    "h6": 0,
    "total": 8
   },
-  "p": 9,
+  "p": 11,
   "li": 11,
   "ul": 0,
   "ol": 5,
@@ -138,7 +138,7 @@
   "unsafe": {
    "styleTags": 2,
    "styleAttrs": 4,
-   "classAttrs": 24,
+   "classAttrs": 26,
    "script": 0,
    "onAttrs": 0,
    "iframe": 0,
@@ -168,7 +168,7 @@
   },
   "dir": {
    "ltr": 1,
-   "auto": 40
+   "auto": 42
   },
   "lang": {
    "en": 1
@@ -184,17 +184,7 @@
   "dataPageOrder": []
  },
  "outputHtml": true,
- "phrasesFound": 34,
- "phrasesMissing": [
-  "qxdocxenHDR",
-  "qxdocxenFTR"
- ],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book qxdocxenTITLE",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "docx-en.jpg",
+ "phrasesFound": 36,
+ "phrasesMissing": [],
  "deterministic": true
 }

@@ -7,7 +7,7 @@
  "ms": 7.399999999994179,
  "thrown": null,
  "book": {
-  "id": "b1a0d3a4fa5cd",
+  "id": "bd2ab3201e5b2",
   "title": "Template qxtpl0",
   "format": "html",
   "keys": [
@@ -42,8 +42,8 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 10,
- "heapStartMB": 4.6,
+ "wallMs": 14,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "js",
@@ -165,12 +165,5 @@
  "phrasesFound": 2,
  "phrasesMissing": [],
  "storedByteIdentical": true,
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Template qxtpl0",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "html-app-template.jpg",
  "deterministic": true
 }

@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": true,
  "bytesIn": 124170,
- "ms": 449.70000000001164,
+ "ms": 551.7999999999884,
  "thrown": null,
  "book": {
-  "id": "b46047c2526e6",
+  "id": "bd020d46789c5",
   "title": "pdfscan",
   "format": "pdf",
   "keys": [
@@ -43,9 +43,9 @@
   "Text recognition is not available in this version. The file was opened as it is",
   "Added 1 book"
  ],
- "wallMs": 457,
- "heapStartMB": 4.6,
- "heapPeakMB": 23.5,
+ "wallMs": 559,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 23.6,
  "errors": [
   "Failed to load resource: the server responded with a status of 404 (Not Found)"
  ],

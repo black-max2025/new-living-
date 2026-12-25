@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T20:06:55.336Z",
+ "generated": "2026-12-25T08:50:09.989Z",
  "chrome": "158.0.8127.107",
  "node": "v22.23.5",
  "results": [
@@ -9,10 +9,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4434,
-   "ms": 386.40000000000873,
+   "ms": 34,
    "thrown": null,
    "book": {
-    "id": "b4c175f3b86ab",
+    "id": "b207dae9b94c8",
     "title": "Test Book epub3-en",
     "format": "epub",
     "keys": [
@@ -47,9 +47,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 390,
-   "heapStartMB": 4.6,
-   "heapPeakMB": 6.5,
+   "wallMs": 37,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5.5,
    "errors": [
     "Failed to load resource: the server responded with a status of 404 (Not Found)"
    ],
@@ -71,7 +71,7 @@
     "toc_entries_in": 4,
     "toc_entries_kept": 4
    },
-   "htmlSha": "f775468fb8b15dc7cc18abdf30d1c835caab840961c4b575cfd9160a1efe2858",
+   "htmlSha": "00b394e8ce83b5f754211dece873f7c1a0954c928c4991788b6be63d316b22a1",
    "metrics": {
     "bytes": 4198,
     "textLen": 905,
@@ -207,13 +207,6 @@
    "outputHtml": true,
    "phrasesFound": 18,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book epub3-en",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "epub3-en.jpg",
    "deterministic": true
   },
   {
@@ -222,10 +215,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4703,
-   "ms": 64.60000000000582,
+   "ms": 28.10000000000582,
    "thrown": null,
    "book": {
-    "id": "be4fde8abb938",
+    "id": "b7280e7facd9a",
     "title": "كتاب الاختبار epub3-ar",
     "format": "epub",
     "keys": [
@@ -260,9 +253,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 73,
-   "heapStartMB": 4.2,
-   "heapPeakMB": 5.6,
+   "wallMs": 31,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.8,
    "errors": [],
    "impl": "native",
    "epubReport": {
@@ -282,7 +275,7 @@
     "toc_entries_in": 4,
     "toc_entries_kept": 4
    },
-   "htmlSha": "5e04d2f9ce48095d99d62a2fcd26a437d63fc144f51811eaa9cb99b40fd05816",
+   "htmlSha": "142872630543f59b30b2a061c4eda026fc73e178abfb205a41d0c68e973b2ca2",
    "metrics": {
     "bytes": 4560,
     "textLen": 838,
@@ -420,13 +413,6 @@
    "outputHtml": true,
    "phrasesFound": 18,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار epub3-ar",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "epub3-ar-mixed-section.jpg",
    "deterministic": true
   },
   {
@@ -435,10 +421,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4596,
-   "ms": 28,
+   "ms": 25.10000000000582,
    "thrown": null,
    "book": {
-    "id": "bfe21821d3156",
+    "id": "b20333c52ab89",
     "title": "Livre de test epub2-fr",
     "format": "epub",
     "keys": [
@@ -473,9 +459,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 31,
-   "heapStartMB": 4.8,
-   "heapPeakMB": 5.5,
+   "wallMs": 27,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.6,
    "errors": [],
    "impl": "native",
    "epubReport": {
@@ -495,7 +481,7 @@
     "toc_entries_in": 3,
     "toc_entries_kept": 3
    },
-   "htmlSha": "bd7b3eb6031c07e079162f52af8d7b71d6a855d1f605e2255902e13e2cdc9123",
+   "htmlSha": "ab724a0741b79da8f0ec116b1da9999c941bd57b6d79937a01e1c03bf3a1ca48",
    "metrics": {
     "bytes": 4213,
     "textLen": 928,
@@ -632,13 +618,6 @@
    "outputHtml": true,
    "phrasesFound": 18,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Livre de test epub2-fr",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "epub2-fr-ncx.jpg",
    "deterministic": true
   },
   {
@@ -647,10 +626,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 3083,
-   "ms": 45.79999999998836,
+   "ms": 33.20000000001164,
    "thrown": null,
    "book": {
-    "id": "b0ae4d6841f90",
+    "id": "b95f52ee7e4c2",
     "title": "Test Book epubfx",
     "format": "epub",
     "keys": [
@@ -685,9 +664,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 48,
+   "wallMs": 46,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.7,
+   "heapPeakMB": 5.6,
    "errors": [],
    "impl": "native",
    "epubReport": {
@@ -707,7 +686,7 @@
     "toc_entries_in": 0,
     "toc_entries_kept": 0
    },
-   "htmlSha": "f3780b8f69ae2ff2bc25a755e5c924c235459794ca6d4c3c6a80e98f34b2a9ab",
+   "htmlSha": "bc9254385b15fb5ded8204134406e68941b21f05fbfa7352d72ffc1390ded3d4",
    "metrics": {
     "bytes": 3441,
     "textLen": 195,
@@ -834,13 +813,6 @@
    "outputHtml": true,
    "phrasesFound": 2,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book epubfx",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "epub3-fixed-layout.jpg",
    "deterministic": true
   },
   {
@@ -849,10 +821,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1772,
-   "ms": 35.90000000002328,
+   "ms": 22.29999999998836,
    "thrown": null,
    "book": {
-    "id": "b2acb833adb45",
+    "id": "b4bf3ef8f48ee",
     "title": "Hostile",
     "format": "epub",
     "keys": [
@@ -887,9 +859,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 42,
-   "heapStartMB": 4.8,
-   "heapPeakMB": 5.5,
+   "wallMs": 24,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.4,
    "errors": [],
    "impl": "native",
    "epubReport": {
@@ -921,7 +893,7 @@
     "toc_entries_in": 0,
     "toc_entries_kept": 0
    },
-   "htmlSha": "1c9c53d6689f6c3e8b42cf4e4b2a87313a34dd557c6ef422aca549b6e9aabbdf",
+   "htmlSha": "0404f879be9864c2970e9c640262e6de69409050bb61dc6da84fbb0b3f5628eb",
    "metrics": {
     "bytes": 1131,
     "textLen": 52,
@@ -1047,13 +1019,6 @@
    "outputHtml": true,
    "phrasesFound": 3,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Hostile",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "epub-hostile.jpg",
    "deterministic": true
   },
   {
@@ -1062,10 +1027,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 5153,
-   "ms": 27.60000000000582,
+   "ms": 23.699999999982538,
    "thrown": null,
    "book": {
-    "id": "b583be4d8e042",
+    "id": "b237b35f63bd8",
     "title": "Test Book zipslip",
     "format": "epub",
     "keys": [
@@ -1100,9 +1065,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 30,
+   "wallMs": 27,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.6,
+   "heapPeakMB": 5.5,
    "errors": [],
    "impl": "native",
    "epubReport": {
@@ -1122,7 +1087,7 @@
     "toc_entries_in": 4,
     "toc_entries_kept": 4
    },
-   "htmlSha": "451ba296e2e3e674dbda0336f22a1ece1d8a4bc7fbc6947ee93636a8af52da80",
+   "htmlSha": "f6fae4dc4dd850f9ea467ec87c23850fc0bd5434c59cccbbccf44e737188eecf",
    "metrics": {
     "bytes": 4197,
     "textLen": 905,
@@ -1258,13 +1223,6 @@
    "outputHtml": true,
    "phrasesFound": 18,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book zipslip",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "epub-zip-slip-names.jpg",
    "deterministic": true
   },
   {
@@ -1273,15 +1231,15 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 69381,
-   "ms": 7.899999999994179,
+   "ms": 7.399999999994179,
    "thrown": null,
    "book": null,
    "nBooks": 0,
    "toasts": [
     "Could not import the file: epub-expanding-entry-64mb.epub"
    ],
-   "wallMs": 14,
-   "heapStartMB": 4.6,
+   "wallMs": 15,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "js",
@@ -1293,10 +1251,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 6260,
-   "ms": 92.79999999998836,
+   "ms": 98.79999999998836,
    "thrown": null,
    "book": {
-    "id": "b3d21fcd5ade1",
+    "id": "bb9344f903e8f",
     "title": "Test Book qxdocxenTITLE",
     "format": "epub",
     "orig": "DOCX",
@@ -1333,418 +1291,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 98,
+   "wallMs": 101,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.9,
+   "heapPeakMB": 6,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "13622ed08bc1578403cfc81c9e15e2815b5fb12d93af284753dad38810b66c4b",
+   "htmlSha": "ee5d98947c65f4e2b15846008cdb7b9efe11d093ef3b6d1548cc105956b56445",
    "metrics": {
-    "bytes": 9144,
-    "textLen": 1594,
-    "textHead": "Test Book qxdocxenTITLEDOCX · 4 sections · ~1 min readStart reading ContentsTest Book qxdocxenTITLESecond Section qxdocxenH2NotesEndnotes Test Book qxdocxenTITL",
-    "chapters": 4,
-    "chapterIds": [
-     "ch1",
-     "ch2",
-     "ch3",
-     "ch4"
-    ],
-    "chapterIdsPattern": true,
-    "chaptersLang": [
-     null,
-     null,
-     null,
-     null
-    ],
-    "chaptersDir": [
-     null,
-     null,
-     null,
-     null
-    ],
-    "headings": {
-     "h1": 3,
-     "h2": 4,
-     "h3": 1,
-     "h4": 0,
-     "h5": 0,
-     "h6": 0,
-     "total": 8
-    },
-    "p": 9,
-    "li": 11,
-    "ul": 0,
-    "ol": 5,
-    "blockquote": 2,
-    "pre": 0,
-    "code": 0,
-    "hr": 0,
-    "table": 2,
-    "tr": 4,
-    "colspan": 1,
-    "rowspan": 0,
-    "nestedTables": 1,
-    "img": 1,
-    "imgDataUri": 1,
-    "imgRemote": 0,
-    "imgDataPage": 0,
-    "imgOther": 0,
-    "figure": 0,
-    "figcaption": 0,
-    "svg": 0,
-    "links": {
-     "internal": 19,
-     "internalBroken": 0,
-     "external": 1,
-     "other": 0,
-     "otherSamples": []
-    },
-    "notesCandidates": {
-     "sup": 3,
-     "noterefHref": 0,
-     "footnoteIds": 1,
-     "aside": 0
-    },
-    "poem": {
-     "classPoem": 0,
-     "brCount": 0
-    },
-    "fmt": {
-     "b": 1,
-     "i": 1,
-     "u": 1,
-     "s": 1,
-     "sup": 3,
-     "sub": 0,
-     "mark": 0,
-     "color": 3,
-     "fontFamily": 1,
-     "fontSize": 1,
-     "code": 0
-    },
-    "unsafe": {
-     "styleTags": 2,
-     "styleAttrs": 4,
-     "classAttrs": 24,
-     "script": 0,
-     "onAttrs": 0,
-     "iframe": 0,
-     "object": 0,
-     "embed": 0,
-     "form": 0,
-     "metaRefresh": 0,
-     "jsHref": 0,
-     "dataHtmlHref": 0,
-     "linkRel": 0,
-     "remoteRefs": 1,
-     "remoteLoads": 0,
-     "remoteSamples": [
-      "https://example.org/"
-     ],
-     "cssImport": false,
-     "cssRemoteUrl": false,
-     "positionFixed": false
-    },
-    "toc": {
-     "tocId": true,
-     "bkToc": true,
-     "navEls": 1,
-     "tocListId": false,
-     "tocLinks": 4,
-     "tocLinksBroken": 0
-    },
-    "dir": {
-     "ltr": 1,
-     "auto": 40
-    },
-    "lang": {
-     "en": 1
-    },
-    "rootDir": "ltr",
-    "bodyDir": null,
-    "mainBk": true,
-    "liOrigData": false,
-    "cssPreserved": {
-     "pubmarkInStyle": false,
-     "pubmarkInClass": 0
-    },
-    "dataPageOrder": []
-   },
-   "outputHtml": true,
-   "phrasesFound": 34,
-   "phrasesMissing": [
-    "qxdocxenHDR",
-    "qxdocxenFTR"
-   ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book qxdocxenTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "docx-en.jpg",
-   "deterministic": true
-  },
-  {
-   "id": "docx-ar",
-   "file": "docx-ar.docx",
-   "label": "S",
-   "askOcr": false,
-   "bytesIn": 6452,
-   "ms": 89.59999999997672,
-   "thrown": null,
-   "book": {
-    "id": "baf7553089184",
-    "title": "كتاب الاختبار qxdocxarTITLE",
-    "format": "epub",
-    "orig": "DOCX",
-    "keys": [
-     "id",
-     "hash",
-     "format",
-     "file",
-     "title",
-     "author",
-     "series",
-     "rating",
-     "hidden",
-     "want",
-     "cover",
-     "added",
-     "lastRead",
-     "progress",
-     "finished",
-     "readSec",
-     "collections",
-     "bytes",
-     "tpl",
-     "words",
-     "ext",
-     "annots",
-     "audio",
-     "orig"
-    ],
-    "cover": false,
-    "author": null
-   },
-   "nBooks": 1,
-   "toasts": [
-    "Added 1 book"
-   ],
-   "wallMs": 92,
-   "heapStartMB": 4.7,
-   "heapPeakMB": 5.9,
-   "errors": [],
-   "impl": "js",
-   "epubReport": null,
-   "htmlSha": "dbeafe999afbda1678528e56650200c19526b409b7a810e5b8c7c51fcac12367",
-   "metrics": {
-    "bytes": 9523,
-    "textLen": 1553,
-    "textHead": "كتاب الاختبار qxdocxarTITLEDOCX · 4 sections · ~1 min readStart reading Contentsكتاب الاختبار qxdocxarTITLEالقسم الثاني qxdocxarH2NotesEndnotes كتاب الاختبار qx",
-    "chapters": 4,
-    "chapterIds": [
-     "ch1",
-     "ch2",
-     "ch3",
-     "ch4"
-    ],
-    "chapterIdsPattern": true,
-    "chaptersLang": [
-     null,
-     null,
-     null,
-     null
-    ],
-    "chaptersDir": [
-     null,
-     null,
-     null,
-     null
-    ],
-    "headings": {
-     "h1": 3,
-     "h2": 4,
-     "h3": 1,
-     "h4": 0,
-     "h5": 0,
-     "h6": 0,
-     "total": 8
-    },
-    "p": 9,
-    "li": 11,
-    "ul": 0,
-    "ol": 5,
-    "blockquote": 2,
-    "pre": 0,
-    "code": 0,
-    "hr": 0,
-    "table": 2,
-    "tr": 4,
-    "colspan": 1,
-    "rowspan": 0,
-    "nestedTables": 1,
-    "img": 1,
-    "imgDataUri": 1,
-    "imgRemote": 0,
-    "imgDataPage": 0,
-    "imgOther": 0,
-    "figure": 0,
-    "figcaption": 0,
-    "svg": 0,
-    "links": {
-     "internal": 19,
-     "internalBroken": 0,
-     "external": 1,
-     "other": 0,
-     "otherSamples": []
-    },
-    "notesCandidates": {
-     "sup": 3,
-     "noterefHref": 0,
-     "footnoteIds": 1,
-     "aside": 0
-    },
-    "poem": {
-     "classPoem": 0,
-     "brCount": 0
-    },
-    "fmt": {
-     "b": 1,
-     "i": 1,
-     "u": 1,
-     "s": 1,
-     "sup": 3,
-     "sub": 0,
-     "mark": 0,
-     "color": 3,
-     "fontFamily": 1,
-     "fontSize": 1,
-     "code": 0
-    },
-    "unsafe": {
-     "styleTags": 2,
-     "styleAttrs": 4,
-     "classAttrs": 24,
-     "script": 0,
-     "onAttrs": 0,
-     "iframe": 0,
-     "object": 0,
-     "embed": 0,
-     "form": 0,
-     "metaRefresh": 0,
-     "jsHref": 0,
-     "dataHtmlHref": 0,
-     "linkRel": 0,
-     "remoteRefs": 1,
-     "remoteLoads": 0,
-     "remoteSamples": [
-      "https://example.org/"
-     ],
-     "cssImport": false,
-     "cssRemoteUrl": false,
-     "positionFixed": false
-    },
-    "toc": {
-     "tocId": true,
-     "bkToc": true,
-     "navEls": 1,
-     "tocListId": false,
-     "tocLinks": 4,
-     "tocLinksBroken": 0
-    },
-    "dir": {
-     "ltr": 1,
-     "auto": 25,
-     "rtl": 15
-    },
-    "lang": {
-     "en": 1
-    },
-    "rootDir": "ltr",
-    "bodyDir": null,
-    "mainBk": true,
-    "liOrigData": false,
-    "cssPreserved": {
-     "pubmarkInStyle": false,
-     "pubmarkInClass": 0
-    },
-    "dataPageOrder": []
-   },
-   "outputHtml": true,
-   "phrasesFound": 34,
-   "phrasesMissing": [
-    "qxdocxarHDR",
-    "qxdocxarFTR"
-   ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار qxdocxarTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "docx-ar.jpg",
-   "deterministic": true
-  },
-  {
-   "id": "docx-ar-en-mixed",
-   "file": "docx-ar-en-mixed.docx",
-   "label": "S",
-   "askOcr": false,
-   "bytesIn": 6546,
-   "ms": 91.10000000000582,
-   "thrown": null,
-   "book": {
-    "id": "b5471ad3bf27e",
-    "title": "كتاب الاختبار qxdocxmxTITLE",
-    "format": "epub",
-    "orig": "DOCX",
-    "keys": [
-     "id",
-     "hash",
-     "format",
-     "file",
-     "title",
-     "author",
-     "series",
-     "rating",
-     "hidden",
-     "want",
-     "cover",
-     "added",
-     "lastRead",
-     "progress",
-     "finished",
-     "readSec",
-     "collections",
-     "bytes",
-     "tpl",
-     "words",
-     "ext",
-     "annots",
-     "audio",
-     "orig"
-    ],
-    "cover": false,
-    "author": null
-   },
-   "nBooks": 1,
-   "toasts": [
-    "Added 1 book"
-   ],
-   "wallMs": 94,
-   "heapStartMB": 4.7,
-   "heapPeakMB": 5.9,
-   "errors": [],
-   "impl": "js",
-   "epubReport": null,
-   "htmlSha": "dc3b7d0b4d9095c1f434eece596fea060fe3ebc7f7d8431592b38c10a061e116",
-   "metrics": {
-    "bytes": 9898,
-    "textLen": 1833,
-    "textHead": "كتاب الاختبار qxdocxmxTITLEDOCX · 4 sections · ~1 min readStart reading Contentsكتاب الاختبار qxdocxmxTITLEالقسم الثاني qxdocxmxH2NotesEndnotes كتاب الاختبار qx",
+    "bytes": 9434,
+    "textLen": 1598,
+    "textHead": "Test Book qxdocxenTITLEDOCX · 4 sections · ~1 min readStart readingContentsTest Book qxdocxenTITLESecond Section qxdocxenH2NotesEndnotesheader qxdocxenHDRTest B",
     "chapters": 4,
     "chapterIds": [
      "ch1",
@@ -1828,7 +1385,7 @@
     "unsafe": {
      "styleTags": 2,
      "styleAttrs": 4,
-     "classAttrs": 24,
+     "classAttrs": 26,
      "script": 0,
      "onAttrs": 0,
      "iframe": 0,
@@ -1858,7 +1415,388 @@
     },
     "dir": {
      "ltr": 1,
-     "auto": 26,
+     "auto": 42
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 36,
+   "phrasesMissing": [],
+   "deterministic": true
+  },
+  {
+   "id": "docx-ar",
+   "file": "docx-ar.docx",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 6452,
+   "ms": 96.10000000000582,
+   "thrown": null,
+   "book": {
+    "id": "b1792c49c2eea",
+    "title": "كتاب الاختبار qxdocxarTITLE",
+    "format": "epub",
+    "orig": "DOCX",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 99,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5.7,
+   "errors": [],
+   "impl": "js+dir",
+   "epubReport": null,
+   "htmlSha": "91f8f6f176f499dccb9e947b8ec1280ae3acf1841264666ddbf5f51a446be4ba",
+   "metrics": {
+    "bytes": 9813,
+    "textLen": 1557,
+    "textHead": "كتاب الاختبار qxdocxarTITLEDOCX · 4 sections · ~1 min readStart readingContentsكتاب الاختبار qxdocxarTITLEالقسم الثاني qxdocxarH2NotesEndnotesheader qxdocxarHDR",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 3,
+     "h2": 4,
+     "h3": 1,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 8
+    },
+    "p": 11,
+    "li": 11,
+    "ul": 0,
+    "ol": 5,
+    "blockquote": 2,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 2,
+    "tr": 4,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 1,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 19,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 3,
+     "noterefHref": 0,
+     "footnoteIds": 1,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 1,
+     "s": 1,
+     "sup": 3,
+     "sub": 0,
+     "mark": 0,
+     "color": 3,
+     "fontFamily": 1,
+     "fontSize": 1,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 4,
+     "classAttrs": 26,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 4,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 27,
+     "rtl": 15
+    },
+    "lang": {
+     "en": 1
+    },
+    "rootDir": "ltr",
+    "bodyDir": null,
+    "mainBk": true,
+    "liOrigData": false,
+    "cssPreserved": {
+     "pubmarkInStyle": false,
+     "pubmarkInClass": 0
+    },
+    "dataPageOrder": []
+   },
+   "outputHtml": true,
+   "phrasesFound": 36,
+   "phrasesMissing": [],
+   "deterministic": true
+  },
+  {
+   "id": "docx-ar-en-mixed",
+   "file": "docx-ar-en-mixed.docx",
+   "label": "S",
+   "askOcr": false,
+   "bytesIn": 6546,
+   "ms": 104.90000000002328,
+   "thrown": null,
+   "book": {
+    "id": "b1c6c1c1b231f",
+    "title": "كتاب الاختبار qxdocxmxTITLE",
+    "format": "epub",
+    "orig": "DOCX",
+    "keys": [
+     "id",
+     "hash",
+     "format",
+     "file",
+     "title",
+     "author",
+     "series",
+     "rating",
+     "hidden",
+     "want",
+     "cover",
+     "added",
+     "lastRead",
+     "progress",
+     "finished",
+     "readSec",
+     "collections",
+     "bytes",
+     "tpl",
+     "words",
+     "ext",
+     "annots",
+     "audio",
+     "orig"
+    ],
+    "cover": false,
+    "author": null
+   },
+   "nBooks": 1,
+   "toasts": [
+    "Added 1 book"
+   ],
+   "wallMs": 108,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5.8,
+   "errors": [],
+   "impl": "js+dir",
+   "epubReport": null,
+   "htmlSha": "b4c955b4ae823d558a40cc931143d56804f95b8a88945218509f36d546ba682b",
+   "metrics": {
+    "bytes": 10186,
+    "textLen": 1835,
+    "textHead": "كتاب الاختبار qxdocxmxTITLEDOCX · 4 sections · ~1 min readStart readingContentsكتاب الاختبار qxdocxmxTITLEالقسم الثاني qxdocxmxH2NotesEndnotesheader qxdocxmxHDR",
+    "chapters": 4,
+    "chapterIds": [
+     "ch1",
+     "ch2",
+     "ch3",
+     "ch4"
+    ],
+    "chapterIdsPattern": true,
+    "chaptersLang": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "chaptersDir": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "headings": {
+     "h1": 3,
+     "h2": 4,
+     "h3": 1,
+     "h4": 0,
+     "h5": 0,
+     "h6": 0,
+     "total": 8
+    },
+    "p": 13,
+    "li": 11,
+    "ul": 0,
+    "ol": 5,
+    "blockquote": 2,
+    "pre": 0,
+    "code": 0,
+    "hr": 0,
+    "table": 2,
+    "tr": 4,
+    "colspan": 1,
+    "rowspan": 0,
+    "nestedTables": 1,
+    "img": 1,
+    "imgDataUri": 1,
+    "imgRemote": 0,
+    "imgDataPage": 0,
+    "imgOther": 0,
+    "figure": 0,
+    "figcaption": 0,
+    "svg": 0,
+    "links": {
+     "internal": 19,
+     "internalBroken": 0,
+     "external": 1,
+     "other": 0,
+     "otherSamples": []
+    },
+    "notesCandidates": {
+     "sup": 3,
+     "noterefHref": 0,
+     "footnoteIds": 1,
+     "aside": 0
+    },
+    "poem": {
+     "classPoem": 0,
+     "brCount": 0
+    },
+    "fmt": {
+     "b": 1,
+     "i": 1,
+     "u": 1,
+     "s": 1,
+     "sup": 3,
+     "sub": 0,
+     "mark": 0,
+     "color": 3,
+     "fontFamily": 1,
+     "fontSize": 1,
+     "code": 0
+    },
+    "unsafe": {
+     "styleTags": 2,
+     "styleAttrs": 4,
+     "classAttrs": 26,
+     "script": 0,
+     "onAttrs": 0,
+     "iframe": 0,
+     "object": 0,
+     "embed": 0,
+     "form": 0,
+     "metaRefresh": 0,
+     "jsHref": 0,
+     "dataHtmlHref": 0,
+     "linkRel": 0,
+     "remoteRefs": 1,
+     "remoteLoads": 0,
+     "remoteSamples": [
+      "https://example.org/"
+     ],
+     "cssImport": false,
+     "cssRemoteUrl": false,
+     "positionFixed": false
+    },
+    "toc": {
+     "tocId": true,
+     "bkToc": true,
+     "navEls": 1,
+     "tocListId": false,
+     "tocLinks": 4,
+     "tocLinksBroken": 0
+    },
+    "dir": {
+     "ltr": 1,
+     "auto": 28,
      "rtl": 16
     },
     "lang": {
@@ -1875,18 +1813,8 @@
     "dataPageOrder": []
    },
    "outputHtml": true,
-   "phrasesFound": 37,
-   "phrasesMissing": [
-    "qxdocxmxHDR",
-    "qxdocxmxFTR"
-   ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار qxdocxmxTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "docx-ar-en-mixed.jpg",
+   "phrasesFound": 39,
+   "phrasesMissing": [],
    "deterministic": true
   },
   {
@@ -1895,16 +1823,16 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 10343,
-   "ms": 87.70000000001164,
+   "ms": 71.70000000001164,
    "thrown": null,
    "book": null,
    "nBooks": 0,
    "toasts": [
     "Could not import the file: docx-malformed.docx"
    ],
-   "wallMs": 95,
+   "wallMs": 74,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.2,
+   "heapPeakMB": 4.8,
    "errors": [],
    "impl": "js",
    "epubReport": null
@@ -1915,10 +1843,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1048,
-   "ms": 7.600000000005821,
+   "ms": 7.7000000000116415,
    "thrown": null,
    "book": {
-    "id": "bbb0650e53ee8",
+    "id": "b7f768fa53799",
     "title": "Test Book html-en",
     "format": "html",
     "keys": [
@@ -1953,8 +1881,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 14,
-   "heapStartMB": 4.7,
+   "wallMs": 12,
+   "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "js",
@@ -2080,20 +2008,6 @@
    "phrasesFound": 10,
    "phrasesMissing": [],
    "storedByteIdentical": true,
-   "readingReport": {
-    "css_at_rules_dropped": [],
-    "css_declarations_dropped": 0,
-    "css_rules_kept": 5,
-    "removed_risks": {
-     "style-tag": 1
-    }
-   },
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book html-en",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "html-en.jpg",
    "deterministic": true
   },
   {
@@ -2102,10 +2016,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1276,
-   "ms": 7.7000000000116415,
+   "ms": 5.5,
    "thrown": null,
    "book": {
-    "id": "bdbbd02be620b",
+    "id": "b6e1179b3362a",
     "title": "كتاب الاختبار html-ar",
     "format": "html",
     "keys": [
@@ -2140,8 +2054,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 12,
-   "heapStartMB": 4.6,
+   "wallMs": 9,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "js",
@@ -2267,20 +2181,6 @@
    "phrasesFound": 10,
    "phrasesMissing": [],
    "storedByteIdentical": true,
-   "readingReport": {
-    "css_at_rules_dropped": [],
-    "css_declarations_dropped": 0,
-    "css_rules_kept": 5,
-    "removed_risks": {
-     "style-tag": 1
-    }
-   },
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار html-ar",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "html-ar.jpg",
    "deterministic": true
   },
   {
@@ -2289,10 +2189,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1484,
-   "ms": 7,
+   "ms": 8.299999999988358,
    "thrown": null,
    "book": {
-    "id": "b3d686455eb24",
+    "id": "b616500340798",
     "title": "Test Book html-hostile",
     "format": "html",
     "keys": [
@@ -2327,7 +2227,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 9,
+   "wallMs": 13,
    "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
@@ -2460,28 +2360,6 @@
    "phrasesFound": 11,
    "phrasesMissing": [],
    "storedByteIdentical": true,
-   "readingReport": {
-    "css_at_rules_dropped": [],
-    "css_declarations_dropped": 0,
-    "css_rules_kept": 5,
-    "removed_risks": {
-     "event-handler": 1,
-     "form": 1,
-     "iframe": 1,
-     "javascript-url": 1,
-     "link-tag": 1,
-     "meta-refresh": 1,
-     "remote-reference-candidates": 3,
-     "script": 1,
-     "style-tag": 1
-    }
-   },
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book html-hostile",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "html-hostile.jpg",
    "deterministic": true
   },
   {
@@ -2493,7 +2371,7 @@
    "ms": 7.399999999994179,
    "thrown": null,
    "book": {
-    "id": "b1a0d3a4fa5cd",
+    "id": "bd2ab3201e5b2",
     "title": "Template qxtpl0",
     "format": "html",
     "keys": [
@@ -2528,8 +2406,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 10,
-   "heapStartMB": 4.6,
+   "wallMs": 14,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "js",
@@ -2651,13 +2529,6 @@
    "phrasesFound": 2,
    "phrasesMissing": [],
    "storedByteIdentical": true,
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Template qxtpl0",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "html-app-template.jpg",
    "deterministic": true
   },
   {
@@ -2666,10 +2537,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 793,
-   "ms": 13,
+   "ms": 23.39999999999418,
    "thrown": null,
    "book": {
-    "id": "b59ec9869bd24",
+    "id": "b1c9c5c5fe2e2",
     "title": "كتاب الاختبار qxtxtutfTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -2706,16 +2577,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 18,
+   "wallMs": 32,
    "heapStartMB": 4.7,
-   "heapPeakMB": null,
+   "heapPeakMB": 4.8,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "537cb5ad19dbf55130916ada142e535509aef17e9a23c041e388f5a678bd2923",
+   "htmlSha": "babf6101a6a6f691d1b63bf98737a0a04e997ce63033c04b6435e078db4f9723",
    "metrics": {
-    "bytes": 6910,
-    "textLen": 1088,
+    "bytes": 7063,
+    "textLen": 1081,
     "textHead": "كتاب الاختبار qxtxtutfTITLETXT · ٣ أقسام · نحو ١ دقيقة قراءةابدأ القراءة المحتوياتكتاب الاختبار qxtxtutfTITLEالفصل الأول qxtxtutfH1القسم الثاني qxtxtutfH2 كتاب ",
     "chapters": 3,
     "chapterIds": [
@@ -2843,13 +2714,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار qxtxtutfTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-utf8-ar.jpg",
    "deterministic": true
   },
   {
@@ -2858,10 +2722,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 552,
-   "ms": 15.200000000011642,
+   "ms": 12.299999999988358,
    "thrown": null,
    "book": {
-    "id": "bebce72a3ad8b",
+    "id": "bab1b6965e605",
     "title": "Test Book qxtxtbomTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -2898,17 +2762,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 17,
+   "wallMs": 14,
    "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "18e1416c627cdb19d6c037f4a91908e2961bda1be385f14fd7a2807e6117ed05",
+   "htmlSha": "5ccf5b4c663779f16fdb5d9b3272a3c2f90b738b1254a29b9864376b19322ebf",
    "metrics": {
-    "bytes": 6181,
-    "textLen": 1039,
-    "textHead": "Test Book qxtxtbomTITLETXT · 2 sections · ~1 min readStart reading ContentsTest Book qxtxtbomTITLEChapter One qxtxtbomH1 Test Book qxtxtbomTITLE ContentsChapter",
+    "bytes": 6334,
+    "textLen": 1032,
+    "textHead": "Test Book qxtxtbomTITLETXT · 2 sections · ~1 min readStart reading ContentsTest Book qxtxtbomTITLEChapter One qxtxtbomH1 Test Book qxtxtbomTITLEContentsChapter ",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -3032,13 +2896,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book qxtxtbomTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-bom-en.jpg",
    "deterministic": true
   },
   {
@@ -3047,10 +2904,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 499,
-   "ms": 15.300000000017462,
+   "ms": 13.60000000000582,
    "thrown": null,
    "book": {
-    "id": "be8a1e2784cff",
+    "id": "b05ff595cc560",
     "title": "كتاب الاختبار qxtxtwinTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3087,16 +2944,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 18,
-   "heapStartMB": 4.6,
+   "wallMs": 16,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "7a9d662dbfc2e24b85888c58f84f477561255cf5099d7507922f95459827abb6",
+   "htmlSha": "0336c595d457cf207de501c84395e9e67ca437eadaa669ae587f1dd849a44a90",
    "metrics": {
-    "bytes": 6910,
-    "textLen": 1088,
+    "bytes": 7063,
+    "textLen": 1081,
     "textHead": "كتاب الاختبار qxtxtwinTITLETXT · ٣ أقسام · نحو ١ دقيقة قراءةابدأ القراءة المحتوياتكتاب الاختبار qxtxtwinTITLEالفصل الأول qxtxtwinH1القسم الثاني qxtxtwinH2 كتاب ",
     "chapters": 3,
     "chapterIds": [
@@ -3224,13 +3081,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار qxtxtwinTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-win1256-ar.jpg",
    "deterministic": true
   },
   {
@@ -3239,10 +3089,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 596,
-   "ms": 15.89999999999418,
+   "ms": 11.700000000011642,
    "thrown": null,
    "book": {
-    "id": "bf15919c8bf60",
+    "id": "bf16fcc7e721e",
     "title": "Livre de test qxtxtlatTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3279,16 +3129,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 18,
-   "heapStartMB": 4.6,
+   "wallMs": 14,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "3f75ef550dfd0ba9762539fb052c15b7bb8720a6ac4aa5ea477d69816c143d7b",
+   "htmlSha": "86ef29bddf06d342d40a62f46e972ac678b9a781a7e92a8627fc8dd29e9c6e48",
    "metrics": {
-    "bytes": 6280,
-    "textLen": 1108,
+    "bytes": 6433,
+    "textLen": 1101,
     "textHead": "Livre de test qxtxtlatTITLETXT · 2 sections · ~1 min readStart reading ContentsLivre de test qxtxtlatTITLEChapitre premier qxtxtlatH1 Livre de test qxtxtlatTITL",
     "chapters": 2,
     "chapterIds": [
@@ -3413,13 +3263,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Livre de test qxtxtlatTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-latin1-fr.jpg",
    "deterministic": true
   },
   {
@@ -3428,10 +3271,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 568,
-   "ms": 13.700000000011642,
+   "ms": 12.799999999988358,
    "thrown": null,
    "book": {
-    "id": "bc945ac4fe7b2",
+    "id": "be27471868dcf",
     "title": "Libro de prueba qxtxtcrlTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3468,16 +3311,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 17,
-   "heapStartMB": 4.6,
+   "wallMs": 16,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "9a5fba1f1793e4891d5090de4d7688b301f8c9c48814a0113e204200b9ed1d27",
+   "htmlSha": "b2a7d32d11fbc7e6d8a1c57e8b895b42866dfc2875c5607311f928251da69cf7",
    "metrics": {
-    "bytes": 6211,
-    "textLen": 1049,
+    "bytes": 6364,
+    "textLen": 1042,
     "textHead": "Libro de prueba qxtxtcrlTITLETXT · 2 sections · ~1 min readStart reading ContentsLibro de prueba qxtxtcrlTITLECapítulo uno qxtxtcrlH1 Libro de prueba qxtxtcrlTI",
     "chapters": 2,
     "chapterIds": [
@@ -3602,13 +3445,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Libro de prueba qxtxtcrlTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-crlf-es.jpg",
    "deterministic": true
   },
   {
@@ -3617,10 +3453,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 521,
-   "ms": 13.200000000011642,
+   "ms": 12.900000000023283,
    "thrown": null,
    "book": {
-    "id": "b07ebdeca1a77",
+    "id": "b564a72b878d6",
     "title": "Libro di prova qxtxtutfTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3657,16 +3493,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 16,
-   "heapStartMB": 4.6,
+   "wallMs": 15,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "1bd96799d6f69280ae0062ae8346dcb3119b914ceb2ed740648c23fd69525107",
+   "htmlSha": "24c90a3fd232931b08116aca7d3036dff87818b4f0ffc454fcd9118a2995dbd0",
    "metrics": {
-    "bytes": 6179,
-    "textLen": 1017,
+    "bytes": 6332,
+    "textLen": 1010,
     "textHead": "Libro di prova qxtxtutfTITLETXT · 2 sections · ~1 min readStart reading ContentsLibro di prova qxtxtutfTITLECapitolo primo qxtxtutfH1 Libro di prova qxtxtutfTIT",
     "chapters": 2,
     "chapterIds": [
@@ -3791,13 +3627,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Libro di prova qxtxtutfTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-utf8-it.jpg",
    "deterministic": true
   },
   {
@@ -3806,10 +3635,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 550,
-   "ms": 14.700000000011642,
+   "ms": 14.299999999988358,
    "thrown": null,
    "book": {
-    "id": "b2378c6018985",
+    "id": "be30d80b9e9d2",
     "title": "Buku uji qxtxtutfTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3846,16 +3675,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 21,
-   "heapStartMB": 4.6,
+   "wallMs": 16,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "373a2ee12993fc1c4ace4f506d6fc31bf8618fae5926d5ac8dc327528e5216e9",
+   "htmlSha": "06fe9e5e4ff60d074dcdbedbc8efe851065bf34f2b48a567f2dfa987dcd3eac5",
    "metrics": {
-    "bytes": 6455,
-    "textLen": 1109,
+    "bytes": 6608,
+    "textLen": 1102,
     "textHead": "Buku uji qxtxtutfTITLETXT · 3 sections · ~1 min readStart reading ContentsBuku uji qxtxtutfTITLEBab satu qxtxtutfH1Bagian kedua qxtxtutfH2 Buku uji qxtxtutfTITL",
     "chapters": 3,
     "chapterIds": [
@@ -3983,13 +3812,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Buku uji qxtxtutfTITLE",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-utf8-id.jpg",
    "deterministic": true
   },
   {
@@ -3998,10 +3820,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 2930,
-   "ms": 15.200000000011642,
+   "ms": 12.800000000017462,
    "thrown": null,
    "book": {
-    "id": "bf81382e73312",
+    "id": "b21429d6bcabd",
     "title": "txt-one-line-per-paragraph",
     "format": "epub",
     "orig": "TXT",
@@ -4038,17 +3860,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 21,
+   "wallMs": 15,
    "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "c25293db7fba4d866e56cbeae916c206ea132a8c304f73ba9d2ae524288a943b",
+   "htmlSha": "1be9c17407f153e7b68ce732da33c83a294278d53c65f39779fd95788fee55a3",
    "metrics": {
-    "bytes": 4304,
-    "textLen": 2929,
-    "textHead": "Reading is the first door to knowledge, and through it people come to know the world qxtxtolpP0. Reading is the first door to knowledge, and through it people c",
+    "bytes": 4275,
+    "textLen": 2900,
+    "textHead": "Reading is the first door to knowledge, and through it people come to know the world qxtxtolpP0.Reading is the first door to knowledge, and through it people co",
     "chapters": 1,
     "chapterIds": [
      ""
@@ -4169,13 +3991,6 @@
    "outputHtml": true,
    "phrasesFound": 30,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "txt-one-line-per-paragraph",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-one-line-per-paragraph.jpg",
    "deterministic": true
   },
   {
@@ -4184,10 +3999,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 675,
-   "ms": 16.70000000001164,
+   "ms": 12.89999999999418,
    "thrown": null,
    "book": {
-    "id": "b08d52cdfeea8",
+    "id": "b6284ecdb4c38",
     "title": "txt-multilang",
     "format": "epub",
     "orig": "TXT",
@@ -4224,16 +4039,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 19,
-   "heapStartMB": 4.8,
+   "wallMs": 15,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "20c682fb5a198a15c915525ae56a56f6350d204756a70edba3effb4320b6c90c",
+   "htmlSha": "94e09b17828d294f563619eec6a2b919d526d9f750bf38e9c397013949eb3872",
    "metrics": {
-    "bytes": 7153,
-    "textLen": 1325,
+    "bytes": 7304,
+    "textLen": 1316,
     "textHead": "txt-multilangTXT · 5 sections · ~1 min readStart reading ContentsChapitre premier qxtxtmlHfrCapítulo uno qxtxtmlHesCapitolo primo qxtxtmlHitBab satu qxtxtmlHidا",
     "chapters": 5,
     "chapterIds": [
@@ -4367,13 +4182,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "txt-multilang",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "txt-multilang.jpg",
    "deterministic": true
   },
   {
@@ -4382,10 +4190,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 689,
-   "ms": 14.299999999988358,
+   "ms": 12.199999999982538,
    "thrown": null,
    "book": {
-    "id": "be783f354d25a",
+    "id": "bd9fb71478b39",
     "title": "Test Book qxmdenH1",
     "format": "epub",
     "orig": "MD",
@@ -4422,17 +4230,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 17,
+   "wallMs": 14,
    "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "75e2f9331cb1fe8477b9d564d71f192f5a365efc69a54d0525e0f69bed173aa5",
+   "htmlSha": "579413ff208ec95ec36152f0b3b6a3a8a1d43bbe27f0953c36845f917614bb5b",
    "metrics": {
-    "bytes": 6491,
-    "textLen": 1028,
-    "textHead": "Test Book qxmdenH1MD · 2 sections · ~1 min readStart reading ContentsTest Book qxmdenH1Setext heading qxmdenSH Test Book qxmdenH1 Second Section qxmdenH2 Sub he",
+    "bytes": 6619,
+    "textLen": 996,
+    "textHead": "Test Book qxmdenH1MD · 2 sections · ~1 min readStart reading ContentsTest Book qxmdenH1Setext heading qxmdenSH Test Book qxmdenH1Second Section qxmdenH2Sub head",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -4558,13 +4366,6 @@
    "outputHtml": true,
    "phrasesFound": 23,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book qxmdenH1",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "md-en.jpg",
    "deterministic": true
   },
   {
@@ -4573,10 +4374,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 922,
-   "ms": 13.800000000046566,
+   "ms": 12.599999999976717,
    "thrown": null,
    "book": {
-    "id": "b6c41a045354e",
+    "id": "b79f0ce876b54",
     "title": "كتاب الاختبار qxmdarFM",
     "format": "epub",
     "orig": "MD",
@@ -4613,17 +4414,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 18,
-   "heapStartMB": 4.6,
+   "wallMs": 15,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "d28a4e8f3da5e125a68b40cd6efcc479f3cb4a89009cee088510d8787464ea69",
+   "htmlSha": "497bc14234722580df13cde7423d84b190c4f68e5853d1cf4d90c7109efd591c",
    "metrics": {
-    "bytes": 6788,
-    "textLen": 1048,
-    "textHead": "كتاب الاختبار qxmdarFMSyntheticMD · 2 sections · ~1 min readStart reading Contentsكتاب الاختبار qxmdarH1Setext heading qxmdarSH كتاب الاختبار qxmdarH1 القسم الث",
+    "bytes": 6916,
+    "textLen": 1016,
+    "textHead": "كتاب الاختبار qxmdarFMSyntheticMD · 2 sections · ~1 min readStart reading Contentsكتاب الاختبار qxmdarH1Setext heading qxmdarSH كتاب الاختبار qxmdarH1القسم الثا",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -4749,13 +4550,6 @@
    "outputHtml": true,
    "phrasesFound": 24,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار qxmdarFM",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "md-ar-frontmatter.jpg",
    "deterministic": true
   },
   {
@@ -4764,10 +4558,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 878,
-   "ms": 13.900000000023283,
+   "ms": 13.60000000000582,
    "thrown": null,
    "book": {
-    "id": "bc897f5fe007c",
+    "id": "b25100dc636b0",
     "title": "Test Book qxmdhostH1",
     "format": "epub",
     "orig": "MD",
@@ -4805,16 +4599,16 @@
     "Added 1 book"
    ],
    "wallMs": 16,
-   "heapStartMB": 4.6,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
    "epubReport": null,
-   "htmlSha": "25dc549da876b3c672208c515f06e3bb0bb220057edd104d1f54efcb7d1a7a64",
+   "htmlSha": "2212db4298195397616401d22fe5623bff4a90d4cc358401cc25e4ca8ef944d2",
    "metrics": {
-    "bytes": 6568,
-    "textLen": 1091,
-    "textHead": "Test Book qxmdhostH1MD · 2 sections · ~1 min readStart reading ContentsTest Book qxmdhostH1Setext heading qxmdhostSH Test Book qxmdhostH1 Second Section qxmdhos",
+    "bytes": 6698,
+    "textLen": 1061,
+    "textHead": "Test Book qxmdhostH1MD · 2 sections · ~1 min readStart reading ContentsTest Book qxmdhostH1Setext heading qxmdhostSH Test Book qxmdhostH1Second Section qxmdhost",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -4940,13 +4734,6 @@
    "outputHtml": true,
    "phrasesFound": 23,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book qxmdhostH1",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "md-hostile-html.jpg",
    "deterministic": true
   },
   {
@@ -4955,10 +4742,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4506,
-   "ms": 9.5,
+   "ms": 14.799999999988358,
    "thrown": null,
    "book": {
-    "id": "bacfc1b191848",
+    "id": "b37b5ec5c3f01",
     "title": "Test Book fb2-en",
     "format": "epub",
     "orig": "FB2",
@@ -4995,17 +4782,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 12,
-   "heapStartMB": 4.6,
+   "wallMs": 17,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "9ef0bcee365890de2b20901cbfad09045210a1a43a219987c75d60158433294a",
+   "htmlSha": "030e0bdebcae3c3db21e987c0b35a8d3b04009766fa11891fd7571c8d3e7ebff",
    "metrics": {
-    "bytes": 3124,
-    "textLen": 601,
-    "textHead": "Annotation qxfb2enANN Test Book qxfb2enTHe who seeks shall find qxfb2enEP.Author qxfb2enEPAChapter One qxfb2enH1Reading is the first door to knowledge, and thro",
+    "bytes": 3122,
+    "textLen": 599,
+    "textHead": "Annotation qxfb2enANNTest Book qxfb2enTHe who seeks shall find qxfb2enEP.Author qxfb2enEPAChapter One qxfb2enH1Reading is the first door to knowledge, and throu",
     "chapters": 2,
     "chapterIds": [
      "",
@@ -5130,13 +4917,6 @@
    "outputHtml": true,
    "phrasesFound": 18,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book fb2-en",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "fb2-en.jpg",
    "deterministic": true
   },
   {
@@ -5145,10 +4925,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4712,
-   "ms": 9,
+   "ms": 15.60000000000582,
    "thrown": null,
    "book": {
-    "id": "bc5212c272eec",
+    "id": "bd095cd47c5ed",
     "title": "كتاب الاختبار fb2-ar",
     "format": "epub",
     "orig": "FB2",
@@ -5185,17 +4965,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 12,
-   "heapStartMB": 4.6,
+   "wallMs": 18,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "83b7008f03088f735369e3de765f0e6f389cfa26b7e080e9422faf8cd10f2d60",
+   "htmlSha": "929b1cf244233a22ee5e3d18646758c0e03a367836429c51bd90cbe811f07216",
    "metrics": {
-    "bytes": 3330,
-    "textLen": 547,
-    "textHead": "Annotation qxfb2arANN كتاب الاختبار qxfb2arTمن جدّ وجد ومن زرع حصد qxfb2arEP.Author qxfb2arEPAالفصل الأول qxfb2arH1القراءة هي الباب الأول إلى المعرفة، ومن خلاله",
+    "bytes": 3328,
+    "textLen": 545,
+    "textHead": "Annotation qxfb2arANNكتاب الاختبار qxfb2arTمن جدّ وجد ومن زرع حصد qxfb2arEP.Author qxfb2arEPAالفصل الأول qxfb2arH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها",
     "chapters": 2,
     "chapterIds": [
      "",
@@ -5320,13 +5100,6 @@
    "outputHtml": true,
    "phrasesFound": 18,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار fb2-ar",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "fb2-ar.jpg",
    "deterministic": true
   },
   {
@@ -5335,15 +5108,15 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4327,
-   "ms": 5.600000000034925,
+   "ms": 5.100000000005821,
    "thrown": null,
    "book": null,
    "nBooks": 0,
    "toasts": [
     "Could not import the file: fb2-malformed.fb2"
    ],
-   "wallMs": 12,
-   "heapStartMB": 4.6,
+   "wallMs": 8,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "js",
@@ -5355,10 +5128,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4707,
-   "ms": 17,
+   "ms": 20,
    "thrown": null,
    "book": {
-    "id": "b9fb769c8be34",
+    "id": "b4b809ea83439",
     "title": "cbz-natural-order",
     "format": "epub",
     "orig": "CBZ",
@@ -5395,15 +5168,15 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 20,
-   "heapStartMB": 4.6,
+   "wallMs": 26,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "77910ea81ce6576595504ea59247d4d5bcb47d6dc1b4fa427588b5e685700095",
+   "htmlSha": "94266d39d867c1b754be6a7ceb0f15501b4488db5c0b29312fc2e322cbbb2fb9",
    "metrics": {
-    "bytes": 529,
+    "bytes": 563,
     "textLen": 3,
     "textHead": "",
     "chapters": 0,
@@ -5534,10 +5307,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 5015,
-   "ms": 20.699999999953434,
+   "ms": 20.79999999998836,
    "thrown": null,
    "book": {
-    "id": "b9f3b2cf88ae4",
+    "id": "b79a72bd80060",
     "title": "Manga Test",
     "format": "epub",
     "orig": "CBZ",
@@ -5574,15 +5347,15 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 28,
-   "heapStartMB": 4.6,
+   "wallMs": 24,
+   "heapStartMB": 4.8,
    "heapPeakMB": 5,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "9a218526dc472e35aaf6b14017a6fc4faec3cc13af77153456d537d37dfb7828",
+   "htmlSha": "d5fe82bb193d0a72b126d68567d6769e6e15f7a276d4d70f45ed4ee73936c027",
    "metrics": {
-    "bytes": 602,
+    "bytes": 636,
     "textLen": 3,
     "textHead": "",
     "chapters": 0,
@@ -5713,10 +5486,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 133122,
-   "ms": 145.20000000001164,
+   "ms": 121.89999999999418,
    "thrown": null,
    "book": {
-    "id": "bd014c1fa35d7",
+    "id": "be717a3750a8b",
     "title": "cbz-120-pages",
     "format": "epub",
     "orig": "CBZ",
@@ -5753,15 +5526,15 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 154,
-   "heapStartMB": 4.8,
-   "heapPeakMB": 7,
+   "wallMs": 131,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 7.1,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "9e83de21e2e6d9e8acc69ac452e3bd3dc6f9ee38a870b4290124a97f6b140865",
+   "htmlSha": "12c6b7fc6c1d9895e1a840d9c34e7e1b5a2033fc04ae13d076165bc0280b42a4",
    "metrics": {
-    "bytes": 6441,
+    "bytes": 6475,
     "textLen": 119,
     "textHead": "",
     "chapters": 0,
@@ -6008,10 +5781,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1445,
-   "ms": 31.899999999965075,
+   "ms": 26.10000000000582,
    "thrown": null,
    "book": {
-    "id": "b792d8e280e33",
+    "id": "b9329396002fc",
     "title": "Test Book mobi-en",
     "format": "epub",
     "orig": "MOBI",
@@ -6048,9 +5821,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 34,
+   "wallMs": 28,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.2,
+   "heapPeakMB": 5.1,
    "errors": [],
    "impl": "js",
    "epubReport": null,
@@ -6181,13 +5954,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book mobi-en",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "mobi6-en.jpg",
    "deterministic": true
   },
   {
@@ -6196,10 +5962,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1620,
-   "ms": 35.09999999997672,
+   "ms": 28.099999999976717,
    "thrown": null,
    "book": {
-    "id": "b4e9370b30db2",
+    "id": "b319d608a3acb",
     "title": "كتاب الاختبار mobi-ar",
     "format": "epub",
     "orig": "MOBI",
@@ -6236,9 +6002,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 40,
-   "heapStartMB": 4.7,
-   "heapPeakMB": 5,
+   "wallMs": 30,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5.1,
    "errors": [],
    "impl": "js",
    "epubReport": null,
@@ -6369,13 +6135,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "كتاب الاختبار mobi-ar",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "mobi6-ar.jpg",
    "deterministic": true
   },
   {
@@ -6384,10 +6143,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1434,
-   "ms": 30.29999999998836,
+   "ms": 30.70000000001164,
    "thrown": null,
    "book": {
-    "id": "b2dcf313b2cbd",
+    "id": "bb8b60e2411d3",
     "title": "Test Book azw-en",
     "format": "epub",
     "orig": "AZW3",
@@ -6424,8 +6183,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 32,
-   "heapStartMB": 4.6,
+   "wallMs": 33,
+   "heapStartMB": 4.7,
    "heapPeakMB": 5.1,
    "errors": [],
    "impl": "js",
@@ -6557,13 +6316,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book azw-en",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "azw6-en.jpg",
    "deterministic": true
   },
   {
@@ -6572,10 +6324,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1434,
-   "ms": 30.600000000034925,
+   "ms": 26.20000000001164,
    "thrown": null,
    "book": {
-    "id": "bb5ad63d7c5c0",
+    "id": "ba25f7798bd10",
     "title": "Test Book prc-en",
     "format": "epub",
     "orig": "MOBI",
@@ -6612,7 +6364,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 33,
+   "wallMs": 27,
    "heapStartMB": 4.7,
    "heapPeakMB": 5.2,
    "errors": [],
@@ -6745,13 +6497,6 @@
    "outputHtml": true,
    "phrasesFound": 10,
    "phrasesMissing": [],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "Test Book prc-en",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "prc6-en.jpg",
    "deterministic": true
   },
   {
@@ -6760,16 +6505,16 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1446,
-   "ms": 19.79999999998836,
+   "ms": 15.799999999988358,
    "thrown": null,
    "book": null,
    "nBooks": 0,
    "toasts": [
     "Protected file (DRM): mobi6-drm-flag.mobi"
    ],
-   "wallMs": 22,
+   "wallMs": 18,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.2,
+   "heapPeakMB": null,
    "errors": [],
    "impl": "js",
    "epubReport": null
@@ -6780,10 +6525,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 20816,
-   "ms": 293.8999999999651,
+   "ms": 338.79999999998836,
    "thrown": null,
    "book": {
-    "id": "ba11b5e5d36ea",
+    "id": "b59d427c10428",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -6820,17 +6565,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 301,
-   "heapStartMB": 4.6,
-   "heapPeakMB": 7.9,
+   "wallMs": 341,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 8.2,
    "errors": [],
-   "impl": "js",
+   "impl": "rust-layout+dir",
    "epubReport": null,
-   "htmlSha": "15f9c2576c7a649cc8c5ab2760932cc4d826f051d5f36ec8879684b9b31a29a4",
+   "htmlSha": "949b440781ab5f041d5903aa7ed20c41df0464336224c22371f483f02cad30ff",
    "metrics": {
-    "bytes": 7618,
-    "textLen": 2258,
-    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdf1coH1 qxpdf1coHDR running headContentsChapter One qxpdf1coH1 → Chapter One",
+    "bytes": 7752,
+    "textLen": 2232,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdf1coH1qxpdf1coHDR running headContentsChapter One qxpdf1coH1 →Chapter One qx",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -6959,13 +6704,6 @@
     2,
     2
    ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "about:blank",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "pdf1col.jpg",
    "deterministic": true
   },
   {
@@ -6974,10 +6712,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 19078,
-   "ms": 315.20000000001164,
+   "ms": 306.19999999998254,
    "thrown": null,
    "book": {
-    "id": "bfd39da8bc5cc",
+    "id": "bb8c3b1cef40e",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -7014,17 +6752,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 318,
-   "heapStartMB": 4.6,
+   "wallMs": 309,
+   "heapStartMB": 4.7,
    "heapPeakMB": 8.4,
    "errors": [],
-   "impl": "js",
+   "impl": "rust-layout+dir",
    "epubReport": null,
-   "htmlSha": "ebbd12ffa5b4577e75798c1e32e8106ddfb49350671a67b6b0fe7d3cc52c7969",
+   "htmlSha": "6c8be817332ead67e2ea8ad9a7e00d25c8619ecd8bd080ad1e3932b2f41d17e3",
    "metrics": {
-    "bytes": 7365,
-    "textLen": 2091,
-    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdf2coH1 qxpdf2coHDR running headContentsChapter One qxpdf2coH1 → Chapter One",
+    "bytes": 7503,
+    "textLen": 2069,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdf2coH1qxpdf2coHDR running headContentsChapter One qxpdf2coH1 →Chapter One qx",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -7153,13 +6891,6 @@
     1,
     1
    ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "about:blank",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "pdf2col.jpg",
    "deterministic": true
   },
   {
@@ -7168,10 +6899,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 43405,
-   "ms": 352.20000000001164,
+   "ms": 357.1000000000058,
    "thrown": null,
    "book": {
-    "id": "b560ba19001f1",
+    "id": "b7b4bf53d329c",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -7208,17 +6939,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 359,
-   "heapStartMB": 4.6,
-   "heapPeakMB": 9.4,
+   "wallMs": 362,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 10.3,
    "errors": [],
-   "impl": "js",
+   "impl": "rust-layout+dir",
    "epubReport": null,
-   "htmlSha": "2b1703d55daec19568749710b2143ae7499d06422a8d4acf5d14b79f8ea6fa6d",
+   "htmlSha": "2b306a670341ea3604c35288f0d02552e05d30d974928c551306c1b69a2ca80a",
    "metrics": {
-    "bytes": 9484,
-    "textLen": 2570,
-    "textHead": "about:blankPDF · ٢ أقسام · نحو ٢ دقيقة قراءةابدأ القراءة المحتوياتالقسم ١الفصل الأول qxpdf3coH1 qxpdf3coHDR running headالمحتوياتالفصل الأول qxpdf3coH1 ← الفصل ",
+    "bytes": 9617,
+    "textLen": 2543,
+    "textHead": "about:blankPDF · ٢ أقسام · نحو ٢ دقيقة قراءةابدأ القراءةالمحتوياتالقسم ١الفصل الأول qxpdf3coH1qxpdf3coHDR running headالمحتوياتالفصل الأول qxpdf3coH1 ←الفصل الأ",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -7347,13 +7078,6 @@
     1,
     1
    ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "about:blank",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "pdf3colar.jpg",
    "deterministic": true
   },
   {
@@ -7362,10 +7086,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 106164,
-   "ms": 301.70000000001164,
+   "ms": 300.8999999999942,
    "thrown": null,
    "book": {
-    "id": "b72fcce5db6fa",
+    "id": "b3bb8b1b7ea36",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -7404,15 +7128,15 @@
    ],
    "wallMs": 308,
    "heapStartMB": 4.7,
-   "heapPeakMB": 8.1,
+   "heapPeakMB": 8.5,
    "errors": [],
-   "impl": "js",
+   "impl": "rust-layout+dir",
    "epubReport": null,
-   "htmlSha": "1419347536cb62bfea0707b6f3b501ef1fc9824664b73d0f4c37d34b3052ce43",
+   "htmlSha": "0eebdda1b2b4e25490f25f2c53a7d7b73677d9e592836a4dd9471f09e5e85e9d",
    "metrics": {
-    "bytes": 6101,
-    "textLen": 868,
-    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdftblH1 qxpdftblHDR running headContentsChapter One qxpdftblH1 → Chapter One",
+    "bytes": 12750,
+    "textLen": 855,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdftblH1qxpdftblHDR running headContentsChapter One qxpdftblH1 →Chapter One qx",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -7449,12 +7173,12 @@
     "colspan": 0,
     "rowspan": 0,
     "nestedTables": 0,
-    "img": 0,
-    "imgDataUri": 0,
+    "img": 1,
+    "imgDataUri": 1,
     "imgRemote": 0,
     "imgDataPage": 0,
     "imgOther": 0,
-    "figure": 0,
+    "figure": 1,
     "figcaption": 0,
     "svg": 0,
     "links": {
@@ -7490,7 +7214,7 @@
     "unsafe": {
      "styleTags": 2,
      "styleAttrs": 0,
-     "classAttrs": 13,
+     "classAttrs": 14,
      "script": 0,
      "onAttrs": 0,
      "iframe": 0,
@@ -7541,13 +7265,6 @@
     1,
     1
    ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "about:blank",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "pdftblfn.jpg",
    "deterministic": true
   },
   {
@@ -7556,10 +7273,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 17681,
-   "ms": 256.6000000000349,
+   "ms": 282,
    "thrown": null,
    "book": {
-    "id": "be9c5e1d36c0a",
+    "id": "b5b0137baab80",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -7596,17 +7313,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 260,
-   "heapStartMB": 4.6,
-   "heapPeakMB": 7.2,
+   "wallMs": 287,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 7.5,
    "errors": [],
-   "impl": "js",
+   "impl": "rust-layout+dir",
    "epubReport": null,
-   "htmlSha": "c93b8d04b93daddfefe01bcaf85c59bfc7f1e7ab642927ce6eaf4d21283f7b57",
+   "htmlSha": "5194b7e2867e363000bb7f629c3e73ed4502b62819b1bde9d74d38b682b3064b",
    "metrics": {
-    "bytes": 5979,
-    "textLen": 921,
-    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdfrotH1 qxpdfrotHDR running headContentsChapter One qxpdfrotH1 → Chapter One",
+    "bytes": 6129,
+    "textLen": 911,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdfrotH1qxpdfrotHDR running headContentsChapter One qxpdfrotH1 →Chapter One qx",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -7737,13 +7454,6 @@
     1,
     1
    ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "about:blank",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "pdfrot.jpg",
    "deterministic": true
   },
   {
@@ -7752,10 +7462,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 42454,
-   "ms": 313.8999999999651,
+   "ms": 328.70000000001164,
    "thrown": null,
    "book": {
-    "id": "b10bfb73897b2",
+    "id": "bb9d5c23769a0",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -7792,17 +7502,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 319,
-   "heapStartMB": 4.6,
-   "heapPeakMB": 8.4,
+   "wallMs": 333,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 8.7,
    "errors": [],
-   "impl": "js",
+   "impl": "rust-layout+dir",
    "epubReport": null,
-   "htmlSha": "1f74c9242f3ef38233026902d975562aba922df95b879b8a8e5a97a034d79a9e",
+   "htmlSha": "6d4b8fd5738f619f2cb139b342ed2c0e16ee297fc7258bfeb02abcf624c7c547",
    "metrics": {
-    "bytes": 6173,
-    "textLen": 923,
-    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1الفصل الأول qxpdfmixH1 qxpdfmixHDR running headContentsالفصل الأول qxpdfmixH1 → الفصل الأول",
+    "bytes": 6324,
+    "textLen": 914,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1الفصل الأول qxpdfmixH1qxpdfmixHDR running headContentsالفصل الأول qxpdfmixH1 →الفصل الأول qx",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -7931,13 +7641,6 @@
     1,
     1
    ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "about:blank",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "pdfmixlang.jpg",
    "deterministic": true
   },
   {
@@ -7946,10 +7649,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 124170,
-   "ms": 188.10000000003492,
+   "ms": 270.3999999999942,
    "thrown": null,
    "book": {
-    "id": "b7b54745aefa9",
+    "id": "b6e192a49e050",
     "title": "pdfscan",
     "format": "pdf",
     "keys": [
@@ -7984,9 +7687,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 196,
-   "heapStartMB": 4.8,
-   "heapPeakMB": 7.5,
+   "wallMs": 278,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 7.6,
    "errors": [],
    "impl": "js",
    "epubReport": null,
@@ -8112,10 +7815,10 @@
    "label": "S",
    "askOcr": true,
    "bytesIn": 124170,
-   "ms": 449.70000000001164,
+   "ms": 551.7999999999884,
    "thrown": null,
    "book": {
-    "id": "b46047c2526e6",
+    "id": "bd020d46789c5",
     "title": "pdfscan",
     "format": "pdf",
     "keys": [
@@ -8151,9 +7854,9 @@
     "Text recognition is not available in this version. The file was opened as it is",
     "Added 1 book"
    ],
-   "wallMs": 457,
-   "heapStartMB": 4.6,
-   "heapPeakMB": 23.5,
+   "wallMs": 559,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 23.6,
    "errors": [
     "Failed to load resource: the server responded with a status of 404 (Not Found)"
    ],
@@ -8280,10 +7983,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 142592,
-   "ms": 297.20000000001164,
+   "ms": 440.3999999999942,
    "thrown": null,
    "book": {
-    "id": "b20bc4fe23d3e",
+    "id": "bc615d16fd21a",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -8320,17 +8023,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 307,
-   "heapStartMB": 4.6,
-   "heapPeakMB": 8.4,
+   "wallMs": 451,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 10.3,
    "errors": [],
-   "impl": "js",
+   "impl": "rust-layout+dir",
    "epubReport": null,
-   "htmlSha": "eb96022e6a70657a04fe95011ffcef4b3e934e80d4fe1432009ee4958461f37e",
+   "htmlSha": "d670941a285c4dccafb230ab071a7a5cb5af5289c76c573ce157ae450a0995de",
    "metrics": {
-    "bytes": 6593,
-    "textLen": 1409,
-    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdfmixH1 qxpdfmixHDR running headContentsChapter One qxpdfmixH1 → Chapter One",
+    "bytes": 136941,
+    "textLen": 1391,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdfmixH1qxpdfmixHDR running headContentsChapter One qxpdfmixH1 →Chapter One qx",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -8354,7 +8057,7 @@
      "h6": 0,
      "total": 3
     },
-    "p": 14,
+    "p": 15,
     "li": 2,
     "ul": 0,
     "ol": 1,
@@ -8367,12 +8070,12 @@
     "colspan": 0,
     "rowspan": 0,
     "nestedTables": 0,
-    "img": 0,
-    "imgDataUri": 0,
+    "img": 2,
+    "imgDataUri": 2,
     "imgRemote": 0,
     "imgDataPage": 0,
     "imgOther": 0,
-    "figure": 0,
+    "figure": 2,
     "figcaption": 0,
     "svg": 0,
     "links": {
@@ -8408,7 +8111,7 @@
     "unsafe": {
      "styleTags": 2,
      "styleAttrs": 0,
-     "classAttrs": 12,
+     "classAttrs": 14,
      "script": 0,
      "onAttrs": 0,
      "iframe": 0,
@@ -8436,7 +8139,7 @@
     },
     "dir": {
      "ltr": 1,
-     "auto": 19
+     "auto": 20
     },
     "lang": {
      "en": 1
@@ -8459,13 +8162,6 @@
     3,
     3
    ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "about:blank",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "pdfmixed.jpg",
    "deterministic": true
   },
   {
@@ -8474,10 +8170,10 @@
    "label": "S",
    "askOcr": true,
    "bytesIn": 142592,
-   "ms": 276.20000000001164,
+   "ms": 479.6000000000058,
    "thrown": null,
    "book": {
-    "id": "b24323fa0294d",
+    "id": "bdadd932c34f7",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -8514,17 +8210,17 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 285,
+   "wallMs": 491,
    "heapStartMB": 4.7,
-   "heapPeakMB": 8.5,
+   "heapPeakMB": 9.7,
    "errors": [],
-   "impl": "js",
+   "impl": "rust-layout+dir",
    "epubReport": null,
-   "htmlSha": "eb96022e6a70657a04fe95011ffcef4b3e934e80d4fe1432009ee4958461f37e",
+   "htmlSha": "d670941a285c4dccafb230ab071a7a5cb5af5289c76c573ce157ae450a0995de",
    "metrics": {
-    "bytes": 6593,
-    "textLen": 1409,
-    "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdfmixH1 qxpdfmixHDR running headContentsChapter One qxpdfmixH1 → Chapter One",
+    "bytes": 136941,
+    "textLen": 1391,
+    "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdfmixH1qxpdfmixHDR running headContentsChapter One qxpdfmixH1 →Chapter One qx",
     "chapters": 2,
     "chapterIds": [
      "ch1",
@@ -8548,7 +8244,7 @@
      "h6": 0,
      "total": 3
     },
-    "p": 14,
+    "p": 15,
     "li": 2,
     "ul": 0,
     "ol": 1,
@@ -8561,12 +8257,12 @@
     "colspan": 0,
     "rowspan": 0,
     "nestedTables": 0,
-    "img": 0,
-    "imgDataUri": 0,
+    "img": 2,
+    "imgDataUri": 2,
     "imgRemote": 0,
     "imgDataPage": 0,
     "imgOther": 0,
-    "figure": 0,
+    "figure": 2,
     "figcaption": 0,
     "svg": 0,
     "links": {
@@ -8602,7 +8298,7 @@
     "unsafe": {
      "styleTags": 2,
      "styleAttrs": 0,
-     "classAttrs": 12,
+     "classAttrs": 14,
      "script": 0,
      "onAttrs": 0,
      "iframe": 0,
@@ -8630,7 +8326,7 @@
     },
     "dir": {
      "ltr": 1,
-     "auto": 19
+     "auto": 20
     },
     "lang": {
      "en": 1
@@ -8652,14 +8348,7 @@
    "headerFooterSeen": [
     3,
     3
-   ],
-   "readingReport": null,
-   "scriptsRanInFrame": {
-    "ran": false,
-    "title": "about:blank",
-    "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
-   },
-   "screenshot": "pdfmixed.ocr.jpg"
+   ]
   }
  ]
 }

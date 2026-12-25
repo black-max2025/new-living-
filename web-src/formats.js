@@ -148,7 +148,7 @@
         var tg = function (t) { var m = new RegExp('<' + t + '>([\\s\\S]*?)</' + t + '>', 'i').exec(ci || ''); return m ? m[1].replace(/<[^>]+>/g, '').trim() : ''; };
         var manga = /RightToLeft/i.test(tg('Manga')), title = tg('Title') || String(name || '').replace(/\.[^.]+$/, ''), author = tg('Writer');
         var html = shell(title, author, tg('LanguageISO') || 'en', manga, tags.join('\n'), CSS_COMIC);
-        if (manga) html = html.replace('<head>', '<head><meta name="li-reading-direction" content="rtl">');
+        html = html.replace('<head>', '<head><meta name="li-comic" content="1">' + (manga ? '<meta name="li-reading-direction" content="rtl">' : ''));
         return { html: html, title: title, author: author, cover: cover, pages: names.length, manga: manga };
       });
     });

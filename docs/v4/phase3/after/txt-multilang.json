@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 675,
- "ms": 16.70000000001164,
+ "ms": 12.89999999999418,
  "thrown": null,
  "book": {
-  "id": "b08d52cdfeea8",
+  "id": "b6284ecdb4c38",
   "title": "txt-multilang",
   "format": "epub",
   "orig": "TXT",
@@ -44,16 +44,16 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 19,
- "heapStartMB": 4.8,
+ "wallMs": 15,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",
  "epubReport": null,
- "htmlSha": "20c682fb5a198a15c915525ae56a56f6350d204756a70edba3effb4320b6c90c",
+ "htmlSha": "94e09b17828d294f563619eec6a2b919d526d9f750bf38e9c397013949eb3872",
  "metrics": {
-  "bytes": 7153,
-  "textLen": 1325,
+  "bytes": 7304,
+  "textLen": 1316,
   "textHead": "txt-multilangTXT · 5 sections · ~1 min readStart reading ContentsChapitre premier qxtxtmlHfrCapítulo uno qxtxtmlHesCapitolo primo qxtxtmlHitBab satu qxtxtmlHidا",
   "chapters": 5,
   "chapterIds": [
@@ -187,12 +187,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "txt-multilang",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "txt-multilang.jpg",
  "deterministic": true
 }

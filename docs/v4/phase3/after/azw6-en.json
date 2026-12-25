@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1434,
- "ms": 30.29999999998836,
+ "ms": 30.70000000001164,
  "thrown": null,
  "book": {
-  "id": "b2dcf313b2cbd",
+  "id": "bb8b60e2411d3",
   "title": "Test Book azw-en",
   "format": "epub",
   "orig": "AZW3",
@@ -44,8 +44,8 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 32,
- "heapStartMB": 4.6,
+ "wallMs": 33,
+ "heapStartMB": 4.7,
  "heapPeakMB": 5.1,
  "errors": [],
  "impl": "js",
@@ -177,12 +177,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book azw-en",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "azw6-en.jpg",
  "deterministic": true
 }

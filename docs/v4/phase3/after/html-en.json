@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1048,
- "ms": 7.600000000005821,
+ "ms": 7.7000000000116415,
  "thrown": null,
  "book": {
-  "id": "bbb0650e53ee8",
+  "id": "b7f768fa53799",
   "title": "Test Book html-en",
   "format": "html",
   "keys": [
@@ -42,8 +42,8 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 14,
- "heapStartMB": 4.7,
+ "wallMs": 12,
+ "heapStartMB": 4.8,
  "heapPeakMB": null,
  "errors": [],
  "impl": "js",
@@ -169,19 +169,5 @@
  "phrasesFound": 10,
  "phrasesMissing": [],
  "storedByteIdentical": true,
- "readingReport": {
-  "css_at_rules_dropped": [],
-  "css_declarations_dropped": 0,
-  "css_rules_kept": 5,
-  "removed_risks": {
-   "style-tag": 1
-  }
- },
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book html-en",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "html-en.jpg",
  "deterministic": true
 }

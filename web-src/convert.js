@@ -19,7 +19,9 @@
     return JSZip.loadAsync(buf).then(function (z) {
       zip = z; if (!zip.file('word/document.xml')) throw new Error('nodoc');
       var rd = function (n) { return zip.file(n) ? zip.file(n).async('string') : Promise.resolve(''); };
-      return Promise.all([rd('word/document.xml'), rd('word/_rels/document.xml.rels'), rd('word/numbering.xml'), rd('word/styles.xml'), rd('docProps/core.xml'), rd('word/footnotes.xml'), rd('word/endnotes.xml')]);
+      var hfFiles = zip.file(/^word\/(header|footer)[^\/]*\.xml$/i);
+      return Promise.all([Promise.all([rd('word/document.xml'), rd('word/_rels/document.xml.rels'), rd('word/numbering.xml'), rd('word/styles.xml'), rd('docProps/core.xml'), rd('word/footnotes.xml'), rd('word/endnotes.xml')]),
+        Promise.all(hfFiles.map(function (f) { return f.async('string').then(function (t) { return [f.name, t]; }); }))]).then(function (x) { var r = x[0]; r.hf = {}; x[1].forEach(function (e) { r.hf[e[0]] = e[1]; }); return r; });
     }).then(function (r) {
       var doc = parse(r[0]), relDoc = parse(r[1]), numDoc = parse(r[2]), styDoc = parse(r[3]), core = parse(r[4]), fnDoc = parse(r[5]), enDoc = parse(r[6]);
       if (!doc || doc.getElementsByTagName('parsererror').length) throw new Error('bad');
@@ -53,7 +55,7 @@
         return '<!--' + key + '-->';
       }
       function runsHtml(p) {
-        var out = '', pending = null;
+        var out = '', pending = null, fld = { instr: '', skip: false };
         var flush = function () { if (pending) { out += wrap(pending.t, pending.f); pending = null; } };
         var wrap = function (t, f) { if (!t) return ''; var h = esc(t).replace(/\t/g, ' '); if (f.sup) h = '<sup>' + h + '</sup>'; else if (f.sub) h = '<sub>' + h + '</sub>'; if (f.b) h = '<strong>' + h + '</strong>'; if (f.i) h = '<em>' + h + '</em>'; if (f.u) h = '<u>' + h + '</u>'; if (f.s) h = '<s>' + h + '</s>'; var st = (f.c ? 'color:#' + f.c + ';' : '') + (f.hl ? 'background-color:' + f.hl + ';' : '') + (f.ff ? 'font-family:' + f.ff + ';' : '') + (f.sz ? 'font-size:' + f.sz + 'pt;' : ''); if (st) h = '<span style="' + st + '">' + h + '</span>'; return h; };
         var add = function (t, f) { var k = [f.b, f.i, f.u, f.s, f.sup, f.sub, f.c, f.hl, f.ff, f.sz].join(); if (pending && pending.k === k) pending.t += t; else { flush(); pending = { t: t, f: f, k: k }; } };
@@ -71,7 +73,9 @@
               var va = rpr && kid(rpr, 'vertAlign'); if (va) { var v = wattr(va, 'val'); f.sup = v === 'superscript'; f.sub = v === 'subscript'; }
               kids(c).forEach(function (x) {
                 var xn = x.localName;
-                if (xn === 't') add(x.textContent, f);
+                if (xn === 'fldChar') { var ft = wattr(x, 'fldCharType'); if (ft === 'begin') { fld.instr = ''; fld.res = false; fld.skip = false; } else if (ft === 'separate') { fld.skip = /\b(PAGE|NUMPAGES|SECTIONPAGES)\b/i.test(fld.instr); } else if (ft === 'end') { fld.skip = false; } }
+                else if (xn === 'instrText') fld.instr += x.textContent;
+                else if (xn === 't') { if (!fld.skip) add(x.textContent, f); }
                 else if (xn === 'tab') add(' ', f);
                 else if (xn === 'br') { if (wattr(x, 'type') !== 'page') { flush(); out += '<br>'; } }
                 else if (xn === 'endnoteReference') { var eid = wattr(x, 'id'); if (endn[eid]) { ctx.endRefs.push(eid); flush(); out += '<sup><a href="#en' + eid + '" id="er' + eid + '">[' + ctx.endRefs.length + ']</a></sup>'; } }
@@ -86,6 +90,7 @@
             } else if (ln === 'hyperlink') {
               var rid = rattr(c, 'id'), tgt = rid && rels[rid] && rels[rid].m === 'External' ? rels[rid].t : '';
               flush(); var before = out; out = ''; walk(c); flush(); var inner = out; out = before + (inner && /^(https?:|mailto:)/i.test(tgt) ? '<a href="' + esc(tgt) + '">' + inner + '</a>' : inner);
+            } else if (ln === 'fldSimple' && /\b(PAGE|NUMPAGES|SECTIONPAGES)\b/i.test(c.getAttribute('w:instr') || c.getAttribute('instr') || '')) { /* page numbers mean nothing in a reflowed book */
             } else if (ln === 'ins' || ln === 'smartTag' || ln === 'fldSimple' || ln === 'sdt' || ln === 'sdtContent' || ln === 'customXml') walk(c);
           }
         })(p);
@@ -122,16 +127,44 @@
         }).join('');
         return '<div class="li-tbl"><table>' + rows + '</table></div>';
       }
-      var body = kid(doc.documentElement, 'body');
-      (function walkBody(n) {
+      var body = kid(doc.documentElement, 'body'), sections = [];
+      function walkBody(n) {
         kids(n).forEach(function (c) {
           var ln = c.localName;
-          if (ln === 'p') { var s = para(c, false); if (s) blocks.push(s); }
+          if (ln === 'p') {
+            var s = para(c, false); if (s) blocks.push(s);
+            var ppr0 = kid(c, 'pPr'), sp = ppr0 && kid(ppr0, 'sectPr'); if (sp) { closeLists(); sections.push({ end: blocks.length, sp: sp }); }
+          }
           else if (ln === 'tbl') blocks.push(table(c));
           else if (ln === 'sdt') { var sc = kid(c, 'sdtContent'); if (sc) walkBody(sc); }
         });
-      })(body);
+      }
+      walkBody(body);
       closeLists();
+      // Headers and footers: a reflowed book has no pages, so each section's header is shown once where the section starts and its footer where it ends
+      // (identical repeats collapsed; page-number fields dropped).
+      var fsp = kid(body, 'sectPr'); if (fsp) sections.push({ end: blocks.length, sp: fsp });
+      var partHtml = function (rid) {
+        var rel = rels[rid], path = rel && 'word/' + rel.t.replace(/^\//, '').replace(/^word\//, ''), x = path && r.hf && r.hf[path]; if (!x) return '';
+        var d = parse(x); if (!d || d.getElementsByTagName('parsererror').length) return '';
+        var save = blocks.length; walkBody(d.documentElement); closeLists(); var h = blocks.splice(save).join('');
+        return plainOf(h) || /<img|<!--IMG/.test(h) ? h : '';
+      };
+      var pick = function (sp, tag) {
+        var want = kid(sp, 'titlePg') && on(kid(sp, 'titlePg')) ? 'first' : 'default', best = null;
+        kids(sp, tag + 'Reference').forEach(function (e) { var t = wattr(e, 'type') || 'default'; if (t === want || (!best && t === 'default')) best = rattr(e, 'id'); });
+        return best ? partHtml(best) : '';
+      };
+      if (sections.length) {
+        var out2 = [], at = 0, lastH = null, lastF = null;
+        sections.forEach(function (sec) {
+          var hh = pick(sec.sp, 'header'), ff = pick(sec.sp, 'footer');
+          if (hh && plainOf(hh) + '|' + /<img/.test(hh) !== lastH) { out2.push('<header class="docx-hf docx-header">' + hh + '</header>'); lastH = plainOf(hh) + '|' + /<img/.test(hh); }
+          out2 = out2.concat(blocks.slice(at, sec.end)); at = sec.end;
+          if (ff && plainOf(ff) + '|' + /<img/.test(ff) !== lastF) { out2.push('<footer class="docx-hf docx-footer">' + ff + '</footer>'); lastF = plainOf(ff) + '|' + /<img/.test(ff); }
+        });
+        blocks = out2.concat(blocks.slice(at));
+      }
       var keys = Object.keys(images);
       return Promise.all(keys.map(function (k) { return images[k]; })).then(function (vals) {
         var map = {}; keys.forEach(function (k, i) { map[k] = vals[i]; });
@@ -181,6 +214,7 @@
     'a{color:var(--acc)}hr{border:0;border-top:1px solid var(--line);margin:2em 0}' +
     '.bk-nav{display:flex;justify-content:space-between;gap:12px;margin:2.2em 0 0;padding-top:1.1em;border-top:1px solid var(--line);font-size:.88em;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}' +
     '.bk-nav a{color:inherit;text-decoration:none;padding:.5em .9em;border:1px solid var(--line);border-radius:10px;max-width:46%;line-height:1.4;overflow:hidden;text-overflow:ellipsis}.bk-nav a:hover{border-color:var(--acc);color:var(--acc)}.bk-nav .up{margin:0 auto}' +
+    '.docx-hf{font-size:.8em;opacity:.72;border-block:1px solid var(--line);margin:1em 0;padding:.3em 0;text-align:center}.docx-hf p{text-align:center;margin:.2em 0}' +
     '@media(max-width:520px){p{text-align:start}.bk-title{min-height:86vh}.epub-ch{padding-top:40px}}' +
     '@media print{.bk-title,.epub-ch{min-height:0;border:0;page-break-after:always}.bk-nav,.bk-go{display:none}body{font-size:12pt}}';
   function plainOf(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&quot;/g, "'").replace(/\s+/g, ' ').trim(); }
@@ -651,10 +685,18 @@
     });
   }
 
+  // Page geometry runs in the shared Rust core; if that call fails, the whole conversion is redone once with the JS geometry (rollback path).
   function pdfToHtml(buf, name, onProgress, opts) {
+    return pdfToHtml0(buf, name, onProgress, opts).then(function (r) { r.impl = G.native() ? 'rust-layout' : 'js'; return r; }, function (e) {
+      if (e && e.message === 'doc-core' && G.native()) { try { console.warn('Rust PDF layout failed, redoing with the JS layout'); } catch (x) {} G.forceJs(true); return pdfToHtml0(buf, name, onProgress, opts).then(function (r) { G.forceJs(false); r.impl = 'js'; return r; }, function (e2) { G.forceJs(false); throw e2; }); }
+      throw e;
+    });
+  }
+  function pdfToHtml0(buf, name, onProgress, opts) {
     opts = opts || {};
     return loadPdfJs().then(function (lib) {
       return lib.getDocument({ data: new Uint8Array(buf.slice(0)), cMapUrl: 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: 'pdfjs/standard_fonts/' }).promise.then(function (doc) {
+        figCtx = { doc: doc, lib: lib };
         var n = doc.numPages, pages = [], chars = 0, meta = {};
         var step = function (i) {
           if (i > n) return Promise.resolve();
@@ -666,9 +708,10 @@
           return doc.getPage(i).then(function (pg) {
             var vp = pg.getViewport({ scale: 1 });
             return pg.getTextContent().then(function (tc) {
-              var segs = pageLines(tc.items, vp.width, vp.height), pc = 0; segs.forEach(function (s) { pc += s.chars; }); chars += pc;
-              pages.push({ i: i, w: vp.width, h: vp.height, segs: segs, chars: pc }); if (onProgress && !opts.ocr) onProgress(Math.round(i / n * 90));
-              pg.cleanup(); return step(i + 1);
+              return Promise.all([G.linesAsync(tc.items, vp.width, vp.height), figBoxes(lib, pg, vp)]).then(function (rr) { var segs = rr[0], figs = rr[1];
+              var pc = 0; segs.forEach(function (s) { pc += s.chars; }); chars += pc;
+              pages.push({ i: i, w: vp.width, h: vp.height, segs: segs, chars: pc, figs: figs }); if (onProgress && !opts.ocr) onProgress(Math.round(i / n * 90));
+              pg.cleanup(); return step(i + 1); });
             });
           });
         };
@@ -697,8 +740,7 @@
           if (blank.length && withText.length && !opts.ocr) { var em = new Error('mixed'); em.pages = n; em.blank = blank.length; throw em; }
           return Promise.all([doc.getMetadata().catch(function () { return null; }), outlineStarts(doc)]).then(function (r) {
             meta = (r[0] && r[0].info) || {};
-            var built = buildFromPages(withText.length === pages.length ? pages : withText, r[1]);
-            return (mixedOcr ? mixedOcr(built, r) : Promise.resolve(built)).then(function (built) { return afterBuilt(built, r); });
+            return buildFromPages(withText.length === pages.length ? pages : withText, r[1]).then(function (built) { return (mixedOcr ? mixedOcr(built, r) : Promise.resolve(built)); }).then(function (built) { return afterBuilt(built, r); });
           });
           function afterBuilt(built, r) {
             var rtl = isArabic(built.text.slice(0, 6000));
@@ -732,26 +774,91 @@
     }).catch(function () { return []; });
   }
 
+  // ---- figures in digital PDFs: boxes of the raster pictures (operator list), later cropped from a render of the page
+  var figCtx = null;
+  function figBoxes(lib, pg, vp) {
+    var OPS = lib.OPS; if (!OPS || !pg.getOperatorList) return Promise.resolve([]);
+    return pg.getOperatorList().then(function (ol) {
+      var mul = function (m1, m2) { return [m1[0] * m2[0] + m1[2] * m2[1], m1[1] * m2[0] + m1[3] * m2[1], m1[0] * m2[2] + m1[2] * m2[3], m1[1] * m2[2] + m1[3] * m2[3], m1[0] * m2[4] + m1[2] * m2[5] + m1[4], m1[1] * m2[4] + m1[3] * m2[5] + m1[5]]; };
+      var ctm = vp.transform.slice(), st = [], out = [], area = vp.width * vp.height;
+      var img = {}; img[OPS.paintImageXObject] = 1; img[OPS.paintJpegXObject] = 1; img[OPS.paintInlineImageXObject] = 1; img[OPS.paintImageXObject + 0] = 1;
+      for (var i = 0; i < ol.fnArray.length; i++) {
+        var f = ol.fnArray[i], a = ol.argsArray[i];
+        if (f === OPS.save) st.push(ctm.slice());
+        else if (f === OPS.restore) { if (st.length) ctm = st.pop(); }
+        else if (f === OPS.transform) ctm = mul(ctm, a);
+        else if (f === OPS.paintFormXObjectBegin) { st.push(ctm.slice()); if (a && a[0]) ctm = mul(ctm, a[0]); }
+        else if (f === OPS.paintFormXObjectEnd) { if (st.length) ctm = st.pop(); }
+        else if (img[f]) {
+          var xs = [0, 1, 0, 1].map(function (u, k) { return ctm[0] * u + ctm[2] * [0, 0, 1, 1][k] + ctm[4]; }), ys = [0, 1, 0, 1].map(function (u, k) { return ctm[1] * u + ctm[3] * [0, 0, 1, 1][k] + ctm[5]; });
+          var l = Math.min.apply(null, xs), r = Math.max.apply(null, xs), t = Math.min.apply(null, ys), b = Math.max.apply(null, ys);
+          l = Math.max(0, l); t = Math.max(0, t); r = Math.min(vp.width, r); b = Math.min(vp.height, b);
+          if (r - l < 40 || b - t < 40 || (r - l) * (b - t) < area * 0.012) continue;          // rules, bullets, icons
+          if (out.some(function (o) { return Math.abs(o.l - l) < 2 && Math.abs(o.t - t) < 2 && Math.abs(o.r - r) < 2 && Math.abs(o.b - b) < 2; })) continue;
+          out.push({ l: l, r: r, t: t, b: b });
+        }
+      }
+      return out.slice(0, 40);
+    }).catch(function () { return []; });
+  }
+  // crop every figure item from one render per page; capped so a picture-heavy book cannot fill the stored page (dropped ones are counted, not hidden)
+  function renderFigs(items) {
+    var ctx = figCtx, byPage = {}, budget = 48e6, dropped = 0;
+    items.forEach(function (it) { if (it.fig != null) (byPage[it.page] = byPage[it.page] || []).push(it); });
+    var pgs = Object.keys(byPage).map(Number);
+    if (!ctx || !pgs.length) return Promise.resolve({ figures: 0, dropped: 0 });
+    var n = 0;
+    return pgs.reduce(function (p, pn) {
+      return p.then(function () {
+        return ctx.doc.getPage(pn).then(function (pg) {
+          var sc = 2, vp = pg.getViewport({ scale: sc }), c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+          return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () {
+            return byPage[pn].reduce(function (q, it) {
+              return q.then(function () {
+                var l = Math.floor(it.l * sc), t = Math.floor(it.t * sc), w = Math.max(1, Math.ceil((it.r - it.l) * sc)), h = Math.max(1, Math.ceil((it.b - it.t) * sc));
+                var k = Math.min(1, 1100 / Math.max(w, h)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(w * k)); o.height = Math.max(1, Math.round(h * k));
+                o.getContext('2d').drawImage(c, l, t, w, h, 0, 0, o.width, o.height);
+                return new Promise(function (res) { o.toBlob(function (b) { res(b); }, 'image/jpeg', 0.78); }).then(function (b) {
+                  if (!b || budget - b.size * 1.4 < 0) { dropped++; it.fig = null; it.txt = ''; return; }
+                  budget -= b.size * 1.4; return F.toDataURL(b).then(function (u) { it.src = u; n++; });
+                });
+              });
+            }, Promise.resolve());
+          }).then(function () { pg.cleanup(); });
+        }).catch(function () { byPage[pn].forEach(function (it) { it.fig = null; dropped++; }); });
+      });
+    }, Promise.resolve()).then(function () { return { figures: n, dropped: dropped }; });
+  }
   function buildFromPages(pages, outline) {
-    var st = G.bodyStats(pages), body = st.body, pitch = st.pitch;
+    return G.statsAsync(pages).then(function (st) { return buildWith(pages, outline, st); });
+  }
+  function buildWith(pages, outline, st) {
+    var body = st.body, pitch = st.pitch;
     // running headers / footers
     var freq = {}, norm = function (t) { return t.replace(/\d+/g, '#').replace(/\s+/g, ' ').toLowerCase().slice(0, 80); };
     pages.forEach(function (p) { var seen = {}; p.segs.forEach(function (s) { if (s.y > p.h * 0.9 || s.y < p.h * 0.1) { var k = norm(s.txt); if (!seen[k]) { seen[k] = 1; freq[k] = (freq[k] || 0) + 1; } } }); });
     var minRep = Math.max(3, Math.round(pages.length * 0.3)), out = [];
-    pages.forEach(function (p) {
+    var kept = pages.map(function (p) {
       var segs = p.segs.filter(function (s) {
         var edge = s.y > p.h * 0.9 || s.y < p.h * 0.1;
         if (edge && pages.length >= 4 && freq[norm(s.txt)] >= minRep) return false;
         if (edge && /^[\-–—\s]*(\d{1,4}|[ivxlc]{1,6}|page\s+\d+|صفحة\s+\d+)[\-–—\s]*$/i.test(s.txt)) return false;
         return true;
       });
-      G.paragraphs(segs, p.w, p.h, body, pitch).forEach(function (it) {
+      return { i: p.i, w: p.w, h: p.h, segs: segs, figs: p.figs || [] };
+    });
+    return G.parasAsync(kept, st).then(function (per) {
+    kept.forEach(function (p, pi) {
+      per[pi].forEach(function (it) {
         it.page = p.i; var prev = out[out.length - 1];
-        if (it.cont && prev && !prev.head && !prev.li && !prev.tbl && !it.head && !it.li && !/[.!?؟:”"»)\]]$/.test(prev.txt)) prev.txt = /[A-Za-z]-$/.test(prev.txt) && /^[a-z]/.test(it.txt) ? prev.txt.slice(0, -1) + it.txt : prev.txt + ' ' + it.txt;   // the sentence continues from the previous column or page
+        if (it.cont && prev && prev.fig == null && !prev.head && !prev.li && !prev.tbl && !it.head && !it.li && !/[.!?؟:”"»)\]]$/.test(prev.txt)) prev.txt = /[A-Za-z]-$/.test(prev.txt) && /^[a-z]/.test(it.txt) ? prev.txt.slice(0, -1) + it.txt : prev.txt + ' ' + it.txt;   // the sentence continues from the previous column or page
         else out.push(it);
       });
     });
-    return { items: out, text: out.map(function (o) { return o.txt; }).join('\n'), firstHeading: (out.filter(function (o) { return o.head; })[0] || {}).txt || '', outline: outline };
+    return renderFigs(out).then(function (fr) { out = out.filter(function (o) { return o.fig == null || o.src; });
+    return { figs: fr, items: out, text: out.map(function (o) { return o.txt; }).join('\n'), firstHeading: (out.filter(function (o) { return o.head; })[0] || {}).txt || '', outline: outline };
+    });
+    });
   }
 
   function finishPdfBook(title, author, rtl, built) {
@@ -769,6 +876,7 @@
         if (it.head && it.txt.toLowerCase().replace(/\s+/g, ' ').indexOf(tn.slice(0, 12)) === 0) { newChapter(''); } else newChapter(t);
       } else if (ol.length < 2 && it.head && it.lvl === (hasTop ? 1 : 2) && cur.length) { newChapter(''); }
       if (it.head) { closeList(); var l = Math.min(Math.max(it.lvl, 1), 3); cur.push('<h' + l + ' dir="auto" data-lv="' + l + '">' + esc(it.txt) + '</h' + l + '>'); }
+      else if (it.fig != null && it.src) { closeList(); cur.push('<figure class="li-fig"><img src="' + it.src + '" alt=""></figure>'); }
       else if (it.tbl) { closeList(); cur.push('<div class="li-tbl"><table>' + it.tbl.map(function (r) { return '<tr>' + r.map(function (c) { return '<td dir="auto">' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>'); }
       else if (it.li) { if (!listOpen) { cur.push('<ul>'); listOpen = true; } cur.push('<li dir="auto">' + esc(it.txt.replace(/^([•●▪◦‣·\-–—*]|\(?\d{1,2}[.)]|[a-z][.)])\s+/, '')) + '</li>'); }
       else { closeList(); cur.push('<p dir="auto">' + esc(it.txt) + '</p>'); }

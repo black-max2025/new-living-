@@ -4,15 +4,15 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 4327,
- "ms": 5.600000000034925,
+ "ms": 5.100000000005821,
  "thrown": null,
  "book": null,
  "nBooks": 0,
  "toasts": [
   "Could not import the file: fb2-malformed.fb2"
  ],
- "wallMs": 12,
- "heapStartMB": 4.6,
+ "wallMs": 8,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "js",

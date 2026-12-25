@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 106164,
- "ms": 301.70000000001164,
+ "ms": 300.8999999999942,
  "thrown": null,
  "book": {
-  "id": "b72fcce5db6fa",
+  "id": "b3bb8b1b7ea36",
   "title": "about:blank",
   "format": "epub",
   "orig": "PDF",
@@ -46,15 +46,15 @@
  ],
  "wallMs": 308,
  "heapStartMB": 4.7,
- "heapPeakMB": 8.1,
+ "heapPeakMB": 8.5,
  "errors": [],
- "impl": "js",
+ "impl": "rust-layout+dir",
  "epubReport": null,
- "htmlSha": "1419347536cb62bfea0707b6f3b501ef1fc9824664b73d0f4c37d34b3052ce43",
+ "htmlSha": "0eebdda1b2b4e25490f25f2c53a7d7b73677d9e592836a4dd9471f09e5e85e9d",
  "metrics": {
-  "bytes": 6101,
-  "textLen": 868,
-  "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdftblH1 qxpdftblHDR running headContentsChapter One qxpdftblH1 → Chapter One",
+  "bytes": 12750,
+  "textLen": 855,
+  "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdftblH1qxpdftblHDR running headContentsChapter One qxpdftblH1 →Chapter One qx",
   "chapters": 2,
   "chapterIds": [
    "ch1",
@@ -91,12 +91,12 @@
   "colspan": 0,
   "rowspan": 0,
   "nestedTables": 0,
-  "img": 0,
-  "imgDataUri": 0,
+  "img": 1,
+  "imgDataUri": 1,
   "imgRemote": 0,
   "imgDataPage": 0,
   "imgOther": 0,
-  "figure": 0,
+  "figure": 1,
   "figcaption": 0,
   "svg": 0,
   "links": {
@@ -132,7 +132,7 @@
   "unsafe": {
    "styleTags": 2,
    "styleAttrs": 0,
-   "classAttrs": 13,
+   "classAttrs": 14,
    "script": 0,
    "onAttrs": 0,
    "iframe": 0,
@@ -183,12 +183,5 @@
   1,
   1
  ],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "about:blank",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "pdftblfn.jpg",
  "deterministic": true
 }

@@ -4,16 +4,16 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1446,
- "ms": 19.79999999998836,
+ "ms": 15.799999999988358,
  "thrown": null,
  "book": null,
  "nBooks": 0,
  "toasts": [
   "Protected file (DRM): mobi6-drm-flag.mobi"
  ],
- "wallMs": 22,
+ "wallMs": 18,
  "heapStartMB": 4.7,
- "heapPeakMB": 5.2,
+ "heapPeakMB": null,
  "errors": [],
  "impl": "js",
  "epubReport": null

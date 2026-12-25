@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1772,
- "ms": 35.90000000002328,
+ "ms": 22.29999999998836,
  "thrown": null,
  "book": {
-  "id": "b2acb833adb45",
+  "id": "b4bf3ef8f48ee",
   "title": "Hostile",
   "format": "epub",
   "keys": [
@@ -42,9 +42,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 42,
- "heapStartMB": 4.8,
- "heapPeakMB": 5.5,
+ "wallMs": 24,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 5.4,
  "errors": [],
  "impl": "native",
  "epubReport": {
@@ -76,7 +76,7 @@
   "toc_entries_in": 0,
   "toc_entries_kept": 0
  },
- "htmlSha": "1c9c53d6689f6c3e8b42cf4e4b2a87313a34dd557c6ef422aca549b6e9aabbdf",
+ "htmlSha": "0404f879be9864c2970e9c640262e6de69409050bb61dc6da84fbb0b3f5628eb",
  "metrics": {
   "bytes": 1131,
   "textLen": 52,
@@ -202,12 +202,5 @@
  "outputHtml": true,
  "phrasesFound": 3,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Hostile",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "epub-hostile.jpg",
  "deterministic": true
 }

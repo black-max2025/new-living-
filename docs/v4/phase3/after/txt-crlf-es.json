@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 568,
- "ms": 13.700000000011642,
+ "ms": 12.799999999988358,
  "thrown": null,
  "book": {
-  "id": "bc945ac4fe7b2",
+  "id": "be27471868dcf",
   "title": "Libro de prueba qxtxtcrlTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,16 +44,16 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 17,
- "heapStartMB": 4.6,
+ "wallMs": 16,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",
  "epubReport": null,
- "htmlSha": "9a5fba1f1793e4891d5090de4d7688b301f8c9c48814a0113e204200b9ed1d27",
+ "htmlSha": "b2a7d32d11fbc7e6d8a1c57e8b895b42866dfc2875c5607311f928251da69cf7",
  "metrics": {
-  "bytes": 6211,
-  "textLen": 1049,
+  "bytes": 6364,
+  "textLen": 1042,
   "textHead": "Libro de prueba qxtxtcrlTITLETXT · 2 sections · ~1 min readStart reading ContentsLibro de prueba qxtxtcrlTITLECapítulo uno qxtxtcrlH1 Libro de prueba qxtxtcrlTI",
   "chapters": 2,
   "chapterIds": [
@@ -178,12 +178,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Libro de prueba qxtxtcrlTITLE",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "txt-crlf-es.jpg",
  "deterministic": true
 }

@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 689,
- "ms": 14.299999999988358,
+ "ms": 12.199999999982538,
  "thrown": null,
  "book": {
-  "id": "be783f354d25a",
+  "id": "bd9fb71478b39",
   "title": "Test Book qxmdenH1",
   "format": "epub",
   "orig": "MD",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 17,
+ "wallMs": 14,
  "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",
  "epubReport": null,
- "htmlSha": "75e2f9331cb1fe8477b9d564d71f192f5a365efc69a54d0525e0f69bed173aa5",
+ "htmlSha": "579413ff208ec95ec36152f0b3b6a3a8a1d43bbe27f0953c36845f917614bb5b",
  "metrics": {
-  "bytes": 6491,
-  "textLen": 1028,
-  "textHead": "Test Book qxmdenH1MD · 2 sections · ~1 min readStart reading ContentsTest Book qxmdenH1Setext heading qxmdenSH Test Book qxmdenH1 Second Section qxmdenH2 Sub he",
+  "bytes": 6619,
+  "textLen": 996,
+  "textHead": "Test Book qxmdenH1MD · 2 sections · ~1 min readStart reading ContentsTest Book qxmdenH1Setext heading qxmdenSH Test Book qxmdenH1Second Section qxmdenH2Sub head",
   "chapters": 2,
   "chapterIds": [
    "ch1",
@@ -180,12 +180,5 @@
  "outputHtml": true,
  "phrasesFound": 23,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book qxmdenH1",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "md-en.jpg",
  "deterministic": true
 }

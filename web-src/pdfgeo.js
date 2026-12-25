@@ -221,5 +221,52 @@
     var st = bodyStats([{ segs: segs, w: w }]);
     return paragraphs(segs, w, h, st.body, st.pitch).filter(function (b) { return /\p{L}{2}/u.test(b.txt); });
   }
-  window.__PDFGEO = { pageLines: pageLines, readingOrder: readingOrder, paragraphs: paragraphs, bodyStats: bodyStats, pageBlocks: pageBlocks, median: median };
+
+  // ---- Phase 3: the same geometry runs in the shared Rust core (li-layout) when it is available; the JS above is the rollback and the browser fallback.
+  var jsOnly = false;
+  function core() {
+    try {
+      if (jsOnly || localStorage.getItem('li-doc-pdf') === 'js' || (window.__liDocOff && window.__liDocOff.pdf)) return null;
+      var c = window.LiCore || (window.parent && window.parent.LiCore);
+      return c && c.available && c.available() && c.doc ? c : null;
+    } catch (e) { return null; }
+  }
+  function call(req) { var c = core(); return c.doc(req).then(function (r) { if (!r || r.ok !== true) throw new Error('doc-core'); return r; }); }
+  function norm(items) {   // PDF.js items → plain numbers for the core (NFKC turns Arabic presentation forms back into letters; rotated stamps are not text lines)
+    var out = [];
+    items.forEach(function (it) {
+      if (typeof it.str !== 'string' || !it.str.length) return;
+      var t = it.transform, fs = Math.hypot(t[0], t[1]) || it.height || 10; if (!isFinite(fs) || fs < 1) fs = it.height || 10;
+      if (Math.abs(t[1]) > Math.abs(t[0]) * 0.5) return;
+      out.push({ s: it.str.normalize('NFKC'), x: t[4], y: t[5], w: it.width || 0, fs: fs });
+    });
+    return out;
+  }
+  function native() { return !!core(); }
+  function linesAsync(items, w, h) {
+    if (!core()) return Promise.resolve(pageLines(items, w, h));
+    return call({ op: 'pdf_lines', pages: [{ w: w, h: h, items: norm(items) }] }).then(function (r) { return r.pages[0].segs; });
+  }
+  function statsAsync(pages) {   // pages: [{segs}] from linesAsync of the same mode
+    if (!core()) return Promise.resolve(bodyStats(pages));
+    return call({ op: 'pdf_stats', pages: pages.map(function (p) { return { segs: p.segs }; }) }).then(function (r) { return { body: r.body, pitch: r.pitch }; });
+  }
+  // picture boxes → reading order (same rule as li-layout::pdf::place_figures)
+  function placeFigs(paras, figs, w) {
+    figs.map(function (f, i) { return { f: f, i: i }; }).sort(function (a, b) { return a.f.t - b.f.t; }).forEach(function (o) {
+      var f = o.f, wide = (f.r - f.l) >= w * 0.6, at = -1;
+      for (var k = 0; k < paras.length; k++) { var p = paras[k]; if (p.fig != null) continue; var ov = Math.max(0, Math.min(p.r, f.r) - Math.max(p.l, f.l)); if (p.t >= f.t - 2 && (wide || ov >= 0.4 * Math.max(1, Math.min(p.r - p.l, f.r - f.l)))) { at = k; break; } }
+      paras.splice(at < 0 ? paras.length : at, 0, { fig: o.i, head: false, li: false, cont: false, txt: '', l: f.l, r: f.r, t: f.t, b: f.b, fs: 0, rtl: false });
+    });
+    return paras;
+  }
+  function parasAsync(pages, st) {   // pages: [{w,h,segs}] → array (per page) of paragraph lists
+    if (!core()) return Promise.resolve(pages.map(function (p) { return placeFigs(paragraphs(p.segs, p.w, p.h, st.body, st.pitch), p.figs || [], p.w); }));
+    return call({ op: 'pdf_paras', body: st.body, pitch: st.pitch, pages: pages.map(function (p) { return { w: p.w, h: p.h, segs: p.segs, figs: p.figs || [] }; }) }).then(function (r) { return r.pages.map(function (p) { return p.paras; }); });
+  }
+  function blocksAsync(items, w, h) {
+    if (!core()) return Promise.resolve(pageBlocks(items, w, h));
+    return call({ op: 'pdf_blocks', w: w, h: h, items: norm(items) }).then(function (r) { return r.blocks; });
+  }
+  window.__PDFGEO = { native: native, forceJs: function (v) { jsOnly = !!v; }, linesAsync: linesAsync, statsAsync: statsAsync, parasAsync: parasAsync, blocksAsync: blocksAsync, pageLines: pageLines, readingOrder: readingOrder, paragraphs: paragraphs, bodyStats: bodyStats, pageBlocks: pageBlocks, median: median };
 })();

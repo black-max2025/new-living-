@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 142592,
- "ms": 297.20000000001164,
+ "ms": 440.3999999999942,
  "thrown": null,
  "book": {
-  "id": "b20bc4fe23d3e",
+  "id": "bc615d16fd21a",
   "title": "about:blank",
   "format": "epub",
   "orig": "PDF",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 307,
- "heapStartMB": 4.6,
- "heapPeakMB": 8.4,
+ "wallMs": 451,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 10.3,
  "errors": [],
- "impl": "js",
+ "impl": "rust-layout+dir",
  "epubReport": null,
- "htmlSha": "eb96022e6a70657a04fe95011ffcef4b3e934e80d4fe1432009ee4958461f37e",
+ "htmlSha": "d670941a285c4dccafb230ab071a7a5cb5af5289c76c573ce157ae450a0995de",
  "metrics": {
-  "bytes": 6593,
-  "textLen": 1409,
-  "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdfmixH1 qxpdfmixHDR running headContentsChapter One qxpdfmixH1 → Chapter One",
+  "bytes": 136941,
+  "textLen": 1391,
+  "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdfmixH1qxpdfmixHDR running headContentsChapter One qxpdfmixH1 →Chapter One qx",
   "chapters": 2,
   "chapterIds": [
    "ch1",
@@ -78,7 +78,7 @@
    "h6": 0,
    "total": 3
   },
-  "p": 14,
+  "p": 15,
   "li": 2,
   "ul": 0,
   "ol": 1,
@@ -91,12 +91,12 @@
   "colspan": 0,
   "rowspan": 0,
   "nestedTables": 0,
-  "img": 0,
-  "imgDataUri": 0,
+  "img": 2,
+  "imgDataUri": 2,
   "imgRemote": 0,
   "imgDataPage": 0,
   "imgOther": 0,
-  "figure": 0,
+  "figure": 2,
   "figcaption": 0,
   "svg": 0,
   "links": {
@@ -132,7 +132,7 @@
   "unsafe": {
    "styleTags": 2,
    "styleAttrs": 0,
-   "classAttrs": 12,
+   "classAttrs": 14,
    "script": 0,
    "onAttrs": 0,
    "iframe": 0,
@@ -160,7 +160,7 @@
   },
   "dir": {
    "ltr": 1,
-   "auto": 19
+   "auto": 20
   },
   "lang": {
    "en": 1
@@ -183,12 +183,5 @@
   3,
   3
  ],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "about:blank",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "pdfmixed.jpg",
  "deterministic": true
 }

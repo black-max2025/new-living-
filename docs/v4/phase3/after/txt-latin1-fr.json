@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 596,
- "ms": 15.89999999999418,
+ "ms": 11.700000000011642,
  "thrown": null,
  "book": {
-  "id": "bf15919c8bf60",
+  "id": "bf16fcc7e721e",
   "title": "Livre de test qxtxtlatTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,16 +44,16 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 18,
- "heapStartMB": 4.6,
+ "wallMs": 14,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",
  "epubReport": null,
- "htmlSha": "3f75ef550dfd0ba9762539fb052c15b7bb8720a6ac4aa5ea477d69816c143d7b",
+ "htmlSha": "86ef29bddf06d342d40a62f46e972ac678b9a781a7e92a8627fc8dd29e9c6e48",
  "metrics": {
-  "bytes": 6280,
-  "textLen": 1108,
+  "bytes": 6433,
+  "textLen": 1101,
   "textHead": "Livre de test qxtxtlatTITLETXT · 2 sections · ~1 min readStart reading ContentsLivre de test qxtxtlatTITLEChapitre premier qxtxtlatH1 Livre de test qxtxtlatTITL",
   "chapters": 2,
   "chapterIds": [
@@ -178,12 +178,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Livre de test qxtxtlatTITLE",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "txt-latin1-fr.jpg",
  "deterministic": true
 }

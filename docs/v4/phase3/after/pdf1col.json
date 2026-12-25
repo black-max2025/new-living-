@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 20816,
- "ms": 293.8999999999651,
+ "ms": 338.79999999998836,
  "thrown": null,
  "book": {
-  "id": "ba11b5e5d36ea",
+  "id": "b59d427c10428",
   "title": "about:blank",
   "format": "epub",
   "orig": "PDF",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 301,
- "heapStartMB": 4.6,
- "heapPeakMB": 7.9,
+ "wallMs": 341,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 8.2,
  "errors": [],
- "impl": "js",
+ "impl": "rust-layout+dir",
  "epubReport": null,
- "htmlSha": "15f9c2576c7a649cc8c5ab2760932cc4d826f051d5f36ec8879684b9b31a29a4",
+ "htmlSha": "949b440781ab5f041d5903aa7ed20c41df0464336224c22371f483f02cad30ff",
  "metrics": {
-  "bytes": 7618,
-  "textLen": 2258,
-  "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1Chapter One qxpdf1coH1 qxpdf1coHDR running headContentsChapter One qxpdf1coH1 → Chapter One",
+  "bytes": 7752,
+  "textLen": 2232,
+  "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1Chapter One qxpdf1coH1qxpdf1coHDR running headContentsChapter One qxpdf1coH1 →Chapter One qx",
   "chapters": 2,
   "chapterIds": [
    "ch1",
@@ -183,12 +183,5 @@
   2,
   2
  ],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "about:blank",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "pdf1col.jpg",
  "deterministic": true
 }

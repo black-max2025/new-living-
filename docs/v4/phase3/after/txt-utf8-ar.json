@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 793,
- "ms": 13,
+ "ms": 23.39999999999418,
  "thrown": null,
  "book": {
-  "id": "b59ec9869bd24",
+  "id": "b1c9c5c5fe2e2",
   "title": "كتاب الاختبار qxtxtutfTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,16 +44,16 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 18,
+ "wallMs": 32,
  "heapStartMB": 4.7,
- "heapPeakMB": null,
+ "heapPeakMB": 4.8,
  "errors": [],
  "impl": "native",
  "epubReport": null,
- "htmlSha": "537cb5ad19dbf55130916ada142e535509aef17e9a23c041e388f5a678bd2923",
+ "htmlSha": "babf6101a6a6f691d1b63bf98737a0a04e997ce63033c04b6435e078db4f9723",
  "metrics": {
-  "bytes": 6910,
-  "textLen": 1088,
+  "bytes": 7063,
+  "textLen": 1081,
   "textHead": "كتاب الاختبار qxtxtutfTITLETXT · ٣ أقسام · نحو ١ دقيقة قراءةابدأ القراءة المحتوياتكتاب الاختبار qxtxtutfTITLEالفصل الأول qxtxtutfH1القسم الثاني qxtxtutfH2 كتاب ",
   "chapters": 3,
   "chapterIds": [
@@ -181,12 +181,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "كتاب الاختبار qxtxtutfTITLE",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "txt-utf8-ar.jpg",
  "deterministic": true
 }

@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1445,
- "ms": 31.899999999965075,
+ "ms": 26.10000000000582,
  "thrown": null,
  "book": {
-  "id": "b792d8e280e33",
+  "id": "b9329396002fc",
   "title": "Test Book mobi-en",
   "format": "epub",
   "orig": "MOBI",
@@ -44,9 +44,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 34,
+ "wallMs": 28,
  "heapStartMB": 4.7,
- "heapPeakMB": 5.2,
+ "heapPeakMB": 5.1,
  "errors": [],
  "impl": "js",
  "epubReport": null,
@@ -177,12 +177,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Test Book mobi-en",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "mobi6-en.jpg",
  "deterministic": true
 }

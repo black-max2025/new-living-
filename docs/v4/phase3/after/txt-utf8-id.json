@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 550,
- "ms": 14.700000000011642,
+ "ms": 14.299999999988358,
  "thrown": null,
  "book": {
-  "id": "b2378c6018985",
+  "id": "be30d80b9e9d2",
   "title": "Buku uji qxtxtutfTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,16 +44,16 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 21,
- "heapStartMB": 4.6,
+ "wallMs": 16,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",
  "epubReport": null,
- "htmlSha": "373a2ee12993fc1c4ace4f506d6fc31bf8618fae5926d5ac8dc327528e5216e9",
+ "htmlSha": "06fe9e5e4ff60d074dcdbedbc8efe851065bf34f2b48a567f2dfa987dcd3eac5",
  "metrics": {
-  "bytes": 6455,
-  "textLen": 1109,
+  "bytes": 6608,
+  "textLen": 1102,
   "textHead": "Buku uji qxtxtutfTITLETXT · 3 sections · ~1 min readStart reading ContentsBuku uji qxtxtutfTITLEBab satu qxtxtutfH1Bagian kedua qxtxtutfH2 Buku uji qxtxtutfTITL",
   "chapters": 3,
   "chapterIds": [
@@ -181,12 +181,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "Buku uji qxtxtutfTITLE",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "txt-utf8-id.jpg",
  "deterministic": true
 }

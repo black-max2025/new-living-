@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 43405,
- "ms": 352.20000000001164,
+ "ms": 357.1000000000058,
  "thrown": null,
  "book": {
-  "id": "b560ba19001f1",
+  "id": "b7b4bf53d329c",
   "title": "about:blank",
   "format": "epub",
   "orig": "PDF",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 359,
- "heapStartMB": 4.6,
- "heapPeakMB": 9.4,
+ "wallMs": 362,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 10.3,
  "errors": [],
- "impl": "js",
+ "impl": "rust-layout+dir",
  "epubReport": null,
- "htmlSha": "2b1703d55daec19568749710b2143ae7499d06422a8d4acf5d14b79f8ea6fa6d",
+ "htmlSha": "2b306a670341ea3604c35288f0d02552e05d30d974928c551306c1b69a2ca80a",
  "metrics": {
-  "bytes": 9484,
-  "textLen": 2570,
-  "textHead": "about:blankPDF · ٢ أقسام · نحو ٢ دقيقة قراءةابدأ القراءة المحتوياتالقسم ١الفصل الأول qxpdf3coH1 qxpdf3coHDR running headالمحتوياتالفصل الأول qxpdf3coH1 ← الفصل ",
+  "bytes": 9617,
+  "textLen": 2543,
+  "textHead": "about:blankPDF · ٢ أقسام · نحو ٢ دقيقة قراءةابدأ القراءةالمحتوياتالقسم ١الفصل الأول qxpdf3coH1qxpdf3coHDR running headالمحتوياتالفصل الأول qxpdf3coH1 ←الفصل الأ",
   "chapters": 2,
   "chapterIds": [
    "ch1",
@@ -183,12 +183,5 @@
   1,
   1
  ],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "about:blank",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "pdf3colar.jpg",
  "deterministic": true
 }

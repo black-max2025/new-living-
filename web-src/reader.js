@@ -125,4 +125,43 @@
     else if (d.liCmd === 'find' && d.q) { try { window.find(d.q, false, !!d.back, true, false, false, false); } catch (x) {} }
   });
   P({ type: 'ready' });
+
+  // ---- comics (CBZ): one page at a time, direction-aware (manga = right-to-left) ----
+  // A comic is a body made only of page images. Direction comes from <meta name="li-reading-direction"> or dir="rtl" (ComicInfo Manga=YesAndRightToLeft).
+  // Only the current page (and the next one) is decoded; position is kept per book in the book's own storage.
+  (function comic() {
+    if (TPL) return;
+    function init() {
+      var b = document.body; if (!b) return; var imgs = [].slice.call(b.children).filter(function (e) { return e.tagName === 'IMG'; });
+      if (!imgs.length || imgs.length !== b.children.length || document.querySelector('meta[name="li-comic"]') === null && b.textContent.trim()) return;
+      var m = document.querySelector('meta[name="li-reading-direction"]'), rtl = !!(m && /rtl/i.test(m.content)) || /rtl/i.test(document.documentElement.dir || '') || /rtl/i.test(b.getAttribute('dir') || '');
+      var st = document.createElement('style'); st.id = 'li-comic-css';
+      st.textContent = 'html,body{height:100%;overflow:hidden!important;margin:0;background:#111}img.li-cpg{display:none!important}img.li-cpg.on{display:block!important;position:fixed;inset:0;width:100vw;height:100vh;max-width:none;object-fit:contain;margin:0}';
+      document.head.appendChild(st);
+      imgs.forEach(function (i) { i.classList.add('li-cpg'); i.setAttribute('loading', 'eager'); });
+      var n = imgs.length, cur = 0, K = 'li-comic-pg';
+      try { var v = parseInt(localStorage.getItem(K), 10); if (v >= 0 && v < n) cur = v; } catch (e) {}
+      var api = window.__liComic = { on: true, rtl: rtl, count: n, get page() { return cur; }, go: go, next: function () { go(cur + 1); }, prev: function () { go(cur - 1); }, shown: function () { return imgs.filter(function (i) { return i.classList.contains('on'); }).length; } };
+      function go(i) {
+        i = Math.max(0, Math.min(n - 1, i | 0)); imgs.forEach(function (im, k) { im.classList.toggle('on', k === i); if (k !== i && k !== i + 1) { /* far pages stay undecoded: display:none */ } });
+        cur = i; try { localStorage.setItem(K, String(i)); } catch (e) {}
+        var nx = imgs[i + 1]; if (nx && !nx.complete) { var pre = new Image(); pre.src = nx.src; }
+        var pc = n > 1 ? i / (n - 1) * 100 : 100; P({ type: 'progress', pct: Math.round(pc), exact: pc });
+      }
+      // RTL: the next page is to the LEFT (arrow left / tap left / swipe right); LTR is the opposite.
+      var fwd = function (dx) { return rtl ? dx < 0 : dx > 0; };
+      addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey) return; var k = e.key, d = 0;
+        if (k === 'ArrowLeft') d = rtl ? 1 : -1; else if (k === 'ArrowRight') d = rtl ? -1 : 1; else if (k === 'PageDown' || k === ' ' || k === 'ArrowDown') d = 1; else if (k === 'PageUp' || k === 'ArrowUp') d = -1; else if (k === 'Home') { go(0); e.preventDefault(); return; } else if (k === 'End') { go(n - 1); e.preventDefault(); return; } else return;
+        go(cur + d); e.preventDefault();
+      });
+      var tx = null, ty = 0;
+      addEventListener('touchstart', function (e) { var t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+      addEventListener('touchend', function (e) { if (tx === null) return; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx > 0 ? (rtl ? 1 : -1) : (rtl ? -1 : 1))); }, { passive: true });
+      addEventListener('click', function (e) { var x = e.clientX / innerWidth; if (x < 0.33) go(cur + (rtl ? 1 : -1)); else if (x > 0.67) go(cur + (rtl ? -1 : 1)); });
+      addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) < 20) return; go(cur + (e.deltaY > 0 ? 1 : -1)); e.preventDefault(); }, { passive: false });
+      go(cur);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  })();
 })();

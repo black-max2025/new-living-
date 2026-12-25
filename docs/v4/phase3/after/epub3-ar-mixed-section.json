@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 4703,
- "ms": 64.60000000000582,
+ "ms": 28.10000000000582,
  "thrown": null,
  "book": {
-  "id": "be4fde8abb938",
+  "id": "b7280e7facd9a",
   "title": "كتاب الاختبار epub3-ar",
   "format": "epub",
   "keys": [
@@ -42,9 +42,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 73,
- "heapStartMB": 4.2,
- "heapPeakMB": 5.6,
+ "wallMs": 31,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 5.8,
  "errors": [],
  "impl": "native",
  "epubReport": {
@@ -64,7 +64,7 @@
   "toc_entries_in": 4,
   "toc_entries_kept": 4
  },
- "htmlSha": "5e04d2f9ce48095d99d62a2fcd26a437d63fc144f51811eaa9cb99b40fd05816",
+ "htmlSha": "142872630543f59b30b2a061c4eda026fc73e178abfb205a41d0c68e973b2ca2",
  "metrics": {
   "bytes": 4560,
   "textLen": 838,
@@ -202,12 +202,5 @@
  "outputHtml": true,
  "phrasesFound": 18,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "كتاب الاختبار epub3-ar",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "epub3-ar-mixed-section.jpg",
  "deterministic": true
 }

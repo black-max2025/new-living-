@@ -77,3 +77,11 @@ Added for Phase 3 so that formatting of every supported format can be kept. **No
 4. Direction and language stay per element and per run (existing rule).
 5. `ext` lets old readers know which parts they do not understand; `x-*` data is never interpreted by the core, only carried.
 6. Compatibility test: every DIR v1 document written before the extensions must validate and render identically after.
+
+## Phase 3 implementation notes (`rust/crates/li-document/src/dir.rs`)
+
+Implemented as typed serde structs. Additions beyond the table above, all optional and backward compatible:
+- Element types `container`, `quote`, `code`, `break` and `cell` (table cells are child elements with `cell{row,col,rowspan,colspan,header}`).
+- `tag` (original HTML tag, so rendering back is lossless) and a nested inline `runs` tree (`{text, tag, a, runs}`) for emphasis, links, ruby, etc.; `attrs` keep `id`, `class`, `dir`, `lang`, filtered `style`, `href`, image reference and `alt`.
+- Document level: `chapters[{id,title,level,from,to,src,wrapper}]`, `toc`, `css`, `assets`, `x` (`x-epub`, `x-docx`, ... format reports), `pages` for paged sources.
+- Op `dir_from_html`: JS adapters (DOCX, FB2, CBZ, PDF) send their page body; the core builds the DIR, renders it back and returns `check{text_equal, stable, ok}`; the caller adopts the rendered HTML only when `ok`.

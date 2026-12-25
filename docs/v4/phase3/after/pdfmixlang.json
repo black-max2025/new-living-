@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 42454,
- "ms": 313.8999999999651,
+ "ms": 328.70000000001164,
  "thrown": null,
  "book": {
-  "id": "b10bfb73897b2",
+  "id": "bb9d5c23769a0",
   "title": "about:blank",
   "format": "epub",
   "orig": "PDF",
@@ -44,17 +44,17 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 319,
- "heapStartMB": 4.6,
- "heapPeakMB": 8.4,
+ "wallMs": 333,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 8.7,
  "errors": [],
- "impl": "js",
+ "impl": "rust-layout+dir",
  "epubReport": null,
- "htmlSha": "1f74c9242f3ef38233026902d975562aba922df95b879b8a8e5a97a034d79a9e",
+ "htmlSha": "6d4b8fd5738f619f2cb139b342ed2c0e16ee297fc7258bfeb02abcf624c7c547",
  "metrics": {
-  "bytes": 6173,
-  "textLen": 923,
-  "textHead": "about:blankPDF · 2 sections · ~1 min readStart reading ContentsPart 1الفصل الأول qxpdfmixH1 qxpdfmixHDR running headContentsالفصل الأول qxpdfmixH1 → الفصل الأول",
+  "bytes": 6324,
+  "textLen": 914,
+  "textHead": "about:blankPDF · 2 sections · ~1 min readStart readingContentsPart 1الفصل الأول qxpdfmixH1qxpdfmixHDR running headContentsالفصل الأول qxpdfmixH1 →الفصل الأول qx",
   "chapters": 2,
   "chapterIds": [
    "ch1",
@@ -183,12 +183,5 @@
   1,
   1
  ],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "about:blank",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "pdfmixlang.jpg",
  "deterministic": true
 }

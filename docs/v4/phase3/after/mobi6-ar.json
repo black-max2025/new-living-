@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1620,
- "ms": 35.09999999997672,
+ "ms": 28.099999999976717,
  "thrown": null,
  "book": {
-  "id": "b4e9370b30db2",
+  "id": "b319d608a3acb",
   "title": "كتاب الاختبار mobi-ar",
   "format": "epub",
   "orig": "MOBI",
@@ -44,9 +44,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 40,
- "heapStartMB": 4.7,
- "heapPeakMB": 5,
+ "wallMs": 30,
+ "heapStartMB": 4.8,
+ "heapPeakMB": 5.1,
  "errors": [],
  "impl": "js",
  "epubReport": null,
@@ -177,12 +177,5 @@
  "outputHtml": true,
  "phrasesFound": 10,
  "phrasesMissing": [],
- "readingReport": null,
- "scriptsRanInFrame": {
-  "ran": false,
-  "title": "كتاب الاختبار mobi-ar",
-  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
- },
- "screenshot": "mobi6-ar.jpg",
  "deterministic": true
 }

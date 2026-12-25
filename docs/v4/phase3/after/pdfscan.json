@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 124170,
- "ms": 188.10000000003492,
+ "ms": 270.3999999999942,
  "thrown": null,
  "book": {
-  "id": "b7b54745aefa9",
+  "id": "b6e192a49e050",
   "title": "pdfscan",
   "format": "pdf",
   "keys": [
@@ -42,9 +42,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 196,
- "heapStartMB": 4.8,
- "heapPeakMB": 7.5,
+ "wallMs": 278,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 7.6,
  "errors": [],
  "impl": "js",
  "epubReport": null,

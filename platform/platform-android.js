@@ -63,6 +63,17 @@
     try { if (window.__liDocOff && window.__liDocOff[fmt]) return false; if (localStorage.getItem('li-doc-' + fmt) === 'js') return false; } catch (e) {}
     return !!(window.LiCore && window.LiCore.available && window.LiCore.available() && window.LiCore.doc);
   }
+  // DIR pass for adapters that build their page in JS (DOCX, FB2, CBZ, PDF): the Document Core turns the page body into a DIR document and renders it back.
+  // The core's own check (same text, stable second pass) decides whether its HTML replaces the adapter's; a failure keeps the adapter's HTML.
+  function dirPass(r, orig) {
+    var fmt = { DOCX: 'docx', FB2: 'fb2', CBZ: 'cbz', PDF: 'pdf' }[orig];
+    if (!fmt || !docOn('dir') || !window.LiCore || !window.LiCore.doc) return Promise.resolve(r);
+    return docCall({ op: 'dir_from_html', html: r.html, format: fmt }).then(function (o) {
+      try { window.__liLastDir = { format: fmt, ok: !!(o.check && o.check.ok), elements: o.elements, check: o.check }; } catch (e) {}
+      if (o.check && o.check.ok) { r.html = o.html; r.impl = (r.impl || 'js') + '+dir'; }
+      return r;
+    }).catch(function (e) { try { console.warn('DIR pass (' + fmt + ') failed, keeping the adapter HTML:', e && e.message); } catch (x) {} return r; });
+  }
   function docCall(req) { return window.LiCore.doc(req).then(function (r) { if (!r || r.ok !== true) throw new Error('doc-core'); return r; }); }
   window.__liZipGuard = function (z) { return zipGuard(z); };
   var ZIP_LIMITS = { entries: 12000, text: 16e6, entry: 64e6, total: 400e6, ratio: 250 };
@@ -226,7 +237,7 @@
       var finish = function (cv) { var p = cv ? (b.cover = 'cover.' + cv.ext, fSet(id + '/' + b.cover, cv.blob).then(function () { setCoverURL(b, cv.blob); })) : Promise.resolve(); return p.then(function () { lib.books.push(b); return { book: b }; }); };
       if (/^html?$/.test(ext)) { var html = new TextDecoder('utf-8').decode(buf), m = meta(html, file.name); Object.assign(b, { title: m.title, author: m.author, tpl: /id=["']li-orig-data["']|id=["']toc-list["']/.test(html), words: wordCount(html) }); return fSet(id + '/index.html', new Blob([buf], { type: 'text/html' })).then(function () { return finish(coverFromHtml(html)); }); }
       if (ext === 'epub') return epubToHtml(buf).then(function (r) { try { window.__liLastImpl = r.impl || 'js'; } catch (e) {} Object.assign(b, { format: 'epub', title: r.title, author: r.author, words: wordCount(r.html) }); return fSet(id + '/index.html', new Blob([r.html], { type: 'text/html' })).then(function () { return finish(r.cover); }); }).catch(function () { return { err: M('تعذر استيراد الملف: ', 'Could not import the file: ') + file.name }; });
-      var F = window.__FMT, fin = function (r, orig) { try { window.__liLastImpl = r.impl || 'js'; } catch (e) {} Object.assign(b, { format: 'epub', orig: orig, title: r.title || base, author: r.author || '', words: orig === 'CBZ' ? 0 : wordCount(r.html) }); return fSet(id + '/index.html', new Blob([r.html], { type: 'text/html' })).then(function () { return finish(r.cover); }); };
+      var F = window.__FMT, fin = function (r, orig) { return dirPass(r, orig).then(function (r) { return fin0(r, orig); }); }, fin0 = function (r, orig) { try { window.__liLastImpl = r.impl || 'js'; } catch (e) {} Object.assign(b, { format: 'epub', orig: orig, title: r.title || base, author: r.author || '', words: orig === 'CBZ' ? 0 : wordCount(r.html) }); return fSet(id + '/index.html', new Blob([r.html], { type: 'text/html' })).then(function () { return finish(r.cover); }); };
       var bad = function (e) { return { err: (e && e.message === 'drm' ? M('ملف محمي (DRM): ', 'Protected file (DRM): ') : M('تعذر استيراد الملف: ', 'Could not import the file: ')) + file.name }; };
       var setTr = function (o) { if (o && o.tr) { try { localStorage.setItem(ext === 'pdf' && o.mode !== 'html' ? 'li-pdf-tr:' + id : 'li:' + id + ':li-tr-target:' + id, o.tr); /* same key the book page reads (its storage is prefixed per book) */ } catch (e) {} } };
       var askOpts = function () { if (forced) return Promise.resolve(forced); return window.__liImportOpts ? window.__liImportOpts(file.name, ext).catch(function () { return { mode: ext === 'pdf' ? 'pdf' : 'html', tr: '' }; }) : Promise.resolve({ mode: ext === 'pdf' ? 'pdf' : 'html', tr: '' }); };
@@ -1163,6 +1174,10 @@
     function label() { if (busy > 0) btn.textContent = '…'; else btn.innerHTML = IC.tr; }
     // ---- extract text blocks of one page
     function blocksOf(items, vp) {
+      var G = window.__PDFGEO; if (G && G.blocksAsync) return G.blocksAsync(items, vp.width, vp.height).then(function (bl) { return bl.map(function (b) { return { text: b.txt, l: b.l, r: b.r, t: b.t, b: b.b, fs: b.fs, rtl: b.rtl }; }); }).catch(function () { return blocksOfJs(items, vp); });
+      return blocksOfJs(items, vp);
+    }
+    function blocksOfJs(items, vp) {
       var G = window.__PDFGEO; if (G) { try { return G.pageBlocks(items, vp.width, vp.height).map(function (b) { return { text: b.txt, l: b.l, r: b.r, t: b.t, b: b.b, fs: b.fs, rtl: b.rtl }; }); } catch (e) {} }
       var its = items.filter(function (i) { return i.str && i.str.trim(); }).map(function (i) { var fs = Math.hypot(i.transform[0], i.transform[1]) || i.height || 10; return { s: i.str, x: i.transform[4], y: vp.height - i.transform[5], w: i.width || 0, fs: fs }; });
       its.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
@@ -1409,9 +1424,9 @@
         var pg = r[0], ar = r[1], G = window.__PDFGEO;
         return pg.getTextContent().then(function (tc) {
           delete window.__liPrio[n]; var vp = pg.getViewport({ scale: 1 }), out = '';
-          if (G) { try { out = G.pageBlocks(tc.items, vp.width, vp.height).map(function (b) { return fixPara(b.txt, ar); }).join('. ').replace(/\s+/g, ' ').trim(); } catch (e) { out = ''; } }
-          if (!out) out = ptextLines(tc, ar).replace(/\s+/g, ' ').trim();
-          return out;
+          var fin = function () { if (!out) out = ptextLines(tc, ar).replace(/\s+/g, ' ').trim(); return out; };
+          if (G && G.blocksAsync) return G.blocksAsync(tc.items, vp.width, vp.height).then(function (bl) { out = bl.map(function (b) { return fixPara(b.txt, ar); }).join('. ').replace(/\s+/g, ' ').trim(); return fin(); }).catch(function () { try { out = G.pageBlocks(tc.items, vp.width, vp.height).map(function (b) { return fixPara(b.txt, ar); }).join('. ').replace(/\s+/g, ' ').trim(); } catch (e) { out = ''; } return fin(); });
+          return fin();
         });
       });
     }
