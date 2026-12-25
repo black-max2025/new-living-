@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 793,
- "ms": 23.39999999999418,
+ "ms": 41.19999999998254,
  "thrown": null,
  "book": {
-  "id": "b1c9c5c5fe2e2",
+  "id": "bc20200db630c",
   "title": "كتاب الاختبار qxtxtutfTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,7 +44,7 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 32,
+ "wallMs": 49,
  "heapStartMB": 4.7,
  "heapPeakMB": 4.8,
  "errors": [],

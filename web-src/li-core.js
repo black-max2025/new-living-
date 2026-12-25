@@ -2,7 +2,7 @@
    Nothing in the app depends on it yet; without the native library every call rejects and the app behaves as before. */
 (function () {
   'use strict';
-  var seq = 0;
+  var seq = 0, LIMIT = 256 * 1000, SAFE_MAX = 12 * 1000 * 1000;
   function plugin() {
     var c = window.Capacitor;
     return c && c.Plugins && c.isNativePlatform && c.isNativePlatform() ? c.Plugins.LiCore : null;
@@ -15,7 +15,7 @@
     return Promise.reject(new Error('Rust core not available'));
   }
   window.LiCore = {
-    apiVersion: 1,
+    apiVersion: 1, limit: LIMIT, safeMax: SAFE_MAX,
     available: function () { return !!(desk() || plugin()); },
     info: function () { return call('info'); },
     ortProbe: function () { return call('ortProbe'); },
@@ -24,9 +24,12 @@
       var json = JSON.stringify(req);
       if (desk() && desk().doc) return desk().doc(json).then(function (s) { return JSON.parse(s); });
       var p = plugin();
-      // Measured on the API 34 emulator (CI): 16 MB of text crosses the Capacitor bridge, 32 MB runs the Java heap out of memory.
-      // Above ~12M characters the request is refused here, so the caller uses its JS converter instead of risking the app.
-      if (p && p.docProcess && json.length > 12 * 1000 * 1000) return Promise.reject(new Error('doc-too-large'));
+      // Capacitor bridge limits, measured on the API 34 emulator in CI (docs/v4/09-phase3-report.md, gap 6): a text request of 0.5M-8M characters took 5-22 s
+      // and 16M characters ran the Java heap out of memory. Requests above LIMIT are refused here ('doc-too-large') and every caller then uses its own JS
+      // converter, which keeps reading speed. The reading-mode sanitizer is the exception because refusing it would mean showing unsanitized HTML: it keeps
+      // the hard memory cap only (SAFE_MAX), and its caller shows a notice instead of the raw file above that.
+      var big = json.length > (req && req.op === 'html_sanitize' ? SAFE_MAX : LIMIT);
+      if (p && p.docProcess && big) return Promise.reject(new Error('doc-too-large'));
       if (p && p.docProcess) return p.docProcess({ json: json }).then(function (r) { return JSON.parse(r.json); });
       return Promise.reject(new Error('Rust core not available'));
     },

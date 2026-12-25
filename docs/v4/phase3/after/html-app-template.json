@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 339,
- "ms": 7.399999999994179,
+ "ms": 10.89999999999418,
  "thrown": null,
  "book": {
-  "id": "bd2ab3201e5b2",
+  "id": "b2e1544ef4d5d",
   "title": "Template qxtpl0",
   "format": "html",
   "keys": [
@@ -43,7 +43,7 @@
   "Added 1 book"
  ],
  "wallMs": 14,
- "heapStartMB": 4.7,
+ "heapStartMB": 4.8,
  "heapPeakMB": null,
  "errors": [],
  "impl": "js",

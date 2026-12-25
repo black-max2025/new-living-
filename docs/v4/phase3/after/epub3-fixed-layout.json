@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 3083,
- "ms": 33.20000000001164,
+ "ms": 26.800000000017462,
  "thrown": null,
  "book": {
-  "id": "b95f52ee7e4c2",
+  "id": "b35abc80dda76",
   "title": "Test Book epubfx",
   "format": "epub",
   "keys": [
@@ -42,9 +42,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 46,
+ "wallMs": 29,
  "heapStartMB": 4.7,
- "heapPeakMB": 5.6,
+ "heapPeakMB": 5.5,
  "errors": [],
  "impl": "native",
  "epubReport": {

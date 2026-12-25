@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1484,
- "ms": 8.299999999988358,
+ "ms": 7.5,
  "thrown": null,
  "book": {
-  "id": "b616500340798",
+  "id": "bfa92e6eee29c",
   "title": "Test Book html-hostile",
   "format": "html",
   "keys": [
@@ -42,7 +42,7 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 13,
+ "wallMs": 10,
  "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],

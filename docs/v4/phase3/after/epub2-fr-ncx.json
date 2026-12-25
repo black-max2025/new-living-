@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 4596,
- "ms": 25.10000000000582,
+ "ms": 29.5,
  "thrown": null,
  "book": {
-  "id": "b20333c52ab89",
+  "id": "b1822a64994a2",
   "title": "Livre de test epub2-fr",
   "format": "epub",
   "keys": [
@@ -42,7 +42,7 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 27,
+ "wallMs": 32,
  "heapStartMB": 4.7,
  "heapPeakMB": 5.6,
  "errors": [],

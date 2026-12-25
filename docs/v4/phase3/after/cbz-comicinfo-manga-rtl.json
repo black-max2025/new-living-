@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 5015,
- "ms": 20.79999999998836,
+ "ms": 31,
  "thrown": null,
  "book": {
-  "id": "b79a72bd80060",
+  "id": "b65de306c9c62",
   "title": "Manga Test",
   "format": "epub",
   "orig": "CBZ",
@@ -44,7 +44,7 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 24,
+ "wallMs": 34,
  "heapStartMB": 4.8,
  "heapPeakMB": 5,
  "errors": [],

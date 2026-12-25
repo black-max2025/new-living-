@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 4712,
- "ms": 15.60000000000582,
+ "ms": 25.10000000000582,
  "thrown": null,
  "book": {
-  "id": "bd095cd47c5ed",
+  "id": "b49dcd407b9d7",
   "title": "كتاب الاختبار fb2-ar",
   "format": "epub",
   "orig": "FB2",
@@ -44,9 +44,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 18,
+ "wallMs": 29,
  "heapStartMB": 4.7,
- "heapPeakMB": null,
+ "heapPeakMB": 4.9,
  "errors": [],
  "impl": "js+dir",
  "epubReport": null,

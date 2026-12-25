@@ -66,9 +66,12 @@
   // DIR pass for adapters that build their page in JS (DOCX, FB2, CBZ, PDF): the Document Core turns the page body into a DIR document and renders it back.
   // The core's own check (same text, stable second pass) decides whether its HTML replaces the adapter's; a failure keeps the adapter's HTML.
   function dirPass(r, orig) {
-    var fmt = { DOCX: 'docx', FB2: 'fb2', CBZ: 'cbz', PDF: 'pdf' }[orig];
+    var fmt = { DOCX: 'docx', FB2: 'fb2', CBZ: 'cbz', PDF: 'pdf', MOBI: 'mobi' }[orig];   // AZW3/KF8 deliberately not listed: untested, no sample
     if (!fmt || !docOn('dir') || !window.LiCore || !window.LiCore.doc) return Promise.resolve(r);
-    return docCall({ op: 'dir_from_html', html: r.html, format: fmt }).then(function (o) {
+    // Embedded pictures are data: URLs. They never cross the bridge: the page goes out with short placeholders and the originals are put back afterwards.
+    var keep = [], slim = r.html.replace(/(src|href)="(data:[^"]*)"/g, function (m, a, u) { keep.push(u); return a + '="li-data:' + (keep.length - 1) + '"'; });
+    return docCall({ op: 'dir_from_html', html: slim, format: fmt }).then(function (o) {
+      if (o.check && o.check.ok) { o.html = o.html.replace(/li-data:(\d+)/g, function (m, i) { return keep[+i] != null ? keep[+i] : m; }); if (/li-data:\d/.test(o.html)) o.check.ok = false; }
       try { window.__liLastDir = { format: fmt, ok: !!(o.check && o.check.ok), elements: o.elements, check: o.check }; } catch (e) {}
       if (o.check && o.check.ok) { r.html = o.html; r.impl = (r.impl || 'js') + '+dir'; }
       return r;
@@ -1620,7 +1623,7 @@
       var attrs = (r.lang ? ' lang="' + esc(r.lang) + '"' : '') + (/^(rtl|ltr)$/i.test(r.dir || '') ? ' dir="' + r.dir.toLowerCase() + '"' : '');
       try { window.__liLastReading = r.report; } catch (e) {}
       return '<!DOCTYPE html><html' + attrs + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(r.title || b.title) + '</title><style>' + (r.css || '') + '</style></head><body class="li-pub">' + r.html + '</body></html>';
-    }, function (e) { try { console.warn('Document Core (reading mode) failed, showing the stored file:', e && e.message); } catch (x) {} return h; });
+    }, function (e) { if (e && /doc-too-large/.test(String(e.message))) return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:sans-serif;padding:2em"><p dir="auto">This HTML file is too large to be shown safely in reading mode (over 12 million characters).</p></body></html>'; try { console.warn('Document Core (reading mode) failed, showing the stored file:', e && e.message); } catch (x) {} return h; });
   }
   function frameSrc(b) {
     revokeLive(); var lang = (lib.settings.lang || 'ar') === 'ar' ? 'ar' : 'en';

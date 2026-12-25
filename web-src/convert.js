@@ -710,7 +710,7 @@
             return pg.getTextContent().then(function (tc) {
               return Promise.all([G.linesAsync(tc.items, vp.width, vp.height), figBoxes(lib, pg, vp)]).then(function (rr) { var segs = rr[0], figs = rr[1];
               var pc = 0; segs.forEach(function (s) { pc += s.chars; }); chars += pc;
-              pages.push({ i: i, w: vp.width, h: vp.height, segs: segs, chars: pc, figs: figs }); if (onProgress && !opts.ocr) onProgress(Math.round(i / n * 90));
+              pages.push({ i: i, w: vp.width, h: vp.height, segs: segs, chars: pc, figs: figs, figCut: figs.cut || 0 }); if (onProgress && !opts.ocr) onProgress(Math.round(i / n * 90));
               pg.cleanup(); return step(i + 1); });
             });
           });
@@ -775,18 +775,32 @@
   }
 
   // ---- figures in digital PDFs: boxes of the raster pictures (operator list), later cropped from a render of the page
-  var figCtx = null;
+  var figCtx = null, BOOK_PDFREF = 'Page';
   function figBoxes(lib, pg, vp) {
     var OPS = lib.OPS; if (!OPS || !pg.getOperatorList) return Promise.resolve([]);
     return pg.getOperatorList().then(function (ol) {
       var mul = function (m1, m2) { return [m1[0] * m2[0] + m1[2] * m2[1], m1[1] * m2[0] + m1[3] * m2[1], m1[0] * m2[2] + m1[2] * m2[3], m1[1] * m2[2] + m1[3] * m2[3], m1[0] * m2[4] + m1[2] * m2[5] + m1[4], m1[1] * m2[4] + m1[3] * m2[5] + m1[5]]; };
-      var ctm = vp.transform.slice(), st = [], out = [], area = vp.width * vp.height;
+      var ctm = vp.transform.slice(), st = [], out = [], area = vp.width * vp.height, shapes = [], pend = null;
+      // path geometry (pdf.js 3.x: constructPath args = [pathOps, coords]); a vector drawing is the union of its painted shapes
+      var CN = {}; CN[OPS.moveTo] = 2; CN[OPS.lineTo] = 2; CN[OPS.curveTo] = 6; CN[OPS.curveTo2] = 4; CN[OPS.curveTo3] = 4; CN[OPS.rectangle] = 4; CN[OPS.closePath] = 0;
+      var paintOps = {}; [OPS.stroke, OPS.closeStroke, OPS.fill, OPS.eoFill, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke].forEach(function (k) { if (k != null) paintOps[k] = 1; });
       var img = {}; img[OPS.paintImageXObject] = 1; img[OPS.paintJpegXObject] = 1; img[OPS.paintInlineImageXObject] = 1; img[OPS.paintImageXObject + 0] = 1;
       for (var i = 0; i < ol.fnArray.length; i++) {
         var f = ol.fnArray[i], a = ol.argsArray[i];
         if (f === OPS.save) st.push(ctm.slice());
         else if (f === OPS.restore) { if (st.length) ctm = st.pop(); }
         else if (f === OPS.transform) ctm = mul(ctm, a);
+        else if (f === OPS.constructPath) {
+          var po = a[0], pc = a[1], k = 0, xs0 = [], ys0 = [];
+          for (var q = 0; q < po.length; q++) { var cn = CN[po[q]]; if (cn == null) { xs0 = []; break; } if (po[q] === OPS.rectangle) { xs0.push(pc[k], pc[k] + pc[k + 2]); ys0.push(pc[k + 1], pc[k + 1] + pc[k + 3]); } else for (var z = 0; z < cn; z += 2) { xs0.push(pc[k + z]); ys0.push(pc[k + z + 1]); } k += cn; }
+          if (xs0.length) {
+            var px = [], py = [], bx = [Math.min.apply(null, xs0), Math.max.apply(null, xs0)], by = [Math.min.apply(null, ys0), Math.max.apply(null, ys0)];
+            [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(function (c) { var X = bx[c[0]], Y = by[c[1]]; px.push(ctm[0] * X + ctm[2] * Y + ctm[4]); py.push(ctm[1] * X + ctm[3] * Y + ctm[5]); });
+            pend = { l: Math.min.apply(null, px), r: Math.max.apply(null, px), t: Math.min.apply(null, py), b: Math.max.apply(null, py) };
+          } else pend = null;
+        }
+        else if (paintOps[f]) { if (pend) shapes.push(pend); pend = null; }
+        else if (f === OPS.endPath) pend = null;
         else if (f === OPS.paintFormXObjectBegin) { st.push(ctm.slice()); if (a && a[0]) ctm = mul(ctm, a[0]); }
         else if (f === OPS.paintFormXObjectEnd) { if (st.length) ctm = st.pop(); }
         else if (img[f]) {
@@ -798,36 +812,64 @@
           out.push({ l: l, r: r, t: t, b: b });
         }
       }
-      return out.slice(0, 40);
+      // vector drawing: painted shapes at least 6 pt in both directions (rules are thinner), not a page-sized background, outside the raster boxes
+      var inside = function (o, r) { return o.l >= r.l - 2 && o.r <= r.r + 2 && o.t >= r.t - 2 && o.b <= r.b + 2; };
+      var vs = shapes.filter(function (o) { var w = o.r - o.l, h = o.b - o.t; return w >= 6 && h >= 6 && w * h < area * 0.85 && !out.some(function (r) { return inside(o, r); }); });
+      if (vs.length >= 6) {
+        var u = { l: Math.max(0, Math.min.apply(null, vs.map(function (o) { return o.l; }))), r: Math.min(vp.width, Math.max.apply(null, vs.map(function (o) { return o.r; }))), t: Math.max(0, Math.min.apply(null, vs.map(function (o) { return o.t; }))), b: Math.min(vp.height, Math.max.apply(null, vs.map(function (o) { return o.b; }))) };
+        if ((u.r - u.l) * (u.b - u.t) >= area * 0.05) out.push({ l: u.l, r: u.r, t: u.t, b: u.b, vec: 1 });
+      }
+      var res = out.slice(0, 39); if (out.length > 39) res.cut = out.length - 39;   // the rest is covered by a page reference image, never dropped
+      return res;
     }).catch(function () { return []; });
   }
-  // crop every figure item from one render per page; capped so a picture-heavy book cannot fill the stored page (dropped ones are counted, not hidden)
+  // crop every figure item from one render per page. Nothing is dropped silently: a figure that cannot be extracted (extraction budget, render/encode failure, more
+  // pictures than the per-page cap) is replaced by a small reference image of the whole page (own budget); if even that is refused a visible placeholder line is kept.
+  // Vector regions on pages where the layout found a table are table rules, not drawings, and are skipped (their text is kept).
   function renderFigs(items) {
-    var ctx = figCtx, byPage = {}, budget = 48e6, dropped = 0;
-    items.forEach(function (it) { if (it.fig != null) (byPage[it.page] = byPage[it.page] || []).push(it); });
+    var ctx = figCtx, byPage = {}, budget = window.__liFigBudget != null ? window.__liFigBudget : 48e6, refBudget = 24e6, st = { figures: 0, refs: 0, placeholders: 0, tableRules: 0 }, tblPage = {};
+    items.forEach(function (it) { if (it.tbl) tblPage[it.page] = 1; });
+    items.forEach(function (it) { if (it.fig != null || it.ref) (byPage[it.page] = byPage[it.page] || []).push(it); });
     var pgs = Object.keys(byPage).map(Number);
-    if (!ctx || !pgs.length) return Promise.resolve({ figures: 0, dropped: 0 });
-    var n = 0;
+    if (!pgs.length) return Promise.resolve(st);
+    var toRef = function (it, why) { it.fig = null; it.txt = ''; it.ref = why; };
+    if (!ctx) { pgs.forEach(function (pn) { byPage[pn].forEach(function (it) { toRef(it, 'no-render'); }); }); return Promise.resolve(finishRefs(null)); }
+    function finishRefs() { items.forEach(function (it) { if (it.ref && !it.src) { it.ph = 1; st.placeholders++; } }); return st; }
     return pgs.reduce(function (p, pn) {
       return p.then(function () {
+        var list = byPage[pn], refSrc = null, refDone = false;
+        var pageRef = function (c) {      // one small JPEG of the whole page, shared by every unextracted region on it
+          if (refDone) return Promise.resolve(refSrc); refDone = true;
+          var k = Math.min(1, 700 / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k));
+          o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
+          return new Promise(function (res) { o.toBlob(function (b) { res(b); }, 'image/jpeg', 0.55); }).then(function (b) {
+            if (!b || refBudget - b.size * 1.4 < 0) return null; refBudget -= b.size * 1.4; return F.toDataURL(b).then(function (u) { refSrc = u; return u; });
+          });
+        };
         return ctx.doc.getPage(pn).then(function (pg) {
           var sc = 2, vp = pg.getViewport({ scale: sc }), c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
           return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () {
-            return byPage[pn].reduce(function (q, it) {
+            return list.reduce(function (q, it) {
               return q.then(function () {
+                if (it.vec && tblPage[pn]) { it.drop = 1; st.tableRules++; return; }
+                if (it.ref) return;
                 var l = Math.floor(it.l * sc), t = Math.floor(it.t * sc), w = Math.max(1, Math.ceil((it.r - it.l) * sc)), h = Math.max(1, Math.ceil((it.b - it.t) * sc));
                 var k = Math.min(1, 1100 / Math.max(w, h)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(w * k)); o.height = Math.max(1, Math.round(h * k));
                 o.getContext('2d').drawImage(c, l, t, w, h, 0, 0, o.width, o.height);
                 return new Promise(function (res) { o.toBlob(function (b) { res(b); }, 'image/jpeg', 0.78); }).then(function (b) {
-                  if (!b || budget - b.size * 1.4 < 0) { dropped++; it.fig = null; it.txt = ''; return; }
-                  budget -= b.size * 1.4; return F.toDataURL(b).then(function (u) { it.src = u; n++; });
+                  if (!b || budget - b.size * 1.4 < 0) { toRef(it, 'budget'); return; }
+                  budget -= b.size * 1.4; return F.toDataURL(b).then(function (u) { it.src = u; st.figures++; });
                 });
               });
-            }, Promise.resolve());
+            }, Promise.resolve()).then(function () {
+              var need = list.filter(function (it) { return it.ref && !it.drop; }); if (!need.length) return;
+              // one reference per page: the first item carries the image, the others are folded into it
+              return pageRef(c).then(function (u) { need.forEach(function (it, i) { if (i) it.drop = 1; else if (u) { it.src = u; st.refs++; } }); });
+            });
           }).then(function () { pg.cleanup(); });
-        }).catch(function () { byPage[pn].forEach(function (it) { it.fig = null; dropped++; }); });
+        }).catch(function () { list.forEach(function (it) { if (!it.drop && !it.src) toRef(it, 'render-failed'); }); var first = true; list.forEach(function (it) { if (it.ref && !it.drop) { if (!first) it.drop = 1; first = false; } }); });
       });
-    }, Promise.resolve()).then(function () { return { figures: n, dropped: dropped }; });
+    }, Promise.resolve()).then(finishRefs);
   }
   function buildFromPages(pages, outline) {
     return G.statsAsync(pages).then(function (st) { return buildWith(pages, outline, st); });
@@ -845,17 +887,18 @@
         if (edge && /^[\-–—\s]*(\d{1,4}|[ivxlc]{1,6}|page\s+\d+|صفحة\s+\d+)[\-–—\s]*$/i.test(s.txt)) return false;
         return true;
       });
-      return { i: p.i, w: p.w, h: p.h, segs: segs, figs: p.figs || [] };
+      return { i: p.i, w: p.w, h: p.h, segs: segs, figs: p.figs || [], figCut: p.figCut || 0 };
     });
     return G.parasAsync(kept, st).then(function (per) {
     kept.forEach(function (p, pi) {
       per[pi].forEach(function (it) {
-        it.page = p.i; var prev = out[out.length - 1];
-        if (it.cont && prev && prev.fig == null && !prev.head && !prev.li && !prev.tbl && !it.head && !it.li && !/[.!?؟:”"»)\]]$/.test(prev.txt)) prev.txt = /[A-Za-z]-$/.test(prev.txt) && /^[a-z]/.test(it.txt) ? prev.txt.slice(0, -1) + it.txt : prev.txt + ' ' + it.txt;   // the sentence continues from the previous column or page
+        it.page = p.i; if (it.fig != null && p.figs[it.fig] && p.figs[it.fig].vec) it.vec = 1; var prev = out[out.length - 1];
+        if (it.cont && prev && prev.fig == null && !prev.ref && !prev.head && !prev.li && !prev.tbl && !it.head && !it.li && !/[.!?؟:”"»)\]]$/.test(prev.txt)) prev.txt = /[A-Za-z]-$/.test(prev.txt) && /^[a-z]/.test(it.txt) ? prev.txt.slice(0, -1) + it.txt : prev.txt + ' ' + it.txt;   // the sentence continues from the previous column or page
         else out.push(it);
       });
+      if (p.figCut) out.push({ page: p.i, ref: 'cut', fig: null, txt: '', cut: p.figCut });   // more pictures than the per-page cap: the page gets a reference image
     });
-    return renderFigs(out).then(function (fr) { out = out.filter(function (o) { return o.fig == null || o.src; });
+    return renderFigs(out).then(function (fr) { out = out.filter(function (o) { return !o.drop && (o.fig == null || o.src); });
     return { figs: fr, items: out, text: out.map(function (o) { return o.txt; }).join('\n'), firstHeading: (out.filter(function (o) { return o.head; })[0] || {}).txt || '', outline: outline };
     });
     });
@@ -876,6 +919,7 @@
         if (it.head && it.txt.toLowerCase().replace(/\s+/g, ' ').indexOf(tn.slice(0, 12)) === 0) { newChapter(''); } else newChapter(t);
       } else if (ol.length < 2 && it.head && it.lvl === (hasTop ? 1 : 2) && cur.length) { newChapter(''); }
       if (it.head) { closeList(); var l = Math.min(Math.max(it.lvl, 1), 3); cur.push('<h' + l + ' dir="auto" data-lv="' + l + '">' + esc(it.txt) + '</h' + l + '>'); }
+      else if (it.ref) { closeList(); cur.push(it.src ? '<figure class="li-fig li-fig-ref" data-li-ref="' + esc(it.ref) + '"><img src="' + it.src + '" alt=""><figcaption>' + (BOOK_PDFREF || 'Page') + ' ' + it.page + '</figcaption></figure>' : '<p dir="auto" class="li-fig-missing">[' + (BOOK_PDFREF || 'Page') + ' ' + it.page + ': figure not extracted]</p>'); }
       else if (it.fig != null && it.src) { closeList(); cur.push('<figure class="li-fig"><img src="' + it.src + '" alt=""></figure>'); }
       else if (it.tbl) { closeList(); cur.push('<div class="li-tbl"><table>' + it.tbl.map(function (r) { return '<tr>' + r.map(function (c) { return '<td dir="auto">' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>'); }
       else if (it.li) { if (!listOpen) { cur.push('<ul>'); listOpen = true; } cur.push('<li dir="auto">' + esc(it.txt.replace(/^([•●▪◦‣·\-–—*]|\(?\d{1,2}[.)]|[a-z][.)])\s+/, '')) + '</li>'); }

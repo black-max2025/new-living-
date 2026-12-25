@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T08:50:09.989Z",
+ "generated": "2026-12-25T17:35:29.231Z",
  "chrome": "158.0.8127.107",
  "node": "v22.23.5",
  "results": [
@@ -9,10 +9,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4434,
-   "ms": 34,
+   "ms": 53,
    "thrown": null,
    "book": {
-    "id": "b207dae9b94c8",
+    "id": "be75af3bc6f7b",
     "title": "Test Book epub3-en",
     "format": "epub",
     "keys": [
@@ -47,9 +47,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 37,
-   "heapStartMB": 4.8,
-   "heapPeakMB": 5.5,
+   "wallMs": 57,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 5.7,
    "errors": [
     "Failed to load resource: the server responded with a status of 404 (Not Found)"
    ],
@@ -215,10 +215,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4703,
-   "ms": 28.10000000000582,
+   "ms": 31.300000000017462,
    "thrown": null,
    "book": {
-    "id": "b7280e7facd9a",
+    "id": "b7e66320bee66",
     "title": "كتاب الاختبار epub3-ar",
     "format": "epub",
     "keys": [
@@ -253,9 +253,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 31,
+   "wallMs": 34,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.8,
+   "heapPeakMB": 5.7,
    "errors": [],
    "impl": "native",
    "epubReport": {
@@ -421,10 +421,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4596,
-   "ms": 25.10000000000582,
+   "ms": 29.5,
    "thrown": null,
    "book": {
-    "id": "b20333c52ab89",
+    "id": "b1822a64994a2",
     "title": "Livre de test epub2-fr",
     "format": "epub",
     "keys": [
@@ -459,7 +459,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 27,
+   "wallMs": 32,
    "heapStartMB": 4.7,
    "heapPeakMB": 5.6,
    "errors": [],
@@ -626,10 +626,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 3083,
-   "ms": 33.20000000001164,
+   "ms": 26.800000000017462,
    "thrown": null,
    "book": {
-    "id": "b95f52ee7e4c2",
+    "id": "b35abc80dda76",
     "title": "Test Book epubfx",
     "format": "epub",
     "keys": [
@@ -664,9 +664,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 46,
+   "wallMs": 29,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.6,
+   "heapPeakMB": 5.5,
    "errors": [],
    "impl": "native",
    "epubReport": {
@@ -821,10 +821,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1772,
-   "ms": 22.29999999998836,
+   "ms": 24,
    "thrown": null,
    "book": {
-    "id": "b4bf3ef8f48ee",
+    "id": "b726fff19d8b0",
     "title": "Hostile",
     "format": "epub",
     "keys": [
@@ -859,7 +859,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 24,
+   "wallMs": 25,
    "heapStartMB": 4.7,
    "heapPeakMB": 5.4,
    "errors": [],
@@ -1027,10 +1027,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 5153,
-   "ms": 23.699999999982538,
+   "ms": 30.89999999999418,
    "thrown": null,
    "book": {
-    "id": "b237b35f63bd8",
+    "id": "b44a3160f2665",
     "title": "Test Book zipslip",
     "format": "epub",
     "keys": [
@@ -1065,9 +1065,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 27,
-   "heapStartMB": 4.7,
-   "heapPeakMB": 5.5,
+   "wallMs": 33,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5.6,
    "errors": [],
    "impl": "native",
    "epubReport": {
@@ -1231,15 +1231,15 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 69381,
-   "ms": 7.399999999994179,
+   "ms": 9.39999999999418,
    "thrown": null,
    "book": null,
    "nBooks": 0,
    "toasts": [
     "Could not import the file: epub-expanding-entry-64mb.epub"
    ],
-   "wallMs": 15,
-   "heapStartMB": 4.7,
+   "wallMs": 18,
+   "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "js",
@@ -1251,10 +1251,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 6260,
-   "ms": 98.79999999998836,
+   "ms": 111.70000000001164,
    "thrown": null,
    "book": {
-    "id": "bb9344f903e8f",
+    "id": "bb0d42404d141",
     "title": "Test Book qxdocxenTITLE",
     "format": "epub",
     "orig": "DOCX",
@@ -1291,9 +1291,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 101,
-   "heapStartMB": 4.7,
-   "heapPeakMB": 6,
+   "wallMs": 118,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5.9,
    "errors": [],
    "impl": "js+dir",
    "epubReport": null,
@@ -1441,10 +1441,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 6452,
-   "ms": 96.10000000000582,
+   "ms": 103.60000000000582,
    "thrown": null,
    "book": {
-    "id": "b1792c49c2eea",
+    "id": "b0b6300a3a670",
     "title": "كتاب الاختبار qxdocxarTITLE",
     "format": "epub",
     "orig": "DOCX",
@@ -1481,9 +1481,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 99,
-   "heapStartMB": 4.8,
-   "heapPeakMB": 5.7,
+   "wallMs": 107,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 6,
    "errors": [],
    "impl": "js+dir",
    "epubReport": null,
@@ -1632,10 +1632,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 6546,
-   "ms": 104.90000000002328,
+   "ms": 100.19999999998254,
    "thrown": null,
    "book": {
-    "id": "b1c6c1c1b231f",
+    "id": "b1f5b8ed04157",
     "title": "كتاب الاختبار qxdocxmxTITLE",
     "format": "epub",
     "orig": "DOCX",
@@ -1672,9 +1672,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 108,
-   "heapStartMB": 4.8,
-   "heapPeakMB": 5.8,
+   "wallMs": 103,
+   "heapStartMB": 4.7,
+   "heapPeakMB": 6,
    "errors": [],
    "impl": "js+dir",
    "epubReport": null,
@@ -1823,16 +1823,16 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 10343,
-   "ms": 71.70000000001164,
+   "ms": 84.5,
    "thrown": null,
    "book": null,
    "nBooks": 0,
    "toasts": [
     "Could not import the file: docx-malformed.docx"
    ],
-   "wallMs": 74,
+   "wallMs": 88,
    "heapStartMB": 4.7,
-   "heapPeakMB": 4.8,
+   "heapPeakMB": 5.3,
    "errors": [],
    "impl": "js",
    "epubReport": null
@@ -1843,10 +1843,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1048,
-   "ms": 7.7000000000116415,
+   "ms": 10.700000000011642,
    "thrown": null,
    "book": {
-    "id": "b7f768fa53799",
+    "id": "b5c2df7182405",
     "title": "Test Book html-en",
     "format": "html",
     "keys": [
@@ -1881,8 +1881,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 12,
-   "heapStartMB": 4.8,
+   "wallMs": 15,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "js",
@@ -2016,10 +2016,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1276,
-   "ms": 5.5,
+   "ms": 9.699999999982538,
    "thrown": null,
    "book": {
-    "id": "b6e1179b3362a",
+    "id": "b915714f1585b",
     "title": "كتاب الاختبار html-ar",
     "format": "html",
     "keys": [
@@ -2054,7 +2054,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 9,
+   "wallMs": 16,
    "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
@@ -2189,10 +2189,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1484,
-   "ms": 8.299999999988358,
+   "ms": 7.5,
    "thrown": null,
    "book": {
-    "id": "b616500340798",
+    "id": "bfa92e6eee29c",
     "title": "Test Book html-hostile",
     "format": "html",
     "keys": [
@@ -2227,7 +2227,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 13,
+   "wallMs": 10,
    "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
@@ -2368,10 +2368,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 339,
-   "ms": 7.399999999994179,
+   "ms": 10.89999999999418,
    "thrown": null,
    "book": {
-    "id": "bd2ab3201e5b2",
+    "id": "b2e1544ef4d5d",
     "title": "Template qxtpl0",
     "format": "html",
     "keys": [
@@ -2407,7 +2407,7 @@
     "Added 1 book"
    ],
    "wallMs": 14,
-   "heapStartMB": 4.7,
+   "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "js",
@@ -2537,10 +2537,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 793,
-   "ms": 23.39999999999418,
+   "ms": 41.19999999998254,
    "thrown": null,
    "book": {
-    "id": "b1c9c5c5fe2e2",
+    "id": "bc20200db630c",
     "title": "كتاب الاختبار qxtxtutfTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -2577,7 +2577,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 32,
+   "wallMs": 49,
    "heapStartMB": 4.7,
    "heapPeakMB": 4.8,
    "errors": [],
@@ -2722,10 +2722,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 552,
-   "ms": 12.299999999988358,
+   "ms": 16.39999999999418,
    "thrown": null,
    "book": {
-    "id": "bab1b6965e605",
+    "id": "bf71ee03992d0",
     "title": "Test Book qxtxtbomTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -2762,8 +2762,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 14,
-   "heapStartMB": 4.8,
+   "wallMs": 19,
+   "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
@@ -2904,10 +2904,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 499,
-   "ms": 13.60000000000582,
+   "ms": 28.199999999982538,
    "thrown": null,
    "book": {
-    "id": "b05ff595cc560",
+    "id": "bb788ca41acec",
     "title": "كتاب الاختبار qxtxtwinTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -2944,9 +2944,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 16,
+   "wallMs": 32,
    "heapStartMB": 4.7,
-   "heapPeakMB": null,
+   "heapPeakMB": 4.8,
    "errors": [],
    "impl": "native",
    "epubReport": null,
@@ -3089,10 +3089,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 596,
-   "ms": 11.700000000011642,
+   "ms": 22.199999999982538,
    "thrown": null,
    "book": {
-    "id": "bf16fcc7e721e",
+    "id": "b9b104652eaae",
     "title": "Livre de test qxtxtlatTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3129,9 +3129,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 14,
-   "heapStartMB": 4.7,
-   "heapPeakMB": null,
+   "wallMs": 27,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 5,
    "errors": [],
    "impl": "native",
    "epubReport": null,
@@ -3271,10 +3271,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 568,
-   "ms": 12.799999999988358,
+   "ms": 19.39999999999418,
    "thrown": null,
    "book": {
-    "id": "be27471868dcf",
+    "id": "b871e07d7810b",
     "title": "Libro de prueba qxtxtcrlTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3311,8 +3311,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 16,
-   "heapStartMB": 4.7,
+   "wallMs": 23,
+   "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
@@ -3453,10 +3453,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 521,
-   "ms": 12.900000000023283,
+   "ms": 15.699999999982538,
    "thrown": null,
    "book": {
-    "id": "b564a72b878d6",
+    "id": "b647daa0c90a1",
     "title": "Libro di prova qxtxtutfTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3493,8 +3493,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 15,
-   "heapStartMB": 4.7,
+   "wallMs": 20,
+   "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
@@ -3635,10 +3635,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 550,
-   "ms": 14.299999999988358,
+   "ms": 18.300000000017462,
    "thrown": null,
    "book": {
-    "id": "be30d80b9e9d2",
+    "id": "bcda263e35b7c",
     "title": "Buku uji qxtxtutfTITLE",
     "format": "epub",
     "orig": "TXT",
@@ -3675,8 +3675,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 16,
-   "heapStartMB": 4.7,
+   "wallMs": 24,
+   "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
@@ -3820,10 +3820,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 2930,
-   "ms": 12.800000000017462,
+   "ms": 19.10000000000582,
    "thrown": null,
    "book": {
-    "id": "b21429d6bcabd",
+    "id": "bdcb2595a604f",
     "title": "txt-one-line-per-paragraph",
     "format": "epub",
     "orig": "TXT",
@@ -3860,8 +3860,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 15,
-   "heapStartMB": 4.7,
+   "wallMs": 22,
+   "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
@@ -3999,10 +3999,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 675,
-   "ms": 12.89999999999418,
+   "ms": 16.699999999982538,
    "thrown": null,
    "book": {
-    "id": "b6284ecdb4c38",
+    "id": "b630e594e5c20",
     "title": "txt-multilang",
     "format": "epub",
     "orig": "TXT",
@@ -4039,7 +4039,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 15,
+   "wallMs": 20,
    "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
@@ -4190,10 +4190,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 689,
-   "ms": 12.199999999982538,
+   "ms": 17.20000000001164,
    "thrown": null,
    "book": {
-    "id": "bd9fb71478b39",
+    "id": "bccafa4ef4898",
     "title": "Test Book qxmdenH1",
     "format": "epub",
     "orig": "MD",
@@ -4230,7 +4230,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 14,
+   "wallMs": 20,
    "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
@@ -4374,10 +4374,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 922,
-   "ms": 12.599999999976717,
+   "ms": 18.10000000000582,
    "thrown": null,
    "book": {
-    "id": "b79f0ce876b54",
+    "id": "be6eebc8bd91c",
     "title": "كتاب الاختبار qxmdarFM",
     "format": "epub",
     "orig": "MD",
@@ -4414,8 +4414,8 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 15,
-   "heapStartMB": 4.7,
+   "wallMs": 21,
+   "heapStartMB": 4.8,
    "heapPeakMB": null,
    "errors": [],
    "impl": "native",
@@ -4558,10 +4558,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 878,
-   "ms": 13.60000000000582,
+   "ms": 21.60000000000582,
    "thrown": null,
    "book": {
-    "id": "b25100dc636b0",
+    "id": "b5d4651c2fb6e",
     "title": "Test Book qxmdhostH1",
     "format": "epub",
     "orig": "MD",
@@ -4598,9 +4598,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 16,
+   "wallMs": 24,
    "heapStartMB": 4.7,
-   "heapPeakMB": null,
+   "heapPeakMB": 4.9,
    "errors": [],
    "impl": "native",
    "epubReport": null,
@@ -4742,10 +4742,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4506,
-   "ms": 14.799999999988358,
+   "ms": 25,
    "thrown": null,
    "book": {
-    "id": "b37b5ec5c3f01",
+    "id": "b9a5eee7b3178",
     "title": "Test Book fb2-en",
     "format": "epub",
     "orig": "FB2",
@@ -4782,9 +4782,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 17,
+   "wallMs": 29,
    "heapStartMB": 4.7,
-   "heapPeakMB": null,
+   "heapPeakMB": 4.9,
    "errors": [],
    "impl": "js+dir",
    "epubReport": null,
@@ -4925,10 +4925,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4712,
-   "ms": 15.60000000000582,
+   "ms": 25.10000000000582,
    "thrown": null,
    "book": {
-    "id": "bd095cd47c5ed",
+    "id": "b49dcd407b9d7",
     "title": "كتاب الاختبار fb2-ar",
     "format": "epub",
     "orig": "FB2",
@@ -4965,9 +4965,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 18,
+   "wallMs": 29,
    "heapStartMB": 4.7,
-   "heapPeakMB": null,
+   "heapPeakMB": 4.9,
    "errors": [],
    "impl": "js+dir",
    "epubReport": null,
@@ -5108,14 +5108,14 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4327,
-   "ms": 5.100000000005821,
+   "ms": 7.399999999994179,
    "thrown": null,
    "book": null,
    "nBooks": 0,
    "toasts": [
     "Could not import the file: fb2-malformed.fb2"
    ],
-   "wallMs": 8,
+   "wallMs": 14,
    "heapStartMB": 4.7,
    "heapPeakMB": null,
    "errors": [],
@@ -5128,10 +5128,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 4707,
-   "ms": 20,
+   "ms": 31.70000000001164,
    "thrown": null,
    "book": {
-    "id": "b4b809ea83439",
+    "id": "b4dff1c0267e8",
     "title": "cbz-natural-order",
     "format": "epub",
     "orig": "CBZ",
@@ -5168,9 +5168,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 26,
+   "wallMs": 37,
    "heapStartMB": 4.7,
-   "heapPeakMB": null,
+   "heapPeakMB": 5,
    "errors": [],
    "impl": "js+dir",
    "epubReport": null,
@@ -5307,10 +5307,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 5015,
-   "ms": 20.79999999998836,
+   "ms": 31,
    "thrown": null,
    "book": {
-    "id": "b79a72bd80060",
+    "id": "b65de306c9c62",
     "title": "Manga Test",
     "format": "epub",
     "orig": "CBZ",
@@ -5347,7 +5347,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 24,
+   "wallMs": 34,
    "heapStartMB": 4.8,
    "heapPeakMB": 5,
    "errors": [],
@@ -5486,10 +5486,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 133122,
-   "ms": 121.89999999999418,
+   "ms": 190.19999999998254,
    "thrown": null,
    "book": {
-    "id": "be717a3750a8b",
+    "id": "be7e850c59085",
     "title": "cbz-120-pages",
     "format": "epub",
     "orig": "CBZ",
@@ -5526,9 +5526,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 131,
+   "wallMs": 202,
    "heapStartMB": 4.7,
-   "heapPeakMB": 7.1,
+   "heapPeakMB": 7.2,
    "errors": [],
    "impl": "js+dir",
    "epubReport": null,
@@ -5781,10 +5781,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1445,
-   "ms": 26.10000000000582,
+   "ms": 50.59999999997672,
    "thrown": null,
    "book": {
-    "id": "b9329396002fc",
+    "id": "b857f2dca9cd0",
     "title": "Test Book mobi-en",
     "format": "epub",
     "orig": "MOBI",
@@ -5821,16 +5821,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 28,
+   "wallMs": 54,
    "heapStartMB": 4.7,
-   "heapPeakMB": 5.1,
+   "heapPeakMB": 5.2,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "b07590c18ce8468eff6aa1a023d9cca10a66fb608339716b8c04f2978e734e12",
+   "htmlSha": "033e97b695a4b9d81b3c153c0a96930fc9e3aa276569d6fe9e548a469eb34f09",
    "metrics": {
-    "bytes": 2039,
-    "textLen": 342,
+    "bytes": 2023,
+    "textLen": 341,
     "textHead": "Chapter One qxmobienH1Reading is the first door to knowledge, and through it people come to know the world qxmobienP1.bold qxmobienB it qxmobienIList item qxmob",
     "chapters": 2,
     "chapterIds": [
@@ -5962,10 +5962,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1620,
-   "ms": 28.099999999976717,
+   "ms": 47.10000000000582,
    "thrown": null,
    "book": {
-    "id": "b319d608a3acb",
+    "id": "b914a1188c031",
     "title": "كتاب الاختبار mobi-ar",
     "format": "epub",
     "orig": "MOBI",
@@ -6002,16 +6002,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 30,
+   "wallMs": 50,
    "heapStartMB": 4.8,
-   "heapPeakMB": 5.1,
+   "heapPeakMB": 5.3,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "01bc07e67cf96a6095a2f827dcb0906b39e693c1608b92b38ca80428cb619c13",
+   "htmlSha": "fb0348422b23c7d1cc57eb71eb144adef322d7624057de7e7c8c0bba0bd9cd86",
    "metrics": {
-    "bytes": 2198,
-    "textLen": 316,
+    "bytes": 2182,
+    "textLen": 315,
     "textHead": "الفصل الأول qxmobiarH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف الإنسان على العالم qxmobiarP1.bold qxmobiarB it qxmobiarIعنصر القائمة qxmobiarL1من جد",
     "chapters": 2,
     "chapterIds": [
@@ -6143,10 +6143,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1434,
-   "ms": 30.70000000001164,
+   "ms": 37.29999999998836,
    "thrown": null,
    "book": {
-    "id": "bb8b60e2411d3",
+    "id": "ba8389ef19ec9",
     "title": "Test Book azw-en",
     "format": "epub",
     "orig": "AZW3",
@@ -6183,7 +6183,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 33,
+   "wallMs": 40,
    "heapStartMB": 4.7,
    "heapPeakMB": 5.1,
    "errors": [],
@@ -6324,10 +6324,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1434,
-   "ms": 26.20000000001164,
+   "ms": 42.5,
    "thrown": null,
    "book": {
-    "id": "ba25f7798bd10",
+    "id": "b1d6950a38dc3",
     "title": "Test Book prc-en",
     "format": "epub",
     "orig": "MOBI",
@@ -6364,16 +6364,16 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 27,
+   "wallMs": 46,
    "heapStartMB": 4.7,
    "heapPeakMB": 5.2,
    "errors": [],
-   "impl": "js",
+   "impl": "js+dir",
    "epubReport": null,
-   "htmlSha": "e1f22c2e2239956c8151370a383351ea4be8606f4ed0797217cd933fb2160cc2",
+   "htmlSha": "f36c9ab883f9159fc305339d109b2aad407b845887c7e82f559a9084707a7a71",
    "metrics": {
-    "bytes": 2028,
-    "textLen": 332,
+    "bytes": 2012,
+    "textLen": 331,
     "textHead": "Chapter One qxprcenH1Reading is the first door to knowledge, and through it people come to know the world qxprcenP1.bold qxprcenB it qxprcenIList item qxprcenL1",
     "chapters": 2,
     "chapterIds": [
@@ -6505,16 +6505,16 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 1446,
-   "ms": 15.799999999988358,
+   "ms": 20.5,
    "thrown": null,
    "book": null,
    "nBooks": 0,
    "toasts": [
     "Protected file (DRM): mobi6-drm-flag.mobi"
    ],
-   "wallMs": 18,
+   "wallMs": 25,
    "heapStartMB": 4.7,
-   "heapPeakMB": null,
+   "heapPeakMB": 5.2,
    "errors": [],
    "impl": "js",
    "epubReport": null
@@ -6525,10 +6525,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 20816,
-   "ms": 338.79999999998836,
+   "ms": 417.1000000000058,
    "thrown": null,
    "book": {
-    "id": "b59d427c10428",
+    "id": "b5257924cf7c8",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -6565,9 +6565,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 341,
-   "heapStartMB": 4.7,
-   "heapPeakMB": 8.2,
+   "wallMs": 421,
+   "heapStartMB": 4.8,
+   "heapPeakMB": 8.4,
    "errors": [],
    "impl": "rust-layout+dir",
    "epubReport": null,
@@ -6712,10 +6712,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 19078,
-   "ms": 306.19999999998254,
+   "ms": 344.4000000000233,
    "thrown": null,
    "book": {
-    "id": "bb8c3b1cef40e",
+    "id": "bf1da78b4a3f6",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -6752,7 +6752,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 309,
+   "wallMs": 349,
    "heapStartMB": 4.7,
    "heapPeakMB": 8.4,
    "errors": [],
@@ -6899,10 +6899,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 43405,
-   "ms": 357.1000000000058,
+   "ms": 438.29999999998836,
    "thrown": null,
    "book": {
-    "id": "b7b4bf53d329c",
+    "id": "b18e51c3208ff",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -6939,9 +6939,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 362,
+   "wallMs": 444,
    "heapStartMB": 4.7,
-   "heapPeakMB": 10.3,
+   "heapPeakMB": 10.6,
    "errors": [],
    "impl": "rust-layout+dir",
    "epubReport": null,
@@ -7086,10 +7086,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 106164,
-   "ms": 300.8999999999942,
+   "ms": 364.6000000000058,
    "thrown": null,
    "book": {
-    "id": "b3bb8b1b7ea36",
+    "id": "b9b2f328ecbb4",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -7126,9 +7126,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 308,
+   "wallMs": 374,
    "heapStartMB": 4.7,
-   "heapPeakMB": 8.5,
+   "heapPeakMB": 8.6,
    "errors": [],
    "impl": "rust-layout+dir",
    "epubReport": null,
@@ -7273,10 +7273,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 17681,
-   "ms": 282,
+   "ms": 312.5999999999767,
    "thrown": null,
    "book": {
-    "id": "b5b0137baab80",
+    "id": "b84dc9dc4d9b0",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -7313,7 +7313,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 287,
+   "wallMs": 316,
    "heapStartMB": 4.7,
    "heapPeakMB": 7.5,
    "errors": [],
@@ -7462,10 +7462,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 42454,
-   "ms": 328.70000000001164,
+   "ms": 377.8999999999942,
    "thrown": null,
    "book": {
-    "id": "bb9d5c23769a0",
+    "id": "bde70e0aa3908",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -7502,7 +7502,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 333,
+   "wallMs": 385,
    "heapStartMB": 4.7,
    "heapPeakMB": 8.7,
    "errors": [],
@@ -7649,10 +7649,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 124170,
-   "ms": 270.3999999999942,
+   "ms": 340.8999999999942,
    "thrown": null,
    "book": {
-    "id": "b6e192a49e050",
+    "id": "b5caf921aa669",
     "title": "pdfscan",
     "format": "pdf",
     "keys": [
@@ -7687,7 +7687,7 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 278,
+   "wallMs": 351,
    "heapStartMB": 4.7,
    "heapPeakMB": 7.6,
    "errors": [],
@@ -7815,10 +7815,10 @@
    "label": "S",
    "askOcr": true,
    "bytesIn": 124170,
-   "ms": 551.7999999999884,
+   "ms": 671.8999999999942,
    "thrown": null,
    "book": {
-    "id": "bd020d46789c5",
+    "id": "bd47a736b2bcb",
     "title": "pdfscan",
     "format": "pdf",
     "keys": [
@@ -7854,9 +7854,9 @@
     "Text recognition is not available in this version. The file was opened as it is",
     "Added 1 book"
    ],
-   "wallMs": 559,
+   "wallMs": 690,
    "heapStartMB": 4.7,
-   "heapPeakMB": 23.6,
+   "heapPeakMB": 24,
    "errors": [
     "Failed to load resource: the server responded with a status of 404 (Not Found)"
    ],
@@ -7983,10 +7983,10 @@
    "label": "S",
    "askOcr": false,
    "bytesIn": 142592,
-   "ms": 440.3999999999942,
+   "ms": 475.3999999999942,
    "thrown": null,
    "book": {
-    "id": "bc615d16fd21a",
+    "id": "b2f733282c260",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -8023,9 +8023,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 451,
+   "wallMs": 489,
    "heapStartMB": 4.7,
-   "heapPeakMB": 10.3,
+   "heapPeakMB": 9.9,
    "errors": [],
    "impl": "rust-layout+dir",
    "epubReport": null,
@@ -8170,10 +8170,10 @@
    "label": "S",
    "askOcr": true,
    "bytesIn": 142592,
-   "ms": 479.6000000000058,
+   "ms": 530.6999999999825,
    "thrown": null,
    "book": {
-    "id": "bdadd932c34f7",
+    "id": "bfa8499ab3f73",
     "title": "about:blank",
     "format": "epub",
     "orig": "PDF",
@@ -8210,9 +8210,9 @@
    "toasts": [
     "Added 1 book"
    ],
-   "wallMs": 491,
+   "wallMs": 544,
    "heapStartMB": 4.7,
-   "heapPeakMB": 9.7,
+   "heapPeakMB": 9.9,
    "errors": [],
    "impl": "rust-layout+dir",
    "epubReport": null,

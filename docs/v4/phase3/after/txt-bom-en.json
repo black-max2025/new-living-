@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 552,
- "ms": 12.299999999988358,
+ "ms": 16.39999999999418,
  "thrown": null,
  "book": {
-  "id": "bab1b6965e605",
+  "id": "bf71ee03992d0",
   "title": "Test Book qxtxtbomTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,8 +44,8 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 14,
- "heapStartMB": 4.8,
+ "wallMs": 19,
+ "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",

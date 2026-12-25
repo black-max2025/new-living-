@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 4707,
- "ms": 20,
+ "ms": 31.70000000001164,
  "thrown": null,
  "book": {
-  "id": "b4b809ea83439",
+  "id": "b4dff1c0267e8",
   "title": "cbz-natural-order",
   "format": "epub",
   "orig": "CBZ",
@@ -44,9 +44,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 26,
+ "wallMs": 37,
  "heapStartMB": 4.7,
- "heapPeakMB": null,
+ "heapPeakMB": 5,
  "errors": [],
  "impl": "js+dir",
  "epubReport": null,

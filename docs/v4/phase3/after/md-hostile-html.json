@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 878,
- "ms": 13.60000000000582,
+ "ms": 21.60000000000582,
  "thrown": null,
  "book": {
-  "id": "b25100dc636b0",
+  "id": "b5d4651c2fb6e",
   "title": "Test Book qxmdhostH1",
   "format": "epub",
   "orig": "MD",
@@ -44,9 +44,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 16,
+ "wallMs": 24,
  "heapStartMB": 4.7,
- "heapPeakMB": null,
+ "heapPeakMB": 4.9,
  "errors": [],
  "impl": "native",
  "epubReport": null,

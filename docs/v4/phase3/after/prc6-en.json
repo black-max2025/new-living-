@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1434,
- "ms": 26.20000000001164,
+ "ms": 42.5,
  "thrown": null,
  "book": {
-  "id": "ba25f7798bd10",
+  "id": "b1d6950a38dc3",
   "title": "Test Book prc-en",
   "format": "epub",
   "orig": "MOBI",
@@ -44,16 +44,16 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 27,
+ "wallMs": 46,
  "heapStartMB": 4.7,
  "heapPeakMB": 5.2,
  "errors": [],
- "impl": "js",
+ "impl": "js+dir",
  "epubReport": null,
- "htmlSha": "e1f22c2e2239956c8151370a383351ea4be8606f4ed0797217cd933fb2160cc2",
+ "htmlSha": "f36c9ab883f9159fc305339d109b2aad407b845887c7e82f559a9084707a7a71",
  "metrics": {
-  "bytes": 2028,
-  "textLen": 332,
+  "bytes": 2012,
+  "textLen": 331,
   "textHead": "Chapter One qxprcenH1Reading is the first door to knowledge, and through it people come to know the world qxprcenP1.bold qxprcenB it qxprcenIList item qxprcenL1",
   "chapters": 2,
   "chapterIds": [

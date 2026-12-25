@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1620,
- "ms": 28.099999999976717,
+ "ms": 47.10000000000582,
  "thrown": null,
  "book": {
-  "id": "b319d608a3acb",
+  "id": "b914a1188c031",
   "title": "كتاب الاختبار mobi-ar",
   "format": "epub",
   "orig": "MOBI",
@@ -44,16 +44,16 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 30,
+ "wallMs": 50,
  "heapStartMB": 4.8,
- "heapPeakMB": 5.1,
+ "heapPeakMB": 5.3,
  "errors": [],
- "impl": "js",
+ "impl": "js+dir",
  "epubReport": null,
- "htmlSha": "01bc07e67cf96a6095a2f827dcb0906b39e693c1608b92b38ca80428cb619c13",
+ "htmlSha": "fb0348422b23c7d1cc57eb71eb144adef322d7624057de7e7c8c0bba0bd9cd86",
  "metrics": {
-  "bytes": 2198,
-  "textLen": 316,
+  "bytes": 2182,
+  "textLen": 315,
   "textHead": "الفصل الأول qxmobiarH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف الإنسان على العالم qxmobiarP1.bold qxmobiarB it qxmobiarIعنصر القائمة qxmobiarL1من جد",
   "chapters": 2,
   "chapterIds": [

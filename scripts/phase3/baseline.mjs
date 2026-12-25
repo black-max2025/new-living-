@@ -55,6 +55,7 @@ async function run(fx, askOcr) {
   const buf = fs.readFileSync(path.join(FX, fx.file)), ctx = await br.newContext({ viewport: { width: 900, height: 1100 } }), pg = await ctx.newPage(), res = { id: fx.id, file: fx.file, label: fx.label, askOcr, bytesIn: buf.length };
   const errs = [], logs = []; pg.on('pageerror', e => errs.push('pageerror: ' + String(e).slice(0, 300))); pg.on('crash', () => errs.push('crash')); pg.on('console', m => { if (m.type() === 'error') logs.push(m.text().slice(0, 200)) });
   await pg.addInitScript(ask => { window.LiNative = { speakBatch() {}, ttsCmd() {}, translate() {}, keepAlive() {}, audioSession() {}, online() { return false }, packs() {}, packGet() {}, packDel() {}, sleepTimer() {}, sleepLeft() { return 0 } }; window.__toasts = []; }, askOcr);
+  if (process.env.FIG_BUDGET) await pg.addInitScript(b => { window.__liFigBudget = +b; }, process.env.FIG_BUDGET);
   if (NATIVE) await pg.exposeFunction('__liDocCli', docCli);
   await pg.goto(base); await pg.waitForFunction(() => window.api && typeof window.api.addFile === 'function', null, { timeout: 20000 }); await pg.waitForTimeout(400);
   if (NATIVE) await pg.evaluate(() => { window.LiCore = { available: () => true, doc: req => window.__liDocCli(JSON.stringify(req)).then(JSON.parse) }; });

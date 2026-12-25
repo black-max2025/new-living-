@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 5153,
- "ms": 23.699999999982538,
+ "ms": 30.89999999999418,
  "thrown": null,
  "book": {
-  "id": "b237b35f63bd8",
+  "id": "b44a3160f2665",
   "title": "Test Book zipslip",
   "format": "epub",
   "keys": [
@@ -42,9 +42,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 27,
- "heapStartMB": 4.7,
- "heapPeakMB": 5.5,
+ "wallMs": 33,
+ "heapStartMB": 4.8,
+ "heapPeakMB": 5.6,
  "errors": [],
  "impl": "native",
  "epubReport": {

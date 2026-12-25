@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 675,
- "ms": 12.89999999999418,
+ "ms": 16.699999999982538,
  "thrown": null,
  "book": {
-  "id": "b6284ecdb4c38",
+  "id": "b630e594e5c20",
   "title": "txt-multilang",
   "format": "epub",
   "orig": "TXT",
@@ -44,7 +44,7 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 15,
+ "wallMs": 20,
  "heapStartMB": 4.7,
  "heapPeakMB": null,
  "errors": [],

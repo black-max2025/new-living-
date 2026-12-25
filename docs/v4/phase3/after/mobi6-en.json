@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 1445,
- "ms": 26.10000000000582,
+ "ms": 50.59999999997672,
  "thrown": null,
  "book": {
-  "id": "b9329396002fc",
+  "id": "b857f2dca9cd0",
   "title": "Test Book mobi-en",
   "format": "epub",
   "orig": "MOBI",
@@ -44,16 +44,16 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 28,
+ "wallMs": 54,
  "heapStartMB": 4.7,
- "heapPeakMB": 5.1,
+ "heapPeakMB": 5.2,
  "errors": [],
- "impl": "js",
+ "impl": "js+dir",
  "epubReport": null,
- "htmlSha": "b07590c18ce8468eff6aa1a023d9cca10a66fb608339716b8c04f2978e734e12",
+ "htmlSha": "033e97b695a4b9d81b3c153c0a96930fc9e3aa276569d6fe9e548a469eb34f09",
  "metrics": {
-  "bytes": 2039,
-  "textLen": 342,
+  "bytes": 2023,
+  "textLen": 341,
   "textHead": "Chapter One qxmobienH1Reading is the first door to knowledge, and through it people come to know the world qxmobienP1.bold qxmobienB it qxmobienIList item qxmob",
   "chapters": 2,
   "chapterIds": [

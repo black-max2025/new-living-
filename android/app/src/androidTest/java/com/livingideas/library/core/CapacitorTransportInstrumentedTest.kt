@@ -46,18 +46,22 @@ class CapacitorTransportInstrumentedTest {
               (function(){
                 window.__liXfer = null; window.__liPart = '[]'; var res = [];
                 var para = 'مرحبا بكم في الكتاب. Hello world, a sentence of mixed text.\n\n';
-                var sizes = [1, 4, 16, 32];
-                var jsHeap = function(){ try { return performance.memory.usedJSHeapSize; } catch(e) { return -1; } };
+                var mk = function(chars){ return para.repeat(Math.ceil(chars / para.length)).slice(0, chars); };
                 (async function(){
-                  for (var i = 0; i < sizes.length; i++) {
-                    var chars = sizes[i] * 1024 * 1024 / 2, t = para.repeat(Math.ceil(chars / para.length)).slice(0, chars), h0 = jsHeap(), t0 = performance.now(), row = { mb: sizes[i], chars: t.length };
-                    try {
-                      var o = await window.LiCore.doc({ op: 'txt_render', text: t }); row.ok = o.html && o.html.length > t.length / 2; row.outChars = o.html ? o.html.length : 0;
-                    } catch (e) { row.ok = false; row.err = String(e && e.message || e).slice(0, 160); }
-                    row.ms = Math.round(performance.now() - t0); row.jsHeapDeltaMB = h0 < 0 ? -1 : Math.round((jsHeap() - h0) / 1048576);
-                    res.push(row); window.__liPart = JSON.stringify(res); if (!row.ok) break;
-                  }
-                  window.__liXfer = JSON.stringify(res);
+                  try {
+                    await window.LiCore.doc({ op: 'txt_render', text: 'warm up' });
+                    var sizes = [4000, 16000, 64000, 128000, 200000];
+                    for (var i = 0; i < sizes.length; i++) {
+                      var t = mk(sizes[i]), row = { chars: sizes[i], ms: [] };
+                      for (var k = 0; k < 3; k++) { var t0 = performance.now(); try { var o = await window.LiCore.doc({ op: 'txt_render', text: t }); row.ok = !!(o && o.html && o.html.length > t.length / 2); } catch (e) { row.ok = false; row.err = String(e && e.message || e).slice(0, 120); } row.ms.push(Math.round(performance.now() - t0)); }
+                      res.push(row); window.__liPart = JSON.stringify(res);
+                    }
+                    var many = performance.now(); for (var n = 0; n < 50; n++) await window.LiCore.doc({ op: 'txt_render', text: mk(4000) });
+                    var rej = { chars: 300000, limit: window.LiCore.limit }, r0 = performance.now();
+                    try { await window.LiCore.doc({ op: 'txt_render', text: mk(300000) }); rej.refused = false; } catch (e) { rej.refused = /doc-too-large/.test(String(e && e.message)); }
+                    rej.ms = Math.round(performance.now() - r0);
+                    window.__liXfer = JSON.stringify({ rows: res, fifty4k: Math.round(performance.now() - many - rej.ms), rej: rej });
+                  } catch (e) { window.__liXfer = JSON.stringify({ error: String(e && e.message || e) }); }
                 })();
                 return 'started';
               })()
@@ -66,13 +70,16 @@ class CapacitorTransportInstrumentedTest {
             val rows = waitFor(scenario, "window.__liXfer", 420)
             if (rows == "timeout") Log.i("LiWaraqa", "capacitor-transfer TIMEOUT partial=" + js(scenario, "window.__liPart"))
             assertTrue("transfer run finished", rows != "timeout")
-            val arr = org.json.JSONArray(JSONObject("{\"v\":$rows}").getString("v"))
+            val o = JSONObject(JSONObject("{\"v\":$rows}").getString("v"))
             val rt = Runtime.getRuntime()
-            Log.i("LiWaraqa", "capacitor-transfer rows=${arr} nativeHeapMB=${Debug.getNativeHeapAllocatedSize() / 1048576} javaHeapMB=${(rt.totalMemory() - rt.freeMemory()) / 1048576} maxJavaHeapMB=${rt.maxMemory() / 1048576}")
-            for (i in 0 until arr.length()) Log.i("LiWaraqa", "capacitor-transfer " + arr.getJSONObject(i))
-            // asserted floor: 1 MB and 4 MB chapters (typical large chapters) must cross the bridge; bigger sizes are limits to report
-            assertTrue("1 MB crosses the bridge", arr.length() >= 1 && arr.getJSONObject(0).optBoolean("ok"))
-            assertTrue("4 MB crosses the bridge", arr.length() >= 2 && arr.getJSONObject(1).optBoolean("ok"))
+            Log.i("LiWaraqa", "capacitor-transfer result=$o nativeHeapMB=${Debug.getNativeHeapAllocatedSize() / 1048576} javaHeapMB=${(rt.totalMemory() - rt.freeMemory()) / 1048576} maxJavaHeapMB=${rt.maxMemory() / 1048576}")
+            assertTrue("no script error: $o", !o.has("error"))
+            val arr = o.getJSONArray("rows")
+            for (i in 0 until arr.length()) assertTrue("rows ok: ${arr.getJSONObject(i)}", arr.getJSONObject(i).optBoolean("ok"))
+            // Requests up to the limit must be quick enough for reading (median of 3, emulator): the limit exists because larger ones were measured at 5-22 s
+            val last = arr.getJSONObject(arr.length() - 1).getJSONArray("ms"); val ms = (0 until 3).map { last.getInt(it) }.sorted()[1]
+            assertTrue("200k-char median ${ms} ms must stay under 2500 ms", ms < 2500)
+            assertTrue("above the limit the bridge is not used", o.getJSONObject("rej").optBoolean("refused"))
         }
     }
 }

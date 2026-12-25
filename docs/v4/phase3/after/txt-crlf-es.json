@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 568,
- "ms": 12.799999999988358,
+ "ms": 19.39999999999418,
  "thrown": null,
  "book": {
-  "id": "be27471868dcf",
+  "id": "b871e07d7810b",
   "title": "Libro de prueba qxtxtcrlTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,8 +44,8 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 16,
- "heapStartMB": 4.7,
+ "wallMs": 23,
+ "heapStartMB": 4.8,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",

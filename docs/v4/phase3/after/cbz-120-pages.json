@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 133122,
- "ms": 121.89999999999418,
+ "ms": 190.19999999998254,
  "thrown": null,
  "book": {
-  "id": "be717a3750a8b",
+  "id": "be7e850c59085",
   "title": "cbz-120-pages",
   "format": "epub",
   "orig": "CBZ",
@@ -44,9 +44,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 131,
+ "wallMs": 202,
  "heapStartMB": 4.7,
- "heapPeakMB": 7.1,
+ "heapPeakMB": 7.2,
  "errors": [],
  "impl": "js+dir",
  "epubReport": null,

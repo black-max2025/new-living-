@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 6452,
- "ms": 96.10000000000582,
+ "ms": 103.60000000000582,
  "thrown": null,
  "book": {
-  "id": "b1792c49c2eea",
+  "id": "b0b6300a3a670",
   "title": "كتاب الاختبار qxdocxarTITLE",
   "format": "epub",
   "orig": "DOCX",
@@ -44,9 +44,9 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 99,
- "heapStartMB": 4.8,
- "heapPeakMB": 5.7,
+ "wallMs": 107,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 6,
  "errors": [],
  "impl": "js+dir",
  "epubReport": null,

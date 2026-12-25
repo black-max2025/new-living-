@@ -4,15 +4,15 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 69381,
- "ms": 7.399999999994179,
+ "ms": 9.39999999999418,
  "thrown": null,
  "book": null,
  "nBooks": 0,
  "toasts": [
   "Could not import the file: epub-expanding-entry-64mb.epub"
  ],
- "wallMs": 15,
- "heapStartMB": 4.7,
+ "wallMs": 18,
+ "heapStartMB": 4.8,
  "heapPeakMB": null,
  "errors": [],
  "impl": "js",

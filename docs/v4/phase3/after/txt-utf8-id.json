@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 550,
- "ms": 14.299999999988358,
+ "ms": 18.300000000017462,
  "thrown": null,
  "book": {
-  "id": "be30d80b9e9d2",
+  "id": "bcda263e35b7c",
   "title": "Buku uji qxtxtutfTITLE",
   "format": "epub",
   "orig": "TXT",
@@ -44,8 +44,8 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 16,
- "heapStartMB": 4.7,
+ "wallMs": 24,
+ "heapStartMB": 4.8,
  "heapPeakMB": null,
  "errors": [],
  "impl": "native",

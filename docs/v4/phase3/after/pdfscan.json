@@ -4,10 +4,10 @@
  "label": "S",
  "askOcr": false,
  "bytesIn": 124170,
- "ms": 270.3999999999942,
+ "ms": 340.8999999999942,
  "thrown": null,
  "book": {
-  "id": "b6e192a49e050",
+  "id": "b5caf921aa669",
   "title": "pdfscan",
   "format": "pdf",
   "keys": [
@@ -42,7 +42,7 @@
  "toasts": [
   "Added 1 book"
  ],
- "wallMs": 278,
+ "wallMs": 351,
  "heapStartMB": 4.7,
  "heapPeakMB": 7.6,
  "errors": [],
