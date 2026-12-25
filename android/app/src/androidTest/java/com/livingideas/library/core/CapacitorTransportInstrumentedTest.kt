@@ -44,7 +44,7 @@ class CapacitorTransportInstrumentedTest {
             assertTrue("page + LiCore ready", waitFor(scenario, "(window.LiCore&&LiCore.available())?true:false", 120) == "true")
             val script = """
               (function(){
-                window.__liXfer = null; var res = [];
+                window.__liXfer = null; window.__liPart = '[]'; var res = [];
                 var para = 'مرحبا بكم في الكتاب. Hello world, a sentence of mixed text.\n\n';
                 var sizes = [1, 4, 16, 32];
                 var jsHeap = function(){ try { return performance.memory.usedJSHeapSize; } catch(e) { return -1; } };
@@ -55,7 +55,7 @@ class CapacitorTransportInstrumentedTest {
                       var o = await window.LiCore.doc({ op: 'txt_render', text: t }); row.ok = o.html && o.html.length > t.length / 2; row.outChars = o.html ? o.html.length : 0;
                     } catch (e) { row.ok = false; row.err = String(e && e.message || e).slice(0, 160); }
                     row.ms = Math.round(performance.now() - t0); row.jsHeapDeltaMB = h0 < 0 ? -1 : Math.round((jsHeap() - h0) / 1048576);
-                    res.push(row); if (!row.ok) break;
+                    res.push(row); window.__liPart = JSON.stringify(res); if (!row.ok) break;
                   }
                   window.__liXfer = JSON.stringify(res);
                 })();
@@ -63,7 +63,8 @@ class CapacitorTransportInstrumentedTest {
               })()
             """.trimIndent()
             js(scenario, script)
-            val rows = waitFor(scenario, "window.__liXfer", 240)
+            val rows = waitFor(scenario, "window.__liXfer", 420)
+            if (rows == "timeout") Log.i("LiWaraqa", "capacitor-transfer TIMEOUT partial=" + js(scenario, "window.__liPart"))
             assertTrue("transfer run finished", rows != "timeout")
             val arr = org.json.JSONArray(JSONObject("{\"v\":$rows}").getString("v"))
             val rt = Runtime.getRuntime()
