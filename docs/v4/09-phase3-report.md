@@ -69,6 +69,9 @@ Measured on the API 34 emulator only (runs 51760340959 and 51765295724; text onl
 - Stray pre-releases `waraqa-test-edfd2ae`, `waraqa-test-4f98119` remain; nothing was deleted.
 
 
+### 4c. Capacitor hop under the limit (API 34 emulator, CI run 51822894742, commit 261efc9; API 24 skipped by design)
+Median of 3 calls through WebView JS → Capacitor → JNI → Rust → back, text only, after one warm-up call: 16K chars 88 ms, 64K 293 ms, 128K 124 ms, 200K 155 ms (first sizes noisier: the very first measured call took 6.2 s even after a warm-up call, so first-use latency on a cold emulator is real and unexplained; later calls were 26-40 ms for 4K chars). 50 consecutive 4K-char calls took 1.67 s (about 33 ms each). A 300K-char request was refused in 9 ms (`doc-too-large`). Memory after the run: native heap 22 MB, Java heap 7 MB of 192 MB. Emulator numbers only; no real device.
+
 ## 4b. Android gate: PASSED (CI run 51665189677, commit 6c9759b)
 
 Earlier cycles were blocked by the runner, not by the app: run 51658698567 (emulator `FATAL: Not enough space to create userdata partition`, 3193 of 7373 MB) and run 51661846401 (API 24 passed; API 34 emulator 42 MB short, then cancelled by me). Only the workflow was changed (disk-freeing steps; one YAML slip of mine in run 51664495390 was fixed at once). No app code, release, pre-release or artifact was changed or deleted.
