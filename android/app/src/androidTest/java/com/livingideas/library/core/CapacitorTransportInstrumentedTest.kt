@@ -1,5 +1,6 @@
 package com.livingideas.library.core
 
+import android.os.Build
 import android.os.Debug
 import android.util.Log
 import androidx.test.core.app.ActivityScenario
@@ -7,13 +8,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.livingideas.library.MainActivity
 import org.json.JSONObject
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Phase 3 gap 6: the real app path for large chapters — WebView JS -> Capacitor bridge -> LiCorePlugin.docProcess -> JNI -> Rust -> back.
+ * Phase 3 gap 6: the real app path for large chapters — WebView JS (LiCore.doc) -> Capacitor bridge -> LiCorePlugin.docProcess -> JNI -> Rust -> back.
  * Only TEXT crosses (a JSON string); nothing is Base64-encoded (images stay in the web layer). The test builds the text inside the WebView,
  * so no size is ever pushed through adb or Kotlin first. Sizes above the asserted ones are measured and logged, not assumed to pass.
  * Numbers are from the CI emulator / runner, not from a physical device.
@@ -35,8 +37,11 @@ class CapacitorTransportInstrumentedTest {
 
     @Test
     fun largeChapterThroughCapacitorBridge() {
+        // Same condition as LiCoreInstrumentedTest.javascriptReachesRustAndBack: the API 24 system image ships a WebView too old to run the app's page,
+        // so the Capacitor hop is measured on API 30+ only (API 34 in CI). The JNI hop is measured on both (DocumentInstrumentedTest).
+        assumeTrue(Build.VERSION.SDK_INT >= 30)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            assertTrue("Capacitor + LiCore plugin ready", waitFor(scenario, "(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LiCore)?true:false", 90) == "true")
+            assertTrue("page + LiCore ready", waitFor(scenario, "(window.LiCore&&LiCore.available())?true:false", 120) == "true")
             val script = """
               (function(){
                 window.__liXfer = null; var res = [];
@@ -47,8 +52,7 @@ class CapacitorTransportInstrumentedTest {
                   for (var i = 0; i < sizes.length; i++) {
                     var chars = sizes[i] * 1024 * 1024 / 2, t = para.repeat(Math.ceil(chars / para.length)).slice(0, chars), h0 = jsHeap(), t0 = performance.now(), row = { mb: sizes[i], chars: t.length };
                     try {
-                      var r = await window.Capacitor.Plugins.LiCore.docProcess({ json: JSON.stringify({ op: 'txt_render', text: t }) });
-                      var o = JSON.parse(r.json); row.ok = o.html && o.html.length > t.length / 2; row.outChars = o.html ? o.html.length : 0;
+                      var o = await window.LiCore.doc({ op: 'txt_render', text: t }); row.ok = o.html && o.html.length > t.length / 2; row.outChars = o.html ? o.html.length : 0;
                     } catch (e) { row.ok = false; row.err = String(e && e.message || e).slice(0, 160); }
                     row.ms = Math.round(performance.now() - t0); row.jsHeapDeltaMB = h0 < 0 ? -1 : Math.round((jsHeap() - h0) / 1048576);
                     res.push(row); if (!row.ok) break;

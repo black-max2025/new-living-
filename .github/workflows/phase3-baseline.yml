@@ -24,5 +24,6 @@ jobs:
       - run: node scripts/phase3/summarize.mjs build/phase3/baseline build/phase3/fixtures
       - run: node scripts/phase3/compare-baseline.mjs build/phase3/baseline docs/v4/phase3/after
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with: { name: phase3-baseline, path: build/phase3/baseline, retention-days: 3 }
