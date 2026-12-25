@@ -539,6 +539,7 @@ if (process.env.LI_CORE_SMOKE) {
         const info = await c.info(), ort = await c.ortProbe();
         const done = await c.selfTest({ steps: 3, stepMs: 5 }, (e) => events.push(e.state));
         const cancelled = await c.selfTest({ id: 'x', steps: 500, stepMs: 5 }, (e) => { if (e.step === 2 && e.state === 'running') c.cancel('x'); });
+        await new Promise((r) => setTimeout(r, 400)); // progress events are delivered asynchronously: let them arrive before counting
         return { info, ort, done, cancelled, events, active: await c.activeJobs() };
       })()`);
       r.ok = r.info.api === 1 && r.ort.apiAvailable === true && r.done === 'done' && r.cancelled === 'cancelled' && r.events.length === 4 && r.active === 0;
