@@ -60,6 +60,23 @@ jobs:
         run: |
           node scripts/test-windows-integration-ui.js
           node scripts/test-pdf-scan.js
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: rust-verify-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-verify-
+      - name: Phase 4 and 5 (search, storage and integrity) in real Chromium, JavaScript and Rust core side by side, plus the original reader functions
+        run: |
+          (cd rust && cargo build --release --locked -p li-document --bin li-doc && cargo test --release --locked -p li-search -p li-storage -p li-document)
+          node scripts/test-ftsearch.js
+          FT_CORE=1 node scripts/test-ftsearch.js
+          node scripts/test-ftsearch-parity.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-storage.js
+          ST_CORE=1 node scripts/test-storage.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-original-functions.js
   android:
     needs: verify
     if: ${{ !cancelled() && needs.verify.result != 'failure' }}

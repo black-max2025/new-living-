@@ -9,6 +9,12 @@
 | Kotlin Gradle plugin 1.9.24 | Apache-2.0 | build only |
 No GPL, AGPL or LGPL component. `rust/Cargo.lock` pins every crate version.
 
+## Added by phase 4 and 5
+| Component | Licence | Shipped in |
+| --- | --- | --- |
+| Rust crate `unicode-normalization` 0.1 (+ transitive `tinyvec`, `tinyvec_macros`) for NFD folding of Latin text in `li-search` | MIT OR Apache-2.0 (tinyvec: Zlib OR Apache-2.0 OR MIT) | libraries |
+Phase 5 adds no dependency: hashing uses WebCrypto (renderer) and Node `crypto` (Windows main process); `li-storage` only decides.
+
 ## Already in the project
 Capacitor, JSZip (used under MIT), foliate-js, onnxruntime-web/-node, pngjs, Electron, electron-builder: MIT. pdf.js, Waraqa code and models, PaddleOCR, `@huggingface/transformers`, tesseract.js: Apache-2.0. yaml: ISC. Fonts: OFL. **`@browsermt/bergamot-translator` is MPL-2.0** (file-level copyleft, used unmodified). See `THIRD_PARTY.md`.
 

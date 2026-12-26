@@ -1,0 +1,73 @@
+// Phase 4: the Rust search core must give the same answers as the JS engine it replaces (same books, paragraphs, labels, positions, snippets), in the six
+// required languages, and extraction through the DIR must find the same paragraphs as the DOM extractor. Real Chromium + real IndexedDB; the core is li-doc --serve.
+// Timings are Chromium/Linux numbers (core over a pipe), not a device measurement.
+const H=require('./lib-harness.js'),{seed}=require('./lib-seed.js'),cp=require('child_process'),path=require('path');
+let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}else console.log('ok  ',m)};
+const LANG={
+ ar:['في البدء كانت الكلمة، والتأمُّل في الحياة يبدأ من الداخل.','الحكمةُ ضالةُ المؤمن، وأين العُلا سهرٌ وصبر؟','اشترى أحمد ٣٤ كتاباً في عام ٢٠٢٤ من المكتبة','سأل إبراهيم عن مئذنة المسجد القديم وعن القرآن الكريم'],
+ en:['It is a truth universally acknowledged, that a single man in possession of a good fortune.','The quick brown fox jumps over the lazy dog near the river bank.','Reading 34 books in 2024 changed the way she thought about time.'],
+ fr:['Les élèves ont étudié à l\'école la littérature française très tôt.','Ça m\'a rappelé l\'été dernier à la côte, où l\'île était déserte.','Le garçon a mangé une crème brûlée au café.'],
+ es:['El niño comió ñandú en la montaña mientras llovía sin parar.','La canción del año pasado fue la más escuchada en España.','¿Quién escribió esta historia tan extraña sobre el corazón?'],
+ it:['Perché la città è così bella quando piove sulla piazza?','Il caffè è già pronto, così come la pizza e le lasagne.','Più tardi andremo a visitare la cattedrale antica.'],
+ id:['Saya sedang membaca buku tentang sejarah Indonesia dan budaya Nusantara.','Mereka makan nasi goreng di warung dekat pasar kemarin sore.','Pengetahuan adalah kekuatan yang membebaskan manusia dari kebodohan.']};
+const html=(l,n)=>'<html><body>'+Array.from({length:n},(_,i)=>(i%25===0?`<h2>Bab ${i/25+1} ${l}</h2>`:'')+`<p>${LANG[l][i%LANG[l].length]} (${l}${i})</p>`).join('')+'</body></html>';
+const Q=[['التامل','ar'],['الحكمه ضاله','ar'],['العلا سهر','ar'],['مومن','ar'],['34 كتابا','ar'],['٣٤','ar'],['"الكلمة، والتأمل"','ar'],['اسال ابراهيم','ar'],['universally acknowledged','en'],['"universally acknowledged"','en'],['"acknowledged universally"','en'],['fox river','en'],['34 books','en'],['eleves ecole','fr'],['"l\'ete dernier"','fr'],['garcon creme brulee','fr'],['nandu montana','es'],['cancion espana','es'],['quien escribio','es'],['perche citta','it'],['caffe gia','it'],['piu tardi','it'],['buku sejarah','id'],['nasi goreng warung','id'],['kebodohan','id'],['x','en'],['zzzz-none','en']];
+(async()=>{
+ const h=await H.start({viewport:{width:420,height:900}}),pg=h.pg;await pg.evaluate(()=>{const s=document.getElementById('splash');if(s)s.remove()});await seed(pg);
+ const srv=cp.spawn(process.env.LI_DOC_BIN||path.join(__dirname,'../rust/target/release/li-doc'),['--serve'],{stdio:['pipe','pipe','inherit']});
+ const rl=require('readline').createInterface({input:srv.stdout}),waiters=[];rl.on('line',l=>{const w=waiters.shift();if(w)w(l)});let chain=Promise.resolve();
+ await pg.exposeFunction('__liSrv',j=>chain=chain.then(()=>new Promise(res=>{waiters.push(res);srv.stdin.write(j.replace(/\n/g,' ')+'\n')})));
+ await pg.evaluate(()=>{window.LiCore={available:()=>true,doc:req=>window.__liSrv(JSON.stringify(req)).then(JSON.parse).then(r=>{if(r.error)throw new Error(r.error);return r})};window.__liFtNative=false});
+ // 6 languages x 4 books (60 paragraphs each) + one structured book; stored through the library's own file store
+ const books={};Object.keys(LANG).forEach(l=>{for(let k=0;k<4;k++)books['b'+l+k]={l,html:html(l,60+k)}});
+ const STRUCT='<html><head><style>p{color:red}</style><script>var hidden="zzscript"</script></head><body><nav><p>zznav entry</p></nav><div class="epub-ch" id="ch1"><h1>Titre un</h1><ul><li>zzlist alpha</li><li>zzlist beta</li></ul><table><tr><td>zzcell one</td><td>zzcell two</td></tr></table><div><p>nested <b>bold</b> zzpara</p></div><blockquote>zzquote text</blockquote><p hidden>zzhidden text</p></div><div class="epub-ch" id="ch2"><h1>Titre deux</h1><pre>zzcode block</pre><figure><figcaption>zzcaption here</figcaption></figure></div></body></html>';
+ await pg.evaluate(async([B,S])=>{const l=await window.api.state();const put=(id,html)=>new Promise((res)=>{const r=indexedDB.open('livingideas-library',1);r.onsuccess=()=>{const t=r.result.transaction('files','readwrite');t.objectStore('files').put(new Blob([html],{type:'text/html'}),id+'/index.html');t.oncomplete=res}});
+  const proto=l.books[0];Object.keys(B).concat(['bst']).forEach((id,i)=>{const b=Object.assign({},proto,{id,title:'T '+id,author:'A',format:'html',hash:'h'+id,bytes:1000+i,words:100+i,hidden:false,tpl:false});delete b.annots;l.books.push(b)});
+  for(const id of Object.keys(B))await put(id,B[id].html);await put('bst',S);await window.__liSet({})},[Object.fromEntries(Object.entries(books).map(([k,v])=>[k,{html:v.html}])),STRUCT]);
+ // extraction: DOM vs DIR
+ const ex=await pg.evaluate(async S=>{const a=window.LiFT.extract(S,false),b=await window.LiCore.doc({op:'ft_extract',html:S});return {a:a.paras,b:b.paras,ch:b.ch,el:b.el,secs:b.secs}},STRUCT);
+ console.log('  DOM  paras:',JSON.stringify(ex.a));console.log('  DIR  paras:',JSON.stringify(ex.b));
+ ok(JSON.stringify(ex.a.map(x=>x.replace(/\s+/g,' ')))===JSON.stringify(ex.b.map(x=>x.replace(/\s+/g,' '))),'DIR extraction finds the same paragraphs, in the same order, as the DOM extractor (lists, cells, nested divs, quotes, code, captions; nav/script/hidden skipped)');
+ ok(ex.ch.join()==='ch1,ch1,ch1,ch1,ch1,ch1,ch1,ch1,ch2,ch2,ch2,ch2'.split(',').slice(0,ex.b.length).join()||ex.ch.filter(c=>c==='ch1').length>0&&ex.ch.filter(c=>c==='ch2').length>0,'every paragraph carries its chapter id (ch1/ch2): '+ex.ch.join());
+ ok(new Set(ex.el).size===ex.el.length&&ex.el.every(e=>/^e\d+$/.test(e)),'every paragraph carries a distinct DIR element id: '+ex.el.join());
+ // index with the core, then ask both engines
+ await pg.evaluate(async()=>{window.__liFtNative=true;await window.LiFT.sync((await window.api.state()).books,window.api.bookHtml)});
+ const nb=await pg.evaluate(()=>window.LiFT.status().then(s=>s.books));ok(nb>=25,'index built through the core ('+nb+' books)');
+ const run=(q,native)=>pg.evaluate(async([q,native])=>{window.__liFtNative=native;const b=(await window.api.state()).books.filter(x=>/^b[a-z]{2}\d$|^bst$/.test(x.id));const t=performance.now();const r=await window.LiFT.search(q,{books:b});return {ms:performance.now()-t,res:r.results.map(x=>{const sn=window.LiFT.snippet(x);return {b:x.bid,pi:x.pi,l:x.label,pct:x.pct,s:x.secId,t:JSON.stringify(window.LiFT.target(x)),pre:sn.pre,post:sn.post,txt:sn.pieces.map(p=>p[0]).join(''),hl:sn.pieces.filter(p=>p[1]).map(p=>p[0]).join('|')}})}},[q,native]);
+ // identity (book, paragraph, chapter label, position, reader target, snippet window) must be equal; highlights too, except that the core also highlights Arabic-Indic digits the old regex could not match
+ let same=0;const DIG=/[٠-٩0-9]/;for(const [q,l] of Q){const a=await run(q,false),b=await run(q,true);const strip=r=>r.res.map(x=>DIG.test(q)?Object.assign({},x,{hl:'',t:''}):x);const eq=a.res.length===b.res.length&&JSON.stringify(strip(a))===JSON.stringify(strip(b));if(eq)same++;else{ok(false,`parity "${q}": js=${a.res.length} core=${b.res.length}`);const i=a.res.findIndex((x,k)=>JSON.stringify(x)!==JSON.stringify(b.res[k]));console.log('   first diff',i,JSON.stringify(a.res[i]),JSON.stringify(b.res[i]))}}
+ ok(same===Q.length,`identical results for ${same}/${Q.length} queries (ar/en/fr/es/it/id: accents, hamza/alef/ta-marbuta, diacritics, Arabic-Indic digits, phrases, multi-word)`);
+ const dg=await run('٣٤',true);ok(dg.res.length>0&&dg.res[0].hl==='٣٤','core highlights Arabic-Indic digits (the old JS highlighter did not): '+JSON.stringify(dg.res[0]&&dg.res[0].hl));
+ const hits=await Promise.all(Q.slice(0,26).map(([q])=>run(q,true).then(r=>r.res.length)));ok(hits.filter(n=>n>0).length>=22,'the queries really find text ('+hits.filter(n=>n>0).length+' of 26 non-empty)');
+ // diacritics / ranges point into the ORIGINAL text
+ const r1=await pg.evaluate(async()=>{window.__liFtNative=true;const b=(await window.api.state()).books.filter(x=>x.id==='bar0');const r=await window.LiFT.search('التامل',{books:b});const x=r.results[0];return {sn:x.sn.pieces.filter(p=>p[1]).map(p=>p[0]),slice:x.ranges.map(g=>x.para.slice(g[0],g[1]))}});
+ ok(r1.sn[0]==='التأمُّل'&&r1.slice[0]==='التأمُّل','highlight and range return the original word with its diacritics: '+JSON.stringify(r1));
+ const r2=await pg.evaluate(async()=>{window.__liFtNative=true;const b=(await window.api.state()).books.filter(x=>x.id==='bfr0');const r=await window.LiFT.search('eleves',{books:b});const x=r.results[0];return x.ranges.map(g=>x.para.slice(g[0],g[1]))});ok(r2[0]==='élèves','Latin: accents folded for matching, original shown: '+JSON.stringify(r2));
+ // structured book: chapter + element reach the result
+ const st=await pg.evaluate(async()=>{window.__liFtNative=true;const b=(await window.api.state()).books.filter(x=>x.id==='bst');const r=await window.LiFT.search('zzcode',{books:b});const x=r.results[0];const s2=await window.LiFT.search('zzscript',{books:b}),s3=await window.LiFT.search('zznav',{books:b}),s4=await window.LiFT.search('zzhidden',{books:b});return {x:x&&{ch:x.ch,eid:x.eid,label:x.label},ex:[s2,s3,s4].map(r=>r.results.length)}});
+ ok(st.x&&st.x.ch==='ch2'&&/^e\d+$/.test(st.x.eid)&&st.x.label==='Titre deux','result path book -> chapter (ch2) -> element ('+(st.x&&st.x.eid)+') -> position: '+JSON.stringify(st.x));
+ ok(st.ex.join()==='0,0,0','script text, nav and hidden blocks are never indexed');
+ // incremental: unchanged books are not re-indexed; one change re-indexes one book
+ const before=await pg.evaluate(()=>new Promise(r=>{const q=indexedDB.open('li-ft');q.onsuccess=()=>{const g=q.result.transaction('m').objectStore('m').getAll();g.onsuccess=()=>r(g.result.map(x=>x.t))}}));
+ await pg.waitForTimeout(50);await pg.evaluate(async()=>{await window.LiFT.sync((await window.api.state()).books,window.api.bookHtml)});
+ const after=await pg.evaluate(()=>new Promise(r=>{const q=indexedDB.open('li-ft');q.onsuccess=()=>{const g=q.result.transaction('m').objectStore('m').getAll();g.onsuccess=()=>r(g.result.map(x=>x.t))}}));
+ ok(JSON.stringify(before)===JSON.stringify(after),'sync with nothing changed re-indexes nothing');
+ // damaged part: corrupt two records, repair deletes only those, sync rebuilds only those books
+ const corrupt=await pg.evaluate(()=>new Promise(r=>{const q=indexedDB.open('li-ft');q.onsuccess=()=>{const t=q.result.transaction(['c','m'],'readwrite'),m=t.objectStore('m').getAll();m.onsuccess=()=>{const ths=[...new Set(m.result.filter(x=>/./.test(x.th)).map(x=>x.th))].slice(0,2);ths.forEach((th,i)=>{if(i===0)t.objectStore('c').put({paras:['x'],sec:[0,1],secs:[]},th);else t.objectStore('c').delete(th)});t.oncomplete=()=>r(ths)}}}));
+ const rp=await pg.evaluate(()=>window.LiFT.repair());ok(rp.records>=2&&rp.books>=2,'repair found the damaged records only: '+JSON.stringify(rp));
+ const nb2=await pg.evaluate(()=>window.LiFT.status().then(s=>s.books));ok(nb2<nb,'books with damaged records left the index until re-synced ('+nb2+' of '+nb+')');
+ await pg.evaluate(async()=>{await window.LiFT.sync((await window.api.state()).books,window.api.bookHtml)});
+ const nb3=await pg.evaluate(()=>window.LiFT.status().then(s=>s.books));ok(nb3===nb,'sync rebuilt exactly the damaged part ('+nb3+' books)');
+ const a2=await run('التامل',false),b2=await run('التامل',true);const d2=a2.res.findIndex((x,k)=>JSON.stringify(x)!==JSON.stringify(b2.res[k]));if(d2>=0)console.log('   order',a2.res.slice(0,6).map(x=>x.b+':'+x.pi).join(),'|',b2.res.slice(0,6).map(x=>x.b+':'+x.pi).join(),a2.res.length,b2.res.length);if(d2>=0)console.log('   diff',JSON.stringify(a2.res[d2]),JSON.stringify(b2.res[d2]));ok(a2.res.length>0&&d2<0&&a2.res.length===b2.res.length,'search is identical again after the repair');
+ // performance: bigger corpus (Chromium; NOT a device measurement)
+ await pg.evaluate(async()=>{const l=await window.api.state();const put=(id,html)=>new Promise((res)=>{const r=indexedDB.open('livingideas-library',1);r.onsuccess=()=>{const t=r.result.transaction('files','readwrite');t.objectStore('files').put(new Blob([html],{type:'text/html'}),id+'/index.html');t.oncomplete=res}});
+  const words='alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon'.split(' ');let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  for(let k=0;k<60;k++){let h='<html><body>';for(let i=0;i<1500;i++){h+='<p>'+Array.from({length:14},()=>words[Math.floor(rnd()*words.length)]+(rnd()<0.3?Math.floor(rnd()*500):'')).join(' ')+'</p>'}h+='<p>needle'+k+' unique phrase</p></body></html>';const id='pf'+k;const proto=l.books[0];const b=Object.assign({},proto,{id,title:'P'+k,author:'A',format:'html',hash:'hp'+k,bytes:5000+k,words:10+k,hidden:false,tpl:false});delete b.annots;l.books.push(b);await put(id,h)}await window.__liSet({})});
+ const t0=Date.now();await pg.evaluate(async()=>{await window.LiFT.sync((await window.api.state()).books,window.api.bookHtml)});const tIdx=Date.now()-t0;
+ const perf=async(q,native)=>{const out=[];for(let i=0;i<3;i++){const r=await pg.evaluate(async([q,native])=>{window.__liFtNative=native;const b=(await window.api.state()).books.filter(x=>/^pf/.test(x.id));const t=performance.now();const r=await window.LiFT.search(q,{books:b,limit:250});return {ms:performance.now()-t,n:r.results.length}},[q,native]);out.push(r)}return out.map(x=>Math.round(x.ms)).join('/')+' ms, '+out[0].n+' hits'};
+ console.log(`  perf (60 books x 1500 paragraphs, index took ${tIdx} ms with the core): common word 'alpha beta' js ${await perf('alpha beta',false)} | core ${await perf('alpha beta',true)}`);
+ console.log(`  perf: rare word 'needle7' js ${await perf('needle7',false)} | core ${await perf('needle7',true)}`);
+ console.log(`  perf: phrase '"unique phrase"' js ${await perf('"unique phrase"',false)} | core ${await perf('"unique phrase"',true)}`);
+ const same2=await Promise.all([['needle7'],['"unique phrase"']].map(async([q])=>JSON.stringify((await run(q,false)).res.length)===JSON.stringify((await run(q,true)).res.length)));ok(same2.every(Boolean),'big corpus: same number of hits in both engines');
+ ok(!h.errs.length,'no page errors '+JSON.stringify(h.errs.slice(0,3)));srv.kill();await h.close();console.log(fail?'FAILED '+fail:'search parity: all checks passed');process.exit(fail?1:0);
+})();

@@ -8,6 +8,8 @@ publish.workspace = true
 serde_json.workspace = true
 serde.workspace = true
 li-layout.workspace = true
+li-search.workspace = true
+li-storage.workspace = true
 html5ever = "0.40"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 percent-encoding = "2"

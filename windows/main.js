@@ -165,6 +165,9 @@ ipcMain.handle('cat:fetch', async (e, u, rid) => {
   const rd = res.body.getReader();
   for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; if (got > MAX) { try { rd.cancel(); } catch (x) {} throw new Error('file too large'); } chunks.push(value); const now = Date.now(); if (now - last > 120) { last = now; try { e.sender.send('cat:prog', { rid, got, total }); } catch (x) {} } }
   try { e.sender.send('cat:prog', { rid, got, total: total || got }); } catch (x) {}
+  // completeness: empty or cut-off downloads are refused (Content-Length is only trusted when the body was not compressed in transit)
+  if (got === 0) throw new Error('download-empty');
+  if (total > 0 && !res.headers.get('content-encoding') && got < total) throw new Error('download-incomplete');
   return Buffer.concat(chunks.map((c) => Buffer.from(c)));
 });
 ipcMain.on('open-url', (_e, u) => { if (/^(https?:|mailto:)/i.test(String(u))) shell.openExternal(String(u)); });

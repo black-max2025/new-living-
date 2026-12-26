@@ -3,6 +3,7 @@
 
 pub mod css;
 pub mod dir;
+pub mod ft;
 pub mod epub;
 pub mod markdown;
 pub mod sanitize;
@@ -35,7 +36,7 @@ fn via_dir(mut out: Value, format: &str, req: &Value) -> Value {
 pub fn process(request: &str) -> Result<String, String> {
     let req: Value = serde_json::from_str(request).map_err(|e| format!("bad request: {e}"))?;
     let out = match req["op"].as_str().unwrap_or("") {
-        "info" => json!({"ok": true, "api": API, "ops": ["epub_render", "html_sanitize", "md_render", "txt_render", "dir_from_html", "pdf_lines", "pdf_stats", "pdf_paras", "pdf_blocks"]}),
+        "info" => json!({"ok": true, "api": API, "ops": ["epub_render", "html_sanitize", "md_render", "txt_render", "dir_from_html", "ft_extract", "ft_norm", "ft_vocab", "ft_load", "ft_search", "ft_drop", "ft_config", "ft_stats", "st_check", "st_plan", "st_path", "st_download", "pdf_lines", "pdf_stats", "pdf_paras", "pdf_blocks"]}),
         "epub_render" => epub::render(&req)?,
         "html_sanitize" => {
             // Reading mode for imported HTML: no scripts, handlers, remote resources, forms or frames; the page's own CSS is
@@ -56,6 +57,9 @@ pub fn process(request: &str) -> Result<String, String> {
             o
         }
         "dir_from_html" => dir_from_html(&req)?,
+        "ft_extract" => ft::extract(&req)?,
+        op if op.starts_with("st_") => li_storage::process(op, &req)?.ok_or("bad storage request")?,
+        op if op.starts_with("ft_") => li_search::process(op, &req).ok_or("bad search request")??,
         op @ ("pdf_lines" | "pdf_stats" | "pdf_paras" | "pdf_blocks") => li_layout::pdf::process(op, &req).ok_or("bad pdf request")??,
         "md_render" => via_dir(markdown::render(req["text"].as_str().ok_or("text missing")?), "markdown", &req),
         "txt_render" => via_dir(txt::render(req["text"].as_str().ok_or("text missing")?), "txt", &req),
