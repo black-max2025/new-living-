@@ -1,0 +1,205 @@
+{
+ "id": "epub2-fr-ncx",
+ "file": "epub2-fr-ncx.epub",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 4596,
+ "ms": 29.5,
+ "thrown": null,
+ "book": {
+  "id": "b1822a64994a2",
+  "title": "Livre de test epub2-fr",
+  "format": "epub",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio"
+  ],
+  "cover": true,
+  "author": "Synthetic Author"
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 32,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 5.6,
+ "errors": [],
+ "impl": "native",
+ "epubReport": {
+  "chapters_skipped_empty": 0,
+  "css": {
+   "at_rules_dropped": [],
+   "declarations_dropped": 0,
+   "removed": {},
+   "rules_dropped": 0,
+   "rules_kept": 6
+  },
+  "css_groups": 1,
+  "fixed_layout": false,
+  "removed_risks": {
+   "remote-reference-candidates": 4
+  },
+  "toc_entries_in": 3,
+  "toc_entries_kept": 3
+ },
+ "htmlSha": "ab724a0741b79da8f0ec116b1da9999c941bd57b6d79937a01e1c03bf3a1ca48",
+ "metrics": {
+  "bytes": 4213,
+  "textLen": 928,
+  "textHead": "ContentsChapitre premier TOC-ADeuxième partie TOC-BSous-titre TOC-CChapitre premier qxepub2fH1La lecture est la première porte vers la connaissance, été comme h",
+  "chapters": 4,
+  "chapterIds": [
+   "ch1",
+   "ch2",
+   "ch3",
+   "ch4"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   "fr",
+   "fr",
+   "es",
+   "fr"
+  ],
+  "chaptersDir": [
+   "ltr",
+   "ltr",
+   "ltr",
+   "ltr"
+  ],
+  "headings": {
+   "h1": 4,
+   "h2": 2,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 6
+  },
+  "p": 9,
+  "li": 7,
+  "ul": 1,
+  "ol": 2,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 1,
+  "tr": 2,
+  "colspan": 1,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 1,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 1,
+  "figcaption": 1,
+  "svg": 0,
+  "links": {
+   "internal": 7,
+   "internalBroken": 0,
+   "external": 1,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 1,
+   "noterefHref": 1,
+   "footnoteIds": 0,
+   "aside": 1
+  },
+  "poem": {
+   "classPoem": 1,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 1,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 10,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 1,
+   "remoteLoads": 0,
+   "remoteSamples": [
+    "https://example.org/"
+   ],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": true,
+   "bkToc": true,
+   "navEls": 1,
+   "tocListId": false,
+   "tocLinks": 3,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 5,
+   "auto": 3
+  },
+  "lang": {
+   "fr": 4,
+   "es": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": true,
+   "pubmarkInClass": 1
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 18,
+ "phrasesMissing": [],
+ "deterministic": true
+}

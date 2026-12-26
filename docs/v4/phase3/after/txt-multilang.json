@@ -1,0 +1,191 @@
+{
+ "id": "txt-multilang",
+ "file": "txt-multilang.txt",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 675,
+ "ms": 16.699999999982538,
+ "thrown": null,
+ "book": {
+  "id": "b630e594e5c20",
+  "title": "txt-multilang",
+  "format": "epub",
+  "orig": "TXT",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": false,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 20,
+ "heapStartMB": 4.7,
+ "heapPeakMB": null,
+ "errors": [],
+ "impl": "native",
+ "epubReport": null,
+ "htmlSha": "94e09b17828d294f563619eec6a2b919d526d9f750bf38e9c397013949eb3872",
+ "metrics": {
+  "bytes": 7304,
+  "textLen": 1316,
+  "textHead": "txt-multilangTXT · 5 sections · ~1 min readStart reading ContentsChapitre premier qxtxtmlHfrCapítulo uno qxtxtmlHesCapitolo primo qxtxtmlHitBab satu qxtxtmlHidا",
+  "chapters": 5,
+  "chapterIds": [
+   "ch1",
+   "ch2",
+   "ch3",
+   "ch4",
+   "ch5"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "chaptersDir": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "headings": {
+   "h1": 1,
+   "h2": 6,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 7
+  },
+  "p": 6,
+  "li": 5,
+  "ul": 0,
+  "ol": 1,
+  "blockquote": 0,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 0,
+  "tr": 0,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 0,
+  "imgDataUri": 0,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 19,
+   "internalBroken": 0,
+   "external": 0,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 2,
+   "styleAttrs": 0,
+   "classAttrs": 21,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 0,
+   "remoteLoads": 0,
+   "remoteSamples": [],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": true,
+   "bkToc": true,
+   "navEls": 1,
+   "tocListId": false,
+   "tocLinks": 5,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 1,
+   "auto": 24
+  },
+  "lang": {
+   "en": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": true,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 10,
+ "phrasesMissing": [],
+ "deterministic": true
+}

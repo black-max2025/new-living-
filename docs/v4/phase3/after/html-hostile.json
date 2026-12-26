@@ -1,0 +1,179 @@
+{
+ "id": "html-hostile",
+ "file": "html-hostile.html",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 1484,
+ "ms": 7.5,
+ "thrown": null,
+ "book": {
+  "id": "bfa92e6eee29c",
+  "title": "Test Book html-hostile",
+  "format": "html",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio"
+  ],
+  "cover": false,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 10,
+ "heapStartMB": 4.7,
+ "heapPeakMB": null,
+ "errors": [],
+ "impl": "js",
+ "epubReport": null,
+ "htmlSha": "0879f4105586b64cb3cdb235c206dcd7bb691d0dbda0320e347eb277066a0423",
+ "metrics": {
+  "bytes": 1484,
+  "textLen": 515,
+  "textHead": "Chapter One qxhtmlhoH1Reading is the first door to knowledge, and through it people come to know the world qxhtmlhoP1.Second Section qxhtmlhoH2Reading is the fi",
+  "chapters": 0,
+  "chapterIds": [],
+  "chapterIdsPattern": true,
+  "chaptersLang": [],
+  "chaptersDir": [],
+  "headings": {
+   "h1": 1,
+   "h2": 1,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 2
+  },
+  "p": 4,
+  "li": 2,
+  "ul": 1,
+  "ol": 0,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 1,
+  "tr": 2,
+  "colspan": 1,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 0,
+  "imgRemote": 1,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 1,
+   "internalBroken": 0,
+   "external": 1,
+   "other": 1,
+   "otherSamples": [
+    "javascript:void(0)"
+   ]
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 1,
+   "script": 1,
+   "onAttrs": 1,
+   "iframe": 1,
+   "object": 0,
+   "embed": 0,
+   "form": 2,
+   "metaRefresh": 1,
+   "jsHref": 1,
+   "dataHtmlHref": 0,
+   "linkRel": 1,
+   "remoteRefs": 5,
+   "remoteLoads": 4,
+   "remoteSamples": [
+    "https://example.org/",
+    "https://example.invalid/r.png",
+    "https://example.invalid/f",
+    "https://example.invalid/p",
+    "https://example.invalid/s.css"
+   ],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 1
+  },
+  "lang": {
+   "en": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": true,
+   "pubmarkInClass": 1
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 11,
+ "phrasesMissing": [],
+ "storedByteIdentical": true,
+ "deterministic": true
+}

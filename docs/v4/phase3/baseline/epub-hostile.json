@@ -1,0 +1,185 @@
+{
+ "id": "epub-hostile",
+ "file": "epub-hostile.epub",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 1772,
+ "ms": 17,
+ "thrown": null,
+ "book": {
+  "id": "b980837b097d1",
+  "title": "Hostile",
+  "format": "epub",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio"
+  ],
+  "cover": false,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 22,
+ "heapStartMB": 4.5,
+ "heapPeakMB": null,
+ "errors": [],
+ "htmlSha": "da5e7c2fa880cf4dfd19e959bd273f75825ea02d8b2b8dfb4d84c23729b59980",
+ "metrics": {
+  "bytes": 1057,
+  "textLen": 52,
+  "textHead": "Hostile qxhost1Text qxhost2 js link extcover qxhost3",
+  "chapters": 1,
+  "chapterIds": [
+   "ch1"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   null
+  ],
+  "chaptersDir": [
+   null
+  ],
+  "headings": {
+   "h1": 1,
+   "h2": 0,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 1
+  },
+  "p": 2,
+  "li": 0,
+  "ul": 0,
+  "ol": 0,
+  "blockquote": 0,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 0,
+  "tr": 0,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 0,
+  "imgRemote": 1,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 1,
+  "links": {
+   "internal": 1,
+   "internalBroken": 1,
+   "external": 1,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 1,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 1,
+   "object": 1,
+   "embed": 0,
+   "form": 2,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 5,
+   "remoteSamples": [
+    "https://example.invalid/x",
+    "https://example.invalid/frame",
+    "https://example.invalid/o",
+    "https://example.invalid/post",
+    "https://example.invalid/remote.png"
+   ],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 1
+  },
+  "lang": {
+   "en": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 3,
+ "phrasesMissing": [],
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "Hostile",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "epub-hostile.jpg",
+ "deterministic": true
+}

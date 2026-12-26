@@ -19,9 +19,11 @@
     return JSZip.loadAsync(buf).then(function (z) {
       zip = z; if (!zip.file('word/document.xml')) throw new Error('nodoc');
       var rd = function (n) { return zip.file(n) ? zip.file(n).async('string') : Promise.resolve(''); };
-      return Promise.all([rd('word/document.xml'), rd('word/_rels/document.xml.rels'), rd('word/numbering.xml'), rd('word/styles.xml'), rd('docProps/core.xml'), rd('word/footnotes.xml')]);
+      var hfFiles = zip.file(/^word\/(header|footer)[^\/]*\.xml$/i);
+      return Promise.all([Promise.all([rd('word/document.xml'), rd('word/_rels/document.xml.rels'), rd('word/numbering.xml'), rd('word/styles.xml'), rd('docProps/core.xml'), rd('word/footnotes.xml'), rd('word/endnotes.xml')]),
+        Promise.all(hfFiles.map(function (f) { return f.async('string').then(function (t) { return [f.name, t]; }); }))]).then(function (x) { var r = x[0]; r.hf = {}; x[1].forEach(function (e) { r.hf[e[0]] = e[1]; }); return r; });
     }).then(function (r) {
-      var doc = parse(r[0]), relDoc = parse(r[1]), numDoc = parse(r[2]), styDoc = parse(r[3]), core = parse(r[4]), fnDoc = parse(r[5]);
+      var doc = parse(r[0]), relDoc = parse(r[1]), numDoc = parse(r[2]), styDoc = parse(r[3]), core = parse(r[4]), fnDoc = parse(r[5]), enDoc = parse(r[6]);
       if (!doc || doc.getElementsByTagName('parsererror').length) throw new Error('bad');
       if (relDoc) kids(relDoc.documentElement, 'Relationship').forEach(function (e) { rels[e.getAttribute('Id')] = { t: e.getAttribute('Target'), m: e.getAttribute('TargetMode') }; });
       if (styDoc) kids(styDoc.documentElement, 'style').forEach(function (s) {
@@ -32,11 +34,12 @@
         var abs = {}; kids(numDoc.documentElement, 'abstractNum').forEach(function (a) { var lv = {}; kids(a, 'lvl').forEach(function (l) { var f = kid(l, 'numFmt'); lv[wattr(l, 'ilvl')] = f ? wattr(f, 'val') : 'decimal'; }); abs[wattr(a, 'abstractNumId')] = lv; });
         kids(numDoc.documentElement, 'num').forEach(function (n) { var a = kid(n, 'abstractNumId'); nums[wattr(n, 'numId')] = a ? abs[wattr(a, 'val')] || {} : {}; });
       }
-      var fnList = [];
+      var fnList = [], endn = {};
       var fnText = function (id) { return foot[id] || ''; };
       // footnotes
       var fnProm = Promise.resolve();
-      var ctx = { footRefs: [] };
+      var ctx = { footRefs: [], endRefs: [] };
+      if (enDoc) kids(enDoc.documentElement, 'endnote').forEach(function (f) { var id = wattr(f, 'id'); if (+id > 0) endn[id] = kids(f, 'p').map(function (p) { return textOf(p); }).join(' ').trim(); });
       if (fnDoc) kids(fnDoc.documentElement, 'footnote').forEach(function (f) { var id = wattr(f, 'id'); if (+id > 0) foot[id] = kids(f, 'p').map(function (p) { return textOf(p); }).join(' ').trim(); });
 
       function textOf(p) { var s = ''; (function walk(n) { for (var c = n.firstElementChild; c; c = c.nextElementSibling) { if (c.localName === 't') s += c.textContent; else if (c.localName === 'tab') s += ' '; else if (c.localName !== 'instrText' && c.localName !== 'del') walk(c); } })(p); return s; }
@@ -52,27 +55,42 @@
         return '<!--' + key + '-->';
       }
       function runsHtml(p) {
-        var out = '', pending = null;
+        var out = '', pending = null, fld = { instr: '', skip: false };
         var flush = function () { if (pending) { out += wrap(pending.t, pending.f); pending = null; } };
-        var wrap = function (t, f) { if (!t) return ''; var h = esc(t).replace(/\t/g, ' '); if (f.sup) h = '<sup>' + h + '</sup>'; else if (f.sub) h = '<sub>' + h + '</sub>'; if (f.b) h = '<strong>' + h + '</strong>'; if (f.i) h = '<em>' + h + '</em>'; if (f.u) h = '<u>' + h + '</u>'; if (f.s) h = '<s>' + h + '</s>'; return h; };
-        var add = function (t, f) { var k = [f.b, f.i, f.u, f.s, f.sup, f.sub].join(); if (pending && pending.k === k) pending.t += t; else { flush(); pending = { t: t, f: f, k: k }; } };
+        var wrap = function (t, f) { if (!t) return ''; var h = esc(t).replace(/\t/g, ' '); if (f.sup) h = '<sup>' + h + '</sup>'; else if (f.sub) h = '<sub>' + h + '</sub>'; if (f.b) h = '<strong>' + h + '</strong>'; if (f.i) h = '<em>' + h + '</em>'; if (f.u) h = '<u>' + h + '</u>'; if (f.s) h = '<s>' + h + '</s>'; var st = (f.c ? 'color:#' + f.c + ';' : '') + (f.hl ? 'background-color:' + f.hl + ';' : '') + (f.ff ? 'font-family:' + f.ff + ';' : '') + (f.sz ? 'font-size:' + f.sz + 'pt;' : ''); if (st) h = '<span style="' + st + '">' + h + '</span>'; return h; };
+        var add = function (t, f) { var k = [f.b, f.i, f.u, f.s, f.sup, f.sub, f.c, f.hl, f.ff, f.sz].join(); if (pending && pending.k === k) pending.t += t; else { flush(); pending = { t: t, f: f, k: k }; } };
         (function walk(n, link) {
           for (var c = n.firstElementChild; c; c = c.nextElementSibling) {
             var ln = c.localName;
             if (ln === 'r') {
               var rpr = kid(c, 'rPr'), f = { b: rpr && on(kid(rpr, 'b')), i: rpr && on(kid(rpr, 'i')), u: rpr && on(kid(rpr, 'u')), s: rpr && on(kid(rpr, 'strike')) };
+              if (rpr) { // Phase 3: colour, highlight, font and size survive (allowlisted values only)
+                var co = kid(rpr, 'color'), cv = co && wattr(co, 'val'); if (cv && /^[0-9a-fA-F]{6}$/.test(cv) && !/^0{6}$/.test(cv)) f.c = cv.toLowerCase();
+                var hi = kid(rpr, 'highlight'), hv = hi && wattr(hi, 'val'); if (hv && /^[a-zA-Z]+$/.test(hv) && hv !== 'none') f.hl = ({ darkYellow: '#808000', darkBlue: '#000080', darkCyan: '#008080', darkGreen: '#008000', darkMagenta: '#800080', darkRed: '#800000', lightGray: '#d3d3d3', darkGray: '#a9a9a9' })[hv] || hv.toLowerCase();
+                var rf = kid(rpr, 'rFonts'), fv = rf && (wattr(rf, 'ascii') || wattr(rf, 'cs') || wattr(rf, 'hAnsi')); if (fv && /^[\w .\-]{1,40}$/.test(fv)) f.ff = "'" + fv + "'";
+                var sz = kid(rpr, 'sz'), zv = sz && +wattr(sz, 'val'); if (zv && zv >= 12 && zv <= 144) f.sz = zv / 2;
+              }
               var va = rpr && kid(rpr, 'vertAlign'); if (va) { var v = wattr(va, 'val'); f.sup = v === 'superscript'; f.sub = v === 'subscript'; }
               kids(c).forEach(function (x) {
                 var xn = x.localName;
-                if (xn === 't') add(x.textContent, f);
+                if (xn === 'fldChar') { var ft = wattr(x, 'fldCharType'); if (ft === 'begin') { fld.instr = ''; fld.res = false; fld.skip = false; } else if (ft === 'separate') { fld.skip = /\b(PAGE|NUMPAGES|SECTIONPAGES)\b/i.test(fld.instr); } else if (ft === 'end') { fld.skip = false; } }
+                else if (xn === 'instrText') fld.instr += x.textContent;
+                else if (xn === 't') { if (!fld.skip) add(x.textContent, f); }
                 else if (xn === 'tab') add(' ', f);
                 else if (xn === 'br') { if (wattr(x, 'type') !== 'page') { flush(); out += '<br>'; } }
+                else if (xn === 'endnoteReference') { var eid = wattr(x, 'id'); if (endn[eid]) { ctx.endRefs.push(eid); flush(); out += '<sup><a href="#en' + eid + '" id="er' + eid + '">[' + ctx.endRefs.length + ']</a></sup>'; } }
                 else if (xn === 'footnoteReference') { var id = wattr(x, 'id'); if (foot[id]) { ctx.footRefs.push(id); flush(); out += '<sup><a href="#fn' + id + '" id="fr' + id + '">[' + ctx.footRefs.length + ']</a></sup>'; } }
-                else if (xn === 'drawing' || xn === 'pict') { var bl = x.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main', 'blip')[0]; if (bl) { flush(); out += imgHtml(bl); } }
+                else if (xn === 'drawing' || xn === 'pict' || xn === 'AlternateContent') {
+                  var tg = x; if (xn === 'AlternateContent') { tg = kid(x, 'Choice') || kid(x, 'Fallback') || x; }
+                  var bl = tg.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main', 'blip')[0]; if (bl) { flush(); out += imgHtml(bl); }
+                  var tbx = [].slice.call(tg.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'txbxContent')).filter(function (t) { return !t.parentNode || t.parentNode.localName !== 'txbxContent'; });
+                  tbx.forEach(function (t) { var ps = kids(t, 'p').map(function (q) { return para(q, true); }).filter(Boolean); if (ps.length) { flush(); out += '<blockquote class="li-textbox">' + ps.join('<br>') + '</blockquote>'; } });
+                }
               });
             } else if (ln === 'hyperlink') {
               var rid = rattr(c, 'id'), tgt = rid && rels[rid] && rels[rid].m === 'External' ? rels[rid].t : '';
               flush(); var before = out; out = ''; walk(c); flush(); var inner = out; out = before + (inner && /^(https?:|mailto:)/i.test(tgt) ? '<a href="' + esc(tgt) + '">' + inner + '</a>' : inner);
+            } else if (ln === 'fldSimple' && /\b(PAGE|NUMPAGES|SECTIONPAGES)\b/i.test(c.getAttribute('w:instr') || c.getAttribute('instr') || '')) { /* page numbers mean nothing in a reflowed book */
             } else if (ln === 'ins' || ln === 'smartTag' || ln === 'fldSimple' || ln === 'sdt' || ln === 'sdtContent' || ln === 'customXml') walk(c);
           }
         })(p);
@@ -103,22 +121,50 @@
         closeLists(); var rows = kids(t, 'tr').map(function (tr) {
           return '<tr>' + kids(tr, 'tc').map(function (tc) {
             var pr = kid(tc, 'tcPr'), gs = pr && kid(pr, 'gridSpan'), span = gs ? ' colspan="' + wattr(gs, 'val') + '"' : '';
-            var inner = []; kids(tc).forEach(function (x) { if (x.localName === 'p') { var s = para(x, true); if (s) inner.push(s); } else if (x.localName === 'tbl') inner.push('[table]'); });
+            var inner = []; kids(tc).forEach(function (x) { if (x.localName === 'p') { var s = para(x, true); if (s) inner.push(s); } else if (x.localName === 'tbl') inner.push(table(x)); });
             return '<td' + span + '>' + inner.join('<br>') + '</td>';
           }).join('') + '</tr>';
         }).join('');
         return '<div class="li-tbl"><table>' + rows + '</table></div>';
       }
-      var body = kid(doc.documentElement, 'body');
-      (function walkBody(n) {
+      var body = kid(doc.documentElement, 'body'), sections = [];
+      function walkBody(n) {
         kids(n).forEach(function (c) {
           var ln = c.localName;
-          if (ln === 'p') { var s = para(c, false); if (s) blocks.push(s); }
+          if (ln === 'p') {
+            var s = para(c, false); if (s) blocks.push(s);
+            var ppr0 = kid(c, 'pPr'), sp = ppr0 && kid(ppr0, 'sectPr'); if (sp) { closeLists(); sections.push({ end: blocks.length, sp: sp }); }
+          }
           else if (ln === 'tbl') blocks.push(table(c));
           else if (ln === 'sdt') { var sc = kid(c, 'sdtContent'); if (sc) walkBody(sc); }
         });
-      })(body);
+      }
+      walkBody(body);
       closeLists();
+      // Headers and footers: a reflowed book has no pages, so each section's header is shown once where the section starts and its footer where it ends
+      // (identical repeats collapsed; page-number fields dropped).
+      var fsp = kid(body, 'sectPr'); if (fsp) sections.push({ end: blocks.length, sp: fsp });
+      var partHtml = function (rid) {
+        var rel = rels[rid], path = rel && 'word/' + rel.t.replace(/^\//, '').replace(/^word\//, ''), x = path && r.hf && r.hf[path]; if (!x) return '';
+        var d = parse(x); if (!d || d.getElementsByTagName('parsererror').length) return '';
+        var save = blocks.length; walkBody(d.documentElement); closeLists(); var h = blocks.splice(save).join('');
+        return plainOf(h) || /<img|<!--IMG/.test(h) ? h : '';
+      };
+      var pick = function (sp, tag) {
+        var want = kid(sp, 'titlePg') && on(kid(sp, 'titlePg')) ? 'first' : 'default', best = null;
+        kids(sp, tag + 'Reference').forEach(function (e) { var t = wattr(e, 'type') || 'default'; if (t === want || (!best && t === 'default')) best = rattr(e, 'id'); });
+        return best ? partHtml(best) : '';
+      };
+      if (sections.length) {
+        var out2 = [], at = 0, lastH = null, lastF = null;
+        sections.forEach(function (sec) {
+          var hh = pick(sec.sp, 'header'), ff = pick(sec.sp, 'footer');
+          if (hh && plainOf(hh) + '|' + /<img/.test(hh) !== lastH) { out2.push('<header class="docx-hf docx-header">' + hh + '</header>'); lastH = plainOf(hh) + '|' + /<img/.test(hh); }
+          out2 = out2.concat(blocks.slice(at, sec.end)); at = sec.end;
+          if (ff && plainOf(ff) + '|' + /<img/.test(ff) !== lastF) { out2.push('<footer class="docx-hf docx-footer">' + ff + '</footer>'); lastF = plainOf(ff) + '|' + /<img/.test(ff); }
+        });
+        blocks = out2.concat(blocks.slice(at));
+      }
       var keys = Object.keys(images);
       return Promise.all(keys.map(function (k) { return images[k]; })).then(function (vals) {
         var map = {}; keys.forEach(function (k, i) { map[k] = vals[i]; });
@@ -128,9 +174,10 @@
           var title = '';
           html += '\n<h2 dir="auto" data-lv="2">__FN__</h2>\n<ol class="fn">' + ctx.footRefs.map(function (id) { return '<li id="fn' + id + '" dir="auto">' + esc(fnText(id)) + ' <a href="#fr' + id + '">↩</a></li>'; }).join('') + '</ol>';
         }
+        if (ctx.endRefs.length) html += '\n<h2 dir="auto" data-lv="2">__EN__</h2>\n<ol class="fn en">' + ctx.endRefs.map(function (id) { return '<li id="en' + id + '" dir="auto">' + esc(endn[id]) + ' <a href="#er' + id + '">↩</a></li>'; }).join('') + '</ol>';
         var tmeta = core && core.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'title')[0], cmeta = core && core.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'creator')[0];
         var sample = html.replace(/<[^>]+>/g, ' ').slice(0, 6000), rtl = isArabic(sample);
-        html = html.replace('__FN__', rtl ? 'الهوامش' : 'Notes');
+        html = html.replace('__FN__', rtl ? 'الهوامش' : 'Notes').replace('__EN__', rtl ? 'الحواشي الختامية' : 'Endnotes');
         var title = (tmeta && tmeta.textContent.trim()) || '', first = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html);
         if (!title && first) title = first[1].replace(/<[^>]+>/g, '').trim();
         if (!title) title = String(name || '').replace(/\.[^.]+$/, '');
@@ -167,6 +214,7 @@
     'a{color:var(--acc)}hr{border:0;border-top:1px solid var(--line);margin:2em 0}' +
     '.bk-nav{display:flex;justify-content:space-between;gap:12px;margin:2.2em 0 0;padding-top:1.1em;border-top:1px solid var(--line);font-size:.88em;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}' +
     '.bk-nav a{color:inherit;text-decoration:none;padding:.5em .9em;border:1px solid var(--line);border-radius:10px;max-width:46%;line-height:1.4;overflow:hidden;text-overflow:ellipsis}.bk-nav a:hover{border-color:var(--acc);color:var(--acc)}.bk-nav .up{margin:0 auto}' +
+    '.docx-hf{font-size:.8em;opacity:.72;border-block:1px solid var(--line);margin:1em 0;padding:.3em 0;text-align:center}.docx-hf p{text-align:center;margin:.2em 0}' +
     '@media(max-width:520px){p{text-align:start}.bk-title{min-height:86vh}.epub-ch{padding-top:40px}}' +
     '@media print{.bk-title,.epub-ch{min-height:0;border:0;page-break-after:always}.bk-nav,.bk-go{display:none}body{font-size:12pt}}';
   function plainOf(h) { return String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&quot;/g, "'").replace(/\s+/g, ' ').trim(); }
@@ -369,14 +417,31 @@
   // __liAsk(title, body, yesLabel, noLabel): the buttons were empty because no labels were passed
   function askYN(t, b, y, n) { return window.__liAsk(t, b, y || TT('نعم', 'Yes'), n || TT('لا', 'No')); }
   function askFallback(reasonAr, reasonEn) {
-    var ask = window.__liAsk ? askYN(TT('القارئ الأدق غير متاح', 'The accurate reader is not available'), TT('قارئ الصفحات الأدق (PaddleOCR) لن يُستخدم: ' + reasonAr + '. هل تريد المتابعة بالقارئ الاحتياطي؟ هو أبطأ كثيرًا وأقل دقة.', 'The accurate page reader (PaddleOCR) will not be used: ' + reasonEn + '. Continue with the backup reader? It is much slower and less accurate.')) : Promise.resolve(false);
+    var ask = window.__liAsk ? askYN(TT('القارئ الأدق غير متاح', 'The accurate reader is not available'), TT('قارئ الصفحات الأدق لن يُستخدم: ' + reasonAr + '. هل تريد المتابعة بالقارئ الاحتياطي؟ هو أبطأ كثيرًا وأقل دقة.', 'The accurate page reader will not be used: ' + reasonEn + '. Continue with the backup reader? It is much slower and less accurate.')) : Promise.resolve(false);
     return ask.then(function (yes) { if (!yes) { var e = new Error('cancel'); e.liAsked = true; throw e; } return false; });
+  }
+  // Android: Paddle is asked for only when a page needs it (Latin text, or the Arabic fallback after a Waraqa failure).
+  // One question per run; quiet = never ask and never download (background text layer).
+  var padAnswer = null, winHasWaraqa = false; // failure messages name PaddleOCR only when it really is the reader
+  function paddleOpts(onP, quiet) {
+    var say = function (t) { if (onP) onP(1, t); };
+    return {
+      ask: function () {
+        if (quiet || !window.__liAsk) return Promise.resolve(false);
+        if (!padAnswer) padAnswer = askYN(TT('تنزيل قارئ PaddleOCR', 'Download the PaddleOCR reader'), TT('هذه الصفحة تحتاج قارئ PaddleOCR (للإنجليزية واللغات اللاتينية، أو بديلاً للعربية). يلزم تنزيله مرة واحدة (نحو 44 ميجا). هل تريد تنزيله الآن؟', 'This page needs the PaddleOCR reader (English and Latin languages, or the Arabic backup). It is downloaded once (about 44 MB). Download it now?'));
+        return padAnswer.then(function (yes) { if (yes) say(TT('جارٍ تنزيل PaddleOCR (مرة واحدة)…', 'Downloading PaddleOCR (one time)…')); return yes; });
+      },
+      onProg: function (pc) { say(TT('جارٍ تنزيل PaddleOCR (مرة واحدة) ', 'Downloading PaddleOCR (one time) ') + pc + '%'); }
+    };
   }
   function webGate(onP, noAsk) {
     var off = false; try { off = localStorage.getItem('li-ai-ocr2') === '0'; } catch (e) {}
     window.liOcrWhy = '';
     if (off) { window.liOcrWhy = TT('قراءة النص بالنموذج الدقيق مغلقة في الإعدادات', 'Accurate text reading is switched off in Settings'); return noAsk ? Promise.resolve(false) : askFallback('أُوقفت من الإعدادات', 'it is switched off in Settings'); }
-    return window.liPP.have().then(function (h) {
+    return window.liPP.arabicReady().then(function (ar) {
+      // Waraqa ships inside the app: nothing to download before reading starts
+      if (ar) return window.liPP.start().then(function () { return true; });
+      return window.liPP.have().then(function (h) {
       if (h) return window.liPP.prep().then(function () { return true; });
       var ask = window.__liAsk ? askYN(TT('قراءة أدق للنص', 'More accurate text reading'), TT('لقراءة الصفحات الممسوحة بدقة أعلى يلزم تنزيل نموذج صغير (نحو 44 ميجا) مرة واحدة، ثم يعمل دون إنترنت. هل تريد تنزيله الآن؟', 'To read scanned pages accurately a small model (about 44 MB) must be downloaded once, then it works offline. Download it now?')) : Promise.resolve(false);
       return ask.then(function (yes) {
@@ -384,9 +449,10 @@
         if (onP) onP(1, TT('جارٍ تنزيل نموذج القراءة (مرة واحدة)…', 'Downloading the reading model (one time)…'));
         return window.liPP.prep(function (pc) { if (onP) onP(1, TT('جارٍ تنزيل نموذج القراءة (مرة واحدة) ', 'Downloading the reading model (one time) ') + pc + '%'); }).then(function () { return true; });
       });
+      });
     }).catch(function (e) {
       if (e && e.liAsked) throw e;
-      var m = TT('تعذّر تشغيل محرك قراءة الصفحات (PaddleOCR): ', 'Could not start the page-reading engine (PaddleOCR): ') + whyMsg(e);
+      var m = TT('تعذّر تشغيل محرك قراءة الصفحات: ', 'Could not start the page-reading engine: ') + whyMsg(e);
       window.liOcrWhy = m; try { console.error('[li-ocr] ' + m); } catch (x) {}
       var er = new Error(m); er.liOcrEngine = true; throw er;
     });
@@ -405,6 +471,7 @@
     return D.ocrStatus().then(function (st) {
       if (!st || !st.win) return fb('غير متاح على هذا الجهاز', 'it is not available on this computer');
       if (!st.ram) return fb('الذاكرة الحرة لا تكفي الآن', 'there is not enough free memory right now');
+      winHasWaraqa = !!st.arabic;
       if (st.have) return true;
       // the models are saved once, only after the person agrees
       var ask = window.__liAsk ? askYN(TT('قراءة أدق بالذكاء الاصطناعي', 'More accurate reading with local AI'), TT('لقراءة النص من الصور والملفات الممسوحة بدقة أعلى يلزم تنزيل نموذج القراءة (PaddleOCR، نحو ' + (st.needMB || 50) + ' ميجا) مرة واحدة، ثم يعمل دون إنترنت. هل تريد تنزيله الآن؟', 'To read scanned pages accurately the reading model (PaddleOCR, about ' + (st.needMB || 50) + ' MB) must be downloaded once, then it works offline. Download it now?')) : Promise.resolve(false);
@@ -432,7 +499,7 @@
       var web = webAvail();
       // Android: shrink first, clean up the smaller picture (fewer pixels to touch); the grey result goes straight to the reader
       return load.then(function () { if (!web) return enhanceAsync(cv); var sc = scaleCv(cv, OCR_SIDE); return enhanceAsync(sc, { gray: true }).then(function (e2) { e2.__own = sc !== cv; return e2; }); }).then(function (ecv) {
-        var job = web ? window.liPP.lines(ecv, 'auto').then(function (r) { if (ecv.__own) ecv.width = ecv.height = 1; ecv.__gray = null; return r; }, function (e) { if (ecv.__own) ecv.width = ecv.height = 1; ecv.__gray = null; throw e; })
+        var job = web ? window.liPP.lines(ecv, 'auto', paddleOpts(null, true)).then(function (r) { if (ecv.__own) ecv.width = ecv.height = 1; ecv.__gray = null; return r; }, function (e) { if (ecv.__own) ecv.width = ecv.height = 1; ecv.__gray = null; throw e; })
           : canvasPngAsync(ecv, 2400).then(function (png) { return window.liDesk.ocrLines(png, 'auto'); }).then(function (r) { if (!r || r.kind !== 'ok' || !r.text) return null; try { return JSON.parse(r.text); } catch (e) { return null; } });
         return job.then(function (r) {
           if (!r || !r.rows || !r.w) return null;
@@ -487,9 +554,12 @@
     onP = function (p, l) { try { if (N0 && N0.keepAlive && Date.now() - kaT > 1500) { kaT = Date.now(); kaOn = true; N0.keepAlive(true, TT('جارٍ تحويل الكتاب', 'Converting the book') + ' · ' + (p || 0) + '%', String(l || '').replace(/ · .*$/, ''), p || 0); } } catch (e) {} if (onP0) onP0(p, l); };
     var kaOff = function () { if (kaOn && N0 && N0.keepAlive) { kaOn = false; try { N0.keepAlive(false, '', '', 0); } catch (e) {} } };
     var durs = [], pend = count, eta = function () { return etaText(durs, pend); };
-    var label = function (i) { return TT('جارٍ قراءة النص من الصفحة ' + i + ' من ' + count, 'Reading text from page ' + i + ' of ' + count) + (aiAvail() ? ' · ' + (useAI ? 'PaddleOCR' : 'Tesseract') : '') + eta(); };
+    var label = function (i) { return TT('جارٍ قراءة النص من الصفحة ' + i + ' من ' + count, 'Reading text from page ' + i + ' of ' + count) + (engine ? ' · ' + engine : (useAI ? '' : ' · Tesseract')) + eta(); };
+    var engine = '', tessOk = false, winPad = null;
+    padAnswer = null;
     var ensureWorker = function () { return worker ? Promise.resolve() : makeWorker(langs).then(function (w) { worker = w; }); };
     var tessPage = function (i, cv) {
+      engine = 'Tesseract';
       return ensureWorker().then(function () { cleanCanvas(cv); return worker.recognize(cv, {}, { blocks: true, text: true }); }).then(function (r) {
         cv.width = cv.height = 1;
         var pp = pageParas(r.data); all.push(pp); done++;
@@ -522,25 +592,57 @@
           // shrink to the reader's size first (the big canvas is released at once), then clean up the smaller picture; the grey result goes straight to the reader
           var c2 = scaleCv(cv, OCR_SIDE); if (c2 !== cv) cv.width = cv.height = 1;
           return enhanceAsync(c2, { gray: true }).then(function (ecv) {
-          var once = function () { return window.liPP.page(ecv, 'auto'); };
-          return once().catch(function () { return once(); }).then(function (md) { ecv.__gray = null; ecv.width = ecv.height = 1; return { kind: 'ok', text: md }; }, function (e) { ecv.__gray = null; ecv.width = ecv.height = 1; return { kind: 'err', why: whyMsg(e) }; }).then(handleAi(i));
+          var opts = paddleOpts(onP, false), once = function () { return window.liPP.page(ecv, 'auto', opts); };
+          var noPad = function (e) { return !!e && /PADDLE_MISSING/.test(String(e.message || e)); };
+          return once().catch(function (e) { if (noPad(e)) throw e; return once(); }).then(function (md) { ecv.__gray = null; ecv.width = ecv.height = 1; var l = (window.liPP._last && window.liPP._last()) || {}; return { kind: 'ok', text: md, engine: l.engine, backup: !!l.waraqaFailed }; }, function (e) { ecv.__gray = null; ecv.width = ecv.height = 1; return { kind: 'err', why: whyMsg(e), noPaddle: noPad(e) }; }).then(handleAi(i));
           });
         }
         // Windows: the clean-up runs in slices (the window stays responsive) and the PNG is encoded off the main thread
         return enhanceAsync(cv).then(function (ecv) { return canvasPngAsync(ecv, 2400).then(function (png) { ecv.width = ecv.height = 1; if (cv !== ecv) cv.width = cv.height = 1; return png; }); })
-          .then(function (png) { if (cx && cx.stop) throw new Error('cancel'); return window.liDesk.ocrPage(png); }).then(handleAi(i));
+          .then(function (png) { if (cx && cx.stop) throw new Error('cancel'); return winPage(png); }).then(handleAi(i));
       }).then(function () { if (!blankPg) durs.push(Date.now() - tPage); keep(i); return step(i + 1); });
+    };
+    // Windows: the reader says when a page needs Paddle that is not downloaded; the person is asked once, then the page is read again
+    var winPaddle = function (r) {
+      var D = window.liDesk;
+      if (!D.ocrPaddle || !window.__liAsk) return Promise.resolve(false);
+      if (!winPad) winPad = askYN(TT('تنزيل قارئ PaddleOCR', 'Download the PaddleOCR reader'), (/WARAQA_FAILED/.test(String((r && r.text) || '')) ? TT('تعذّرت القراءة بمحرك Waraqa. ', 'Waraqa could not read the page. ') : '') + TT('هذه الصفحة تحتاج قارئ PaddleOCR (للإنجليزية واللغات اللاتينية، أو بديلاً للعربية). يلزم تنزيله مرة واحدة. هل تريد تنزيله الآن؟', 'This page needs the PaddleOCR reader (English and Latin languages, or the Arabic backup). It is downloaded once. Download it now?')).then(function (yes) {
+        if (!yes) return false;
+        if (onP) onP(1, TT('جارٍ تنزيل PaddleOCR (مرة واحدة)…', 'Downloading PaddleOCR (one time)…'));
+        try { D.onAiProg && D.onAiProg(function (t) { if (onP) onP(1, TT('جارٍ تنزيل PaddleOCR (مرة واحدة) ', 'Downloading PaddleOCR (one time) ') + t); }); } catch (e) {}
+        return D.ocrPaddle().then(function (x) { return !!(x && x.kind === 'ok'); });
+      });
+      return winPad;
+    };
+    var winPage = function (png) {
+      return window.liDesk.ocrPage(png).then(function (r) {
+        var need = r && ((r.kind !== 'ok' && /PADDLE_MISSING/.test(String(r.text || ''))) || (r.kind === 'ok' && r.paddleSkipped));
+        if (!need) return r;
+        return winPaddle(r).then(function (got) {
+          if (cx && cx.stop) throw new Error('cancel');
+          if (got) return window.liDesk.ocrPage(png);
+          if (r.kind !== 'ok') r.noPaddle = true;
+          return r;
+        });
+      });
     };
     var handleAi = function (i) {
       return function (r) {
-          if (r && r.kind === 'ok' && r.text) { var pp = mdParas(r.text); if (window.liArFix) pp.forEach(function (x) { x.t = window.liArFix.fix(x.t); }); all.push(pp); done++; return; }
+          if (r && r.kind === 'ok' && r.engine) { engine = r.engine + (r.backup ? TT(' (بديل)', ' (backup)') : ''); try { console.log('[li-ocr] page ' + i + ' read by ' + engine); } catch (x) {} if (onP) onP(Math.round(i / count * 95), label(i)); }
+          if (r && r.kind === 'ok' && (r.text || r.engine)) { var pp = mdParas(r.text); if (window.liArFix) pp.forEach(function (x) { x.t = window.liArFix.fix(x.t); }); all.push(pp); done++; return; }
+          // the person did not download Paddle: this page only may be read by the backup reader, after one yes; later Arabic pages stay with Waraqa
+          if (r && r.noPaddle) {
+            var toTess = function () { return getCanvas(i).then(function (cv2) { return tessPage(i, cv2); }); };
+            if (tessOk) return toTess();
+            return askFallback('قارئ PaddleOCR غير منزَّل لهذه الصفحة', 'PaddleOCR is not downloaded for this page').then(function () { tessOk = true; return toTess(); });
+          }
           // PaddleOCR failed on this page (after one retry): stop and say why. The pages already read are saved, so it can be resumed.
           // No silent switch to the slower reader.
-          if (webAvail()) { var m = TT('فشلت قراءة الصفحة ' + i + ' بمحرك PaddleOCR', 'PaddleOCR failed on page ' + i) + (r && r.why ? ': ' + r.why : '') + TT('. التقدم محفوظ، أعد المحاولة لتكمل من حيث توقفت.', '. Progress is saved; try again to resume.'); try { console.error('[li-ocr] ' + m); } catch (x) {} var er = new Error(m); er.liOcrEngine = true; throw er; }
+          if (webAvail()) { var m = TT('فشلت قراءة الصفحة ' + i, 'Reading failed on page ' + i) + (r && r.why ? ': ' + r.why : '') + TT('. التقدم محفوظ، أعد المحاولة لتكمل من حيث توقفت.', '. Progress is saved; try again to resume.'); try { console.error('[li-ocr] ' + m); } catch (x) {} var er = new Error(m); er.liOcrEngine = true; throw er; }
           // Windows: PaddleOCR failed on this page. Stopping (the person pressed stop) is not a failure. Otherwise the person is told and decides; Tesseract starts only after "yes".
           if (cx && cx.stop) throw new Error('cancel');
           var wh = r && (r.text || r.why) ? String(r.text || r.why).replace(/\s+/g, ' ').slice(0, 120) : '';
-          return askFallback('فشلت قراءة الصفحة ' + i + ' بمحرك PaddleOCR' + (wh ? ' (' + wh + ')' : ''), 'PaddleOCR failed on page ' + i + (wh ? ' (' + wh + ')' : '')).then(function () { useAI = false; return getCanvas(i).then(function (cv2) { return tessPage(i, cv2); }); });
+          return askFallback('فشلت قراءة الصفحة ' + i + (winHasWaraqa ? '' : ' بمحرك PaddleOCR') + (wh ? ' (' + wh + ')' : ''), (winHasWaraqa ? 'Reading failed on page ' : 'PaddleOCR failed on page ') + i + (wh ? ' (' + wh + ')' : '')).then(function () { useAI = false; return getCanvas(i).then(function (cv2) { return tessPage(i, cv2); }); });
       };
     };
     var fin = function () { flushKeep(); kaOff(); var p = worker ? worker.terminate().catch(function () {}) : Promise.resolve(); if (aiAvail()) { try { window.liDesk.ocrEnd && window.liDesk.ocrEnd(); } catch (e) {} try { window.liDesk.ocrStop(); } catch (e) {} } if (webAvail()) try { window.liPP.stop(); } catch (e) {} return p; };
@@ -583,10 +685,18 @@
     });
   }
 
+  // Page geometry runs in the shared Rust core; if that call fails, the whole conversion is redone once with the JS geometry (rollback path).
   function pdfToHtml(buf, name, onProgress, opts) {
+    return pdfToHtml0(buf, name, onProgress, opts).then(function (r) { r.impl = G.native() ? 'rust-layout' : 'js'; return r; }, function (e) {
+      if (e && e.message === 'doc-core' && G.native()) { try { console.warn('Rust PDF layout failed, redoing with the JS layout'); } catch (x) {} G.forceJs(true); return pdfToHtml0(buf, name, onProgress, opts).then(function (r) { G.forceJs(false); r.impl = 'js'; return r; }, function (e2) { G.forceJs(false); throw e2; }); }
+      throw e;
+    });
+  }
+  function pdfToHtml0(buf, name, onProgress, opts) {
     opts = opts || {};
     return loadPdfJs().then(function (lib) {
       return lib.getDocument({ data: new Uint8Array(buf.slice(0)), cMapUrl: 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: 'pdfjs/standard_fonts/' }).promise.then(function (doc) {
+        figCtx = { doc: doc, lib: lib };
         var n = doc.numPages, pages = [], chars = 0, meta = {};
         var step = function (i) {
           if (i > n) return Promise.resolve();
@@ -598,9 +708,10 @@
           return doc.getPage(i).then(function (pg) {
             var vp = pg.getViewport({ scale: 1 });
             return pg.getTextContent().then(function (tc) {
-              var segs = pageLines(tc.items, vp.width, vp.height), pc = 0; segs.forEach(function (s) { pc += s.chars; }); chars += pc;
-              pages.push({ i: i, w: vp.width, h: vp.height, segs: segs, chars: pc }); if (onProgress && !opts.ocr) onProgress(Math.round(i / n * 90));
-              pg.cleanup(); return step(i + 1);
+              return Promise.all([G.linesAsync(tc.items, vp.width, vp.height), figBoxes(lib, pg, vp)]).then(function (rr) { var segs = rr[0], figs = rr[1];
+              var pc = 0; segs.forEach(function (s) { pc += s.chars; }); chars += pc;
+              pages.push({ i: i, w: vp.width, h: vp.height, segs: segs, chars: pc, figs: figs, figCut: figs.cut || 0 }); if (onProgress && !opts.ocr) onProgress(Math.round(i / n * 90));
+              pg.cleanup(); return step(i + 1); });
             });
           });
         };
@@ -629,8 +740,7 @@
           if (blank.length && withText.length && !opts.ocr) { var em = new Error('mixed'); em.pages = n; em.blank = blank.length; throw em; }
           return Promise.all([doc.getMetadata().catch(function () { return null; }), outlineStarts(doc)]).then(function (r) {
             meta = (r[0] && r[0].info) || {};
-            var built = buildFromPages(withText.length === pages.length ? pages : withText, r[1]);
-            return (mixedOcr ? mixedOcr(built, r) : Promise.resolve(built)).then(function (built) { return afterBuilt(built, r); });
+            return buildFromPages(withText.length === pages.length ? pages : withText, r[1]).then(function (built) { return (mixedOcr ? mixedOcr(built, r) : Promise.resolve(built)); }).then(function (built) { return afterBuilt(built, r); });
           });
           function afterBuilt(built, r) {
             var rtl = isArabic(built.text.slice(0, 6000));
@@ -664,26 +774,134 @@
     }).catch(function () { return []; });
   }
 
+  // ---- figures in digital PDFs: boxes of the raster pictures (operator list), later cropped from a render of the page
+  var figCtx = null, BOOK_PDFREF = 'Page';
+  function figBoxes(lib, pg, vp) {
+    var OPS = lib.OPS; if (!OPS || !pg.getOperatorList) return Promise.resolve([]);
+    return pg.getOperatorList().then(function (ol) {
+      var mul = function (m1, m2) { return [m1[0] * m2[0] + m1[2] * m2[1], m1[1] * m2[0] + m1[3] * m2[1], m1[0] * m2[2] + m1[2] * m2[3], m1[1] * m2[2] + m1[3] * m2[3], m1[0] * m2[4] + m1[2] * m2[5] + m1[4], m1[1] * m2[4] + m1[3] * m2[5] + m1[5]]; };
+      var ctm = vp.transform.slice(), st = [], out = [], area = vp.width * vp.height, shapes = [], pend = null;
+      // path geometry (pdf.js 3.x: constructPath args = [pathOps, coords]); a vector drawing is the union of its painted shapes
+      var CN = {}; CN[OPS.moveTo] = 2; CN[OPS.lineTo] = 2; CN[OPS.curveTo] = 6; CN[OPS.curveTo2] = 4; CN[OPS.curveTo3] = 4; CN[OPS.rectangle] = 4; CN[OPS.closePath] = 0;
+      var paintOps = {}; [OPS.stroke, OPS.closeStroke, OPS.fill, OPS.eoFill, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke].forEach(function (k) { if (k != null) paintOps[k] = 1; });
+      var img = {}; img[OPS.paintImageXObject] = 1; img[OPS.paintJpegXObject] = 1; img[OPS.paintInlineImageXObject] = 1; img[OPS.paintImageXObject + 0] = 1;
+      for (var i = 0; i < ol.fnArray.length; i++) {
+        var f = ol.fnArray[i], a = ol.argsArray[i];
+        if (f === OPS.save) st.push(ctm.slice());
+        else if (f === OPS.restore) { if (st.length) ctm = st.pop(); }
+        else if (f === OPS.transform) ctm = mul(ctm, a);
+        else if (f === OPS.constructPath) {
+          var po = a[0], pc = a[1], k = 0, xs0 = [], ys0 = [];
+          for (var q = 0; q < po.length; q++) { var cn = CN[po[q]]; if (cn == null) { xs0 = []; break; } if (po[q] === OPS.rectangle) { xs0.push(pc[k], pc[k] + pc[k + 2]); ys0.push(pc[k + 1], pc[k + 1] + pc[k + 3]); } else for (var z = 0; z < cn; z += 2) { xs0.push(pc[k + z]); ys0.push(pc[k + z + 1]); } k += cn; }
+          if (xs0.length) {
+            var px = [], py = [], bx = [Math.min.apply(null, xs0), Math.max.apply(null, xs0)], by = [Math.min.apply(null, ys0), Math.max.apply(null, ys0)];
+            [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(function (c) { var X = bx[c[0]], Y = by[c[1]]; px.push(ctm[0] * X + ctm[2] * Y + ctm[4]); py.push(ctm[1] * X + ctm[3] * Y + ctm[5]); });
+            pend = { l: Math.min.apply(null, px), r: Math.max.apply(null, px), t: Math.min.apply(null, py), b: Math.max.apply(null, py) };
+          } else pend = null;
+        }
+        else if (paintOps[f]) { if (pend) shapes.push(pend); pend = null; }
+        else if (f === OPS.endPath) pend = null;
+        else if (f === OPS.paintFormXObjectBegin) { st.push(ctm.slice()); if (a && a[0]) ctm = mul(ctm, a[0]); }
+        else if (f === OPS.paintFormXObjectEnd) { if (st.length) ctm = st.pop(); }
+        else if (img[f]) {
+          var xs = [0, 1, 0, 1].map(function (u, k) { return ctm[0] * u + ctm[2] * [0, 0, 1, 1][k] + ctm[4]; }), ys = [0, 1, 0, 1].map(function (u, k) { return ctm[1] * u + ctm[3] * [0, 0, 1, 1][k] + ctm[5]; });
+          var l = Math.min.apply(null, xs), r = Math.max.apply(null, xs), t = Math.min.apply(null, ys), b = Math.max.apply(null, ys);
+          l = Math.max(0, l); t = Math.max(0, t); r = Math.min(vp.width, r); b = Math.min(vp.height, b);
+          if (r - l < 40 || b - t < 40 || (r - l) * (b - t) < area * 0.012) continue;          // rules, bullets, icons
+          if (out.some(function (o) { return Math.abs(o.l - l) < 2 && Math.abs(o.t - t) < 2 && Math.abs(o.r - r) < 2 && Math.abs(o.b - b) < 2; })) continue;
+          out.push({ l: l, r: r, t: t, b: b });
+        }
+      }
+      // vector drawing: painted shapes at least 6 pt in both directions (rules are thinner), not a page-sized background, outside the raster boxes
+      var inside = function (o, r) { return o.l >= r.l - 2 && o.r <= r.r + 2 && o.t >= r.t - 2 && o.b <= r.b + 2; };
+      var vs = shapes.filter(function (o) { var w = o.r - o.l, h = o.b - o.t; return w >= 6 && h >= 6 && w * h < area * 0.85 && !out.some(function (r) { return inside(o, r); }); });
+      if (vs.length >= 6) {
+        var u = { l: Math.max(0, Math.min.apply(null, vs.map(function (o) { return o.l; }))), r: Math.min(vp.width, Math.max.apply(null, vs.map(function (o) { return o.r; }))), t: Math.max(0, Math.min.apply(null, vs.map(function (o) { return o.t; }))), b: Math.min(vp.height, Math.max.apply(null, vs.map(function (o) { return o.b; }))) };
+        if ((u.r - u.l) * (u.b - u.t) >= area * 0.05) out.push({ l: u.l, r: u.r, t: u.t, b: u.b, vec: 1 });
+      }
+      var res = out.slice(0, 39); if (out.length > 39) res.cut = out.length - 39;   // the rest is covered by a page reference image, never dropped
+      return res;
+    }).catch(function () { return []; });
+  }
+  // crop every figure item from one render per page. Nothing is dropped silently: a figure that cannot be extracted (extraction budget, render/encode failure, more
+  // pictures than the per-page cap) is replaced by a small reference image of the whole page (own budget); if even that is refused a visible placeholder line is kept.
+  // Vector regions on pages where the layout found a table are table rules, not drawings, and are skipped (their text is kept).
+  function renderFigs(items) {
+    var ctx = figCtx, byPage = {}, budget = window.__liFigBudget != null ? window.__liFigBudget : 48e6, refBudget = 24e6, st = { figures: 0, refs: 0, placeholders: 0, tableRules: 0 }, tblPage = {};
+    items.forEach(function (it) { if (it.tbl) tblPage[it.page] = 1; });
+    items.forEach(function (it) { if (it.fig != null || it.ref) (byPage[it.page] = byPage[it.page] || []).push(it); });
+    var pgs = Object.keys(byPage).map(Number);
+    if (!pgs.length) return Promise.resolve(st);
+    var toRef = function (it, why) { it.fig = null; it.txt = ''; it.ref = why; };
+    if (!ctx) { pgs.forEach(function (pn) { byPage[pn].forEach(function (it) { toRef(it, 'no-render'); }); }); return Promise.resolve(finishRefs(null)); }
+    function finishRefs() { items.forEach(function (it) { if (it.ref && !it.src) { it.ph = 1; st.placeholders++; } }); return st; }
+    return pgs.reduce(function (p, pn) {
+      return p.then(function () {
+        var list = byPage[pn], refSrc = null, refDone = false;
+        var pageRef = function (c) {      // one small JPEG of the whole page, shared by every unextracted region on it
+          if (refDone) return Promise.resolve(refSrc); refDone = true;
+          var k = Math.min(1, 700 / Math.max(c.width, c.height)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k));
+          o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
+          return new Promise(function (res) { o.toBlob(function (b) { res(b); }, 'image/jpeg', 0.55); }).then(function (b) {
+            if (!b || refBudget - b.size * 1.4 < 0) return null; refBudget -= b.size * 1.4; return F.toDataURL(b).then(function (u) { refSrc = u; return u; });
+          });
+        };
+        return ctx.doc.getPage(pn).then(function (pg) {
+          var sc = 2, vp = pg.getViewport({ scale: sc }), c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+          return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () {
+            return list.reduce(function (q, it) {
+              return q.then(function () {
+                if (it.vec && tblPage[pn]) { it.drop = 1; st.tableRules++; return; }
+                if (it.ref) return;
+                var l = Math.floor(it.l * sc), t = Math.floor(it.t * sc), w = Math.max(1, Math.ceil((it.r - it.l) * sc)), h = Math.max(1, Math.ceil((it.b - it.t) * sc));
+                var k = Math.min(1, 1100 / Math.max(w, h)), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(w * k)); o.height = Math.max(1, Math.round(h * k));
+                o.getContext('2d').drawImage(c, l, t, w, h, 0, 0, o.width, o.height);
+                return new Promise(function (res) { o.toBlob(function (b) { res(b); }, 'image/jpeg', 0.78); }).then(function (b) {
+                  if (!b || budget - b.size * 1.4 < 0) { toRef(it, 'budget'); return; }
+                  budget -= b.size * 1.4; return F.toDataURL(b).then(function (u) { it.src = u; st.figures++; });
+                });
+              });
+            }, Promise.resolve()).then(function () {
+              var need = list.filter(function (it) { return it.ref && !it.drop; }); if (!need.length) return;
+              // one reference per page: the first item carries the image, the others are folded into it
+              return pageRef(c).then(function (u) { need.forEach(function (it, i) { if (i) it.drop = 1; else if (u) { it.src = u; st.refs++; } }); });
+            });
+          }).then(function () { pg.cleanup(); });
+        }).catch(function () { list.forEach(function (it) { if (!it.drop && !it.src) toRef(it, 'render-failed'); }); var first = true; list.forEach(function (it) { if (it.ref && !it.drop) { if (!first) it.drop = 1; first = false; } }); });
+      });
+    }, Promise.resolve()).then(finishRefs);
+  }
   function buildFromPages(pages, outline) {
-    var st = G.bodyStats(pages), body = st.body, pitch = st.pitch;
+    return G.statsAsync(pages).then(function (st) { return buildWith(pages, outline, st); });
+  }
+  function buildWith(pages, outline, st) {
+    var body = st.body, pitch = st.pitch;
     // running headers / footers
     var freq = {}, norm = function (t) { return t.replace(/\d+/g, '#').replace(/\s+/g, ' ').toLowerCase().slice(0, 80); };
     pages.forEach(function (p) { var seen = {}; p.segs.forEach(function (s) { if (s.y > p.h * 0.9 || s.y < p.h * 0.1) { var k = norm(s.txt); if (!seen[k]) { seen[k] = 1; freq[k] = (freq[k] || 0) + 1; } } }); });
     var minRep = Math.max(3, Math.round(pages.length * 0.3)), out = [];
-    pages.forEach(function (p) {
+    var kept = pages.map(function (p) {
       var segs = p.segs.filter(function (s) {
         var edge = s.y > p.h * 0.9 || s.y < p.h * 0.1;
         if (edge && pages.length >= 4 && freq[norm(s.txt)] >= minRep) return false;
         if (edge && /^[\-–—\s]*(\d{1,4}|[ivxlc]{1,6}|page\s+\d+|صفحة\s+\d+)[\-–—\s]*$/i.test(s.txt)) return false;
         return true;
       });
-      G.paragraphs(segs, p.w, p.h, body, pitch).forEach(function (it) {
-        it.page = p.i; var prev = out[out.length - 1];
-        if (it.cont && prev && !prev.head && !prev.li && !it.head && !it.li && !/[.!?؟:”"»)\]]$/.test(prev.txt)) prev.txt = /[A-Za-z]-$/.test(prev.txt) && /^[a-z]/.test(it.txt) ? prev.txt.slice(0, -1) + it.txt : prev.txt + ' ' + it.txt;   // the sentence continues from the previous column or page
+      return { i: p.i, w: p.w, h: p.h, segs: segs, figs: p.figs || [], figCut: p.figCut || 0 };
+    });
+    return G.parasAsync(kept, st).then(function (per) {
+    kept.forEach(function (p, pi) {
+      per[pi].forEach(function (it) {
+        it.page = p.i; if (it.fig != null && p.figs[it.fig] && p.figs[it.fig].vec) it.vec = 1; var prev = out[out.length - 1];
+        if (it.cont && prev && prev.fig == null && !prev.ref && !prev.head && !prev.li && !prev.tbl && !it.head && !it.li && !/[.!?؟:”"»)\]]$/.test(prev.txt)) prev.txt = /[A-Za-z]-$/.test(prev.txt) && /^[a-z]/.test(it.txt) ? prev.txt.slice(0, -1) + it.txt : prev.txt + ' ' + it.txt;   // the sentence continues from the previous column or page
         else out.push(it);
       });
+      if (p.figCut) out.push({ page: p.i, ref: 'cut', fig: null, txt: '', cut: p.figCut });   // more pictures than the per-page cap: the page gets a reference image
     });
-    return { items: out, text: out.map(function (o) { return o.txt; }).join('\n'), firstHeading: (out.filter(function (o) { return o.head; })[0] || {}).txt || '', outline: outline };
+    return renderFigs(out).then(function (fr) { out = out.filter(function (o) { return !o.drop && (o.fig == null || o.src); });
+    return { figs: fr, items: out, text: out.map(function (o) { return o.txt; }).join('\n'), firstHeading: (out.filter(function (o) { return o.head; })[0] || {}).txt || '', outline: outline };
+    });
+    });
   }
 
   function finishPdfBook(title, author, rtl, built) {
@@ -701,6 +919,9 @@
         if (it.head && it.txt.toLowerCase().replace(/\s+/g, ' ').indexOf(tn.slice(0, 12)) === 0) { newChapter(''); } else newChapter(t);
       } else if (ol.length < 2 && it.head && it.lvl === (hasTop ? 1 : 2) && cur.length) { newChapter(''); }
       if (it.head) { closeList(); var l = Math.min(Math.max(it.lvl, 1), 3); cur.push('<h' + l + ' dir="auto" data-lv="' + l + '">' + esc(it.txt) + '</h' + l + '>'); }
+      else if (it.ref) { closeList(); cur.push(it.src ? '<figure class="li-fig li-fig-ref" data-li-ref="' + esc(it.ref) + '"><img src="' + it.src + '" alt=""><figcaption>' + (BOOK_PDFREF || 'Page') + ' ' + it.page + '</figcaption></figure>' : '<p dir="auto" class="li-fig-missing">[' + (BOOK_PDFREF || 'Page') + ' ' + it.page + ': figure not extracted]</p>'); }
+      else if (it.fig != null && it.src) { closeList(); cur.push('<figure class="li-fig"><img src="' + it.src + '" alt=""></figure>'); }
+      else if (it.tbl) { closeList(); cur.push('<div class="li-tbl"><table>' + it.tbl.map(function (r) { return '<tr>' + r.map(function (c) { return '<td dir="auto">' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>'); }
       else if (it.li) { if (!listOpen) { cur.push('<ul>'); listOpen = true; } cur.push('<li dir="auto">' + esc(it.txt.replace(/^([•●▪◦‣·\-–—*]|\(?\d{1,2}[.)]|[a-z][.)])\s+/, '')) + '</li>'); }
       else { closeList(); cur.push('<p dir="auto">' + esc(it.txt) + '</p>'); }
     });
@@ -709,5 +930,16 @@
     return bookPage(title, author, rtl, parts, 'PDF');
   }
 
+  // Phase 3: TXT / Markdown through the Document Core (structure from Rust, page wrapper unchanged). `call(req)` is LiCore.doc.
+  F.textNative = function (buf, name, ext, call) {
+    var text = F.decodeText(buf).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (!text.trim()) return Promise.reject(new Error('empty'));
+    var rtl = F.isArabic(text), kind = ext === 'md' ? 'MD' : 'TXT';
+    return call({ op: ext === 'md' ? 'md_render' : 'txt_render', text: text }).then(function (r) {
+      var title = r.title || String(name || '').replace(/\.[^.]+$/, ''), parts = splitChapters(r.html);
+      if (parts.length < 2 && ext !== 'md') return { html: F.shell(title, '', rtl ? 'ar' : 'en', rtl, '<section class="epub-ch">' + r.html + '</section>'), title: title, author: '', cover: null, impl: 'native' };
+      return { html: bookPage(title, r.author || '', rtl, parts, kind), title: title, author: r.author || '', cover: null, impl: 'native' };
+    });
+  };
   F.docxToHtml = docxToHtml; F.pdfToHtml = pdfToHtml; F.imagesToHtml = imagesToHtml; F.isBlank = isBlankCanvas; F._eta = etaText; F._ocr = { mdParas: mdParas, cleanCanvas: cleanCanvas, pageParas: pageParas, ocrBuild: ocrBuild }; F.IMG = /\.(jpe?g|png|webp|bmp)$/i; F.EXT2 = /\.(docx)$/i;
 })();

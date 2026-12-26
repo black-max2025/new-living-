@@ -1,5 +1,14 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('liDesk', {
+  core: {
+    info: () => ipcRenderer.invoke('licore:info'),
+    doc: (json) => ipcRenderer.invoke('licore:doc', json),
+    ortProbe: () => ipcRenderer.invoke('licore:ortProbe'),
+    selfTest: (arg) => ipcRenderer.invoke('licore:selftest', arg),
+    cancel: (arg) => ipcRenderer.invoke('licore:cancel', arg),
+    activeJobs: () => ipcRenderer.invoke('licore:activeJobs'),
+    onProgress: (cb) => { const h = (_e, m) => { try { cb(m); } catch (x) {} }; ipcRenderer.on('licore:progress', h); return () => ipcRenderer.removeListener('licore:progress', h); }
+  },
   ntFetch: (url, ex) => ipcRenderer.invoke('nt:fetch', String(url), ex || {}),
   onNtProg: (cb) => { ipcRenderer.on('nt:prog', (_e, id, n) => { try { cb(id, n); } catch (x) {} }); },
   exBegin: (j, n) => ipcRenderer.invoke('ex:begin', j, n), exAppend: (j, n, u8) => ipcRenderer.invoke('ex:append', j, n, u8), exCommit: (j, n) => ipcRenderer.invoke('ex:commit', j, n),
@@ -26,6 +35,7 @@ contextBridge.exposeInMainWorld('liDesk', {
   openUrl: (u) => ipcRenderer.send('open-url', u),
   ocrStatus: () => ipcRenderer.invoke('ai:ocr:status'),
   ocrPrep: () => ipcRenderer.invoke('ai:ocr:prep'),
+  ocrPaddle: () => ipcRenderer.invoke('ai:ocr:paddle'),
   ocrPage: (img, lang) => ipcRenderer.invoke('ai:ocr:page', img, lang),
   awake: (on) => ipcRenderer.send('app:awake', !!on),
   catalogFetch: (url, onProgress) => { const rid = 'c' + Date.now() + Math.random().toString(36).slice(2, 6); const h = (_e, m) => { if (m && m.rid === rid) { try { onProgress && onProgress(m.got, m.total); } catch (e) { } } }; ipcRenderer.on('cat:prog', h); return ipcRenderer.invoke('cat:fetch', String(url), rid).finally(() => ipcRenderer.removeListener('cat:prog', h)); },
@@ -50,5 +60,6 @@ contextBridge.exposeInMainWorld('liDesk', {
   aiDlPause: (id) => ipcRenderer.invoke('ai:dlpause', id),
   aiDlCancel: (id) => ipcRenderer.invoke('ai:dlcancel', id),
   aiVerify: (id) => ipcRenderer.invoke('ai:verify', id),
-  onAiProg: (cb) => ipcRenderer.on('ai:prog', (_e, t) => cb(t))
+  onAiProg: (cb) => ipcRenderer.on('ai:prog', (_e, t) => cb(t)),
+  onAiNotice: (cb) => ipcRenderer.on('ai:notice', (_e, t) => { try { cb(t); } catch (x) {} })
 });

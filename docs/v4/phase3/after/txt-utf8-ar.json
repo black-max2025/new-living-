@@ -1,0 +1,185 @@
+{
+ "id": "txt-utf8-ar",
+ "file": "txt-utf8-ar.txt",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 793,
+ "ms": 41.19999999998254,
+ "thrown": null,
+ "book": {
+  "id": "bc20200db630c",
+  "title": "كتاب الاختبار qxtxtutfTITLE",
+  "format": "epub",
+  "orig": "TXT",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": false,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 49,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 4.8,
+ "errors": [],
+ "impl": "native",
+ "epubReport": null,
+ "htmlSha": "babf6101a6a6f691d1b63bf98737a0a04e997ce63033c04b6435e078db4f9723",
+ "metrics": {
+  "bytes": 7063,
+  "textLen": 1081,
+  "textHead": "كتاب الاختبار qxtxtutfTITLETXT · ٣ أقسام · نحو ١ دقيقة قراءةابدأ القراءة المحتوياتكتاب الاختبار qxtxtutfTITLEالفصل الأول qxtxtutfH1القسم الثاني qxtxtutfH2 كتاب ",
+  "chapters": 3,
+  "chapterIds": [
+   "ch1",
+   "ch2",
+   "ch3"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   null,
+   null,
+   null
+  ],
+  "chaptersDir": [
+   null,
+   null,
+   null
+  ],
+  "headings": {
+   "h1": 1,
+   "h2": 4,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 5
+  },
+  "p": 5,
+  "li": 5,
+  "ul": 1,
+  "ol": 1,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 0,
+  "tr": 0,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 0,
+  "imgDataUri": 0,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 11,
+   "internalBroken": 0,
+   "external": 0,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 2
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 2,
+   "styleAttrs": 0,
+   "classAttrs": 15,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 0,
+   "remoteLoads": 0,
+   "remoteSamples": [],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": true,
+   "bkToc": true,
+   "navEls": 1,
+   "tocListId": false,
+   "tocLinks": 3,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "rtl": 1,
+   "auto": 17
+  },
+  "lang": {
+   "ar": 1
+  },
+  "rootDir": "rtl",
+  "bodyDir": null,
+  "mainBk": true,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 10,
+ "phrasesMissing": [],
+ "deterministic": true
+}

@@ -1,0 +1,19 @@
+[package]
+name = "li-document"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+serde.workspace = true
+li-layout.workspace = true
+li-search.workspace = true
+li-storage.workspace = true
+html5ever = "0.40"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+percent-encoding = "2"
+
+[[bin]]
+name = "li-doc"
+path = "src/bin/li-doc.rs"

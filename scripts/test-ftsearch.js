@@ -9,6 +9,14 @@ const TPL_HTML='<html><body><div id="li-orig-data"></div>'+'<section id="sec-a">
  const h=await H.start({viewport:{width:420,height:900}});const pg=h.pg;
  await pg.evaluate(()=>{const s=document.getElementById('splash');if(s)s.remove()});
  await seed(pg);
+ // FT_CORE=1: the same test, but extraction, vocabulary and search run in the Rust core (li-doc --serve = one process, the cache keeps its state), as on Windows
+ let srvProc=null;
+ if(process.env.FT_CORE){
+  const cp=require('child_process'),path=require('path');srvProc=cp.spawn(process.env.LI_DOC_BIN||path.join(__dirname,'../rust/target/release/li-doc'),['--serve'],{stdio:['pipe','pipe','inherit']});
+  const rl=require('readline').createInterface({input:srvProc.stdout}),waiters=[];rl.on('line',l=>{const w=waiters.shift();if(w)w(l)});
+  let chain=Promise.resolve();await pg.exposeFunction('__liSrv',j=>chain=chain.then(()=>new Promise(res=>{waiters.push(res);srvProc.stdin.write(j.replace(/\n/g,' ')+'\n')})));
+  await pg.evaluate(()=>{window.__calls={};window.LiCore={available:()=>true,doc:req=>{window.__calls[req.op]=(window.__calls[req.op]||0)+1;return window.__liSrv(JSON.stringify(req)).then(JSON.parse).then(r=>{if(r.error)throw new Error(r.error);return r})}};window.__liFtNative=true});
+ }
  // store the books' html in the library's own file store (same path the reader uses)
  await pg.evaluate(async([A,E,T])=>{const l=await window.api.state();
    const put=(id,html)=>new Promise((res,rej)=>{const r=indexedDB.open('livingideas-library',1);r.onsuccess=()=>{const t=r.result.transaction('files','readwrite');t.objectStore('files').put(new Blob([html],{type:'text/html'}),id+'/index.html');t.oncomplete=res;t.onerror=rej}});
@@ -63,6 +71,15 @@ const TPL_HTML='<html><body><div id="li-orig-data"></div>'+'<section id="sec-a">
  const c=await pg.evaluate(()=>new Promise(r=>{const q=indexedDB.open('li-ft');q.onsuccess=()=>{const g=q.result.transaction('c').objectStore('c').count();g.onsuccess=()=>r(g.result)}}));
  const mm=await pg.evaluate(()=>new Promise(r=>{const q=indexedDB.open('li-ft');q.onsuccess=()=>{const g=q.result.transaction('m').objectStore('m').getAll();g.onsuccess=()=>r(g.result.map(x=>x.th))}}));
  ok(new Set(mm).size<mm.length,'identical content is stored once (shared record)');
+ if(process.env.FT_CORE){
+  const calls=await pg.evaluate(()=>window.__calls);
+  ok(calls.ft_extract>=3&&calls.ft_search>=5&&calls.ft_load>=1,'core really used: '+JSON.stringify(calls));
+  r=await pg.evaluate(async()=>{const b=(await window.api.state()).books.filter(x=>x.format==='html'||x.format==='epub');const q=await window.LiFT.search('narwhal',{books:b});return q.results[0]&&{eid:q.results[0].eid,ch:q.results[0].ch,rg:q.results[0].ranges,sn:!!q.results[0].sn}});
+  ok(r&&/^e\d+$/.test(r.eid)&&r.rg&&r.rg.length>=1&&r.sn,'hit carries DIR element id, highlight ranges and a core snippet: '+JSON.stringify(r));
+  const rec=await pg.evaluate(()=>new Promise(res=>{const q=indexedDB.open('li-ft');q.onsuccess=()=>{const g=q.result.transaction('c').objectStore('c').getAll();g.onsuccess=()=>res(g.result.map(x=>({el:!!x.el,keys:Object.keys(x).sort().join()})))}}));
+  ok(rec.some(x=>x.el),'records written by the core keep the li-ft shape and add el/ch: '+JSON.stringify(rec[0]));
+  srvProc.kill();
+ }
  ok(!h.errs.length,'no page errors '+JSON.stringify(h.errs.slice(0,3)));
  await h.close();console.log(fail?'FAILED '+fail:'full-text search: all checks passed');process.exit(fail?1:0);
 })();

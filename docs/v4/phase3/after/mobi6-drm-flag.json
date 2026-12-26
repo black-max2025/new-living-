@@ -1,0 +1,20 @@
+{
+ "id": "mobi6-drm-flag",
+ "file": "mobi6-drm-flag.mobi",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 1446,
+ "ms": 20.5,
+ "thrown": null,
+ "book": null,
+ "nBooks": 0,
+ "toasts": [
+  "Protected file (DRM): mobi6-drm-flag.mobi"
+ ],
+ "wallMs": 25,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 5.2,
+ "errors": [],
+ "impl": "js",
+ "epubReport": null
+}

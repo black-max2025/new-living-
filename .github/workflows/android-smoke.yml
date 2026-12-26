@@ -39,4 +39,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
-        with: { name: android-smoke, path: android-smoke.json }
+        with: { name: android-smoke, path: android-smoke.json, retention-days: 3 }

@@ -1,6 +1,8 @@
 ext {
-    minSdkVersion = 22
+    minSdkVersion = 24
     compileSdkVersion = 34
+    kotlinVersion = '1.9.24'
+    onnxRuntimeVersion = '1.31.1'
     targetSdkVersion = 34
     androidxActivityVersion = '1.8.0'
     androidxAppCompatVersion = '1.6.1'

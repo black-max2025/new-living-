@@ -1,0 +1,20 @@
+{
+ "id": "epub-expanding-entry-64mb",
+ "file": "epub-expanding-entry-64mb.epub",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 69381,
+ "ms": 9.39999999999418,
+ "thrown": null,
+ "book": null,
+ "nBooks": 0,
+ "toasts": [
+  "Could not import the file: epub-expanding-entry-64mb.epub"
+ ],
+ "wallMs": 18,
+ "heapStartMB": 4.8,
+ "heapPeakMB": null,
+ "errors": [],
+ "impl": "js",
+ "epubReport": null
+}

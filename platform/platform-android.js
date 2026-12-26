@@ -32,8 +32,9 @@
   var kvGet = function (k) { return tx('kv', 'readonly', function (s) { return s.get(k); }); };
   var kvSet = function (k, v) { return tx('kv', 'readwrite', function (s) { s.put(v, k); }); };
   var fGet = function (k) { return tx('files', 'readonly', function (s) { return s.get(k); }); };
-  var fSet = function (k, v) { return tx('files', 'readwrite', function (s) { s.put(v, k); }); };
-  var fDelPrefix = function (p) { return tx('files', 'readwrite', function (s) { s.delete(IDBKeyRange.bound(p, p + '\uffff')); }); };
+  var fVer = {};   // in-session change counter per file key: a remembered hash is reused only while it is unchanged (Phase 5)
+  var fSet = function (k, v) { fVer[k] = (fVer[k] || 0) + 1; return tx('files', 'readwrite', function (s) { s.put(v, k); }); };
+  var fDelPrefix = function (p) { Object.keys(fVer).forEach(function (k) { if (k.indexOf(p) === 0) fVer[k]++; }); return tx('files', 'readwrite', function (s) { s.delete(IDBKeyRange.bound(p, p + '\uffff')); }); };
   var fKeys = function (p) { return idb().then(function (db) { return new Promise(function (res) { var out = [], r = db.transaction('files', 'readonly').objectStore('files').openKeyCursor(IDBKeyRange.bound(p, p + '\uffff')); r.onsuccess = function () { var c = r.result; if (c) { out.push(c.key); c.continue(); } else res(out); }; }); }); };
   var saveT = null;
   function save(now) { clearTimeout(saveT); var w = function () { return kvSet('lib', JSON.stringify(lib)); }; if (now) return w(); saveT = setTimeout(w, 250); return Promise.resolve(); }
@@ -56,9 +57,50 @@
   var wordCount = function (html) { return html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; };
   function setCoverURL(b, blob) { var k = b.id; if (coverURL[k]) URL.revokeObjectURL(coverURL[k].u); coverURL[k] = { u: URL.createObjectURL(blob), v: b.coverV || b.cover }; }
   var PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+  // ---------- Phase 3: Document Core switches and zip guard ----------
+  // One independent switch per format: localStorage['li-doc-<fmt>']='js' (or window.__liDocOff.<fmt>) keeps the previous converter.
+  function docOn(fmt) {
+    try { if (window.__liDocOff && window.__liDocOff[fmt]) return false; if (localStorage.getItem('li-doc-' + fmt) === 'js') return false; } catch (e) {}
+    return !!(window.LiCore && window.LiCore.available && window.LiCore.available() && window.LiCore.doc);
+  }
+  // DIR pass for adapters that build their page in JS (DOCX, FB2, CBZ, PDF): the Document Core turns the page body into a DIR document and renders it back.
+  // The core's own check (same text, stable second pass) decides whether its HTML replaces the adapter's; a failure keeps the adapter's HTML.
+  function dirPass(r, orig) {
+    var fmt = { DOCX: 'docx', FB2: 'fb2', CBZ: 'cbz', PDF: 'pdf', MOBI: 'mobi' }[orig];   // AZW3/KF8 deliberately not listed: untested, no sample
+    if (!fmt || !docOn('dir') || !window.LiCore || !window.LiCore.doc) return Promise.resolve(r);
+    // Embedded pictures are data: URLs. They never cross the bridge: the page goes out with short placeholders and the originals are put back afterwards.
+    var keep = [], slim = r.html.replace(/(src|href)="(data:[^"]*)"/g, function (m, a, u) { keep.push(u); return a + '="li-data:' + (keep.length - 1) + '"'; });
+    return docCall({ op: 'dir_from_html', html: slim, format: fmt }).then(function (o) {
+      if (o.check && o.check.ok) { o.html = o.html.replace(/li-data:(\d+)/g, function (m, i) { return keep[+i] != null ? keep[+i] : m; }); if (/li-data:\d/.test(o.html)) o.check.ok = false; }
+      try { window.__liLastDir = { format: fmt, ok: !!(o.check && o.check.ok), elements: o.elements, check: o.check }; } catch (e) {}
+      if (o.check && o.check.ok) { r.html = o.html; r.impl = (r.impl || 'js') + '+dir'; }
+      return r;
+    }).catch(function (e) { try { console.warn('DIR pass (' + fmt + ') failed, keeping the adapter HTML:', e && e.message); } catch (x) {} return r; });
+  }
+  function docCall(req) { return window.LiCore.doc(req).then(function (r) { if (!r || r.ok !== true) throw new Error('doc-core'); return r; }); }
+  window.__liZipGuard = function (z) { return zipGuard(z); };
+  var ZIP_LIMITS = { entries: 12000, text: 16e6, entry: 64e6, total: 400e6, ratio: 250 };
+  // A whole-library backup / book package legitimately holds big audio files and many assets: same guard, same ratio rule, wider size limits.
+  var BACKUP_LIMITS = { entries: 200000, text: 512e6, entry: 2e9, total: 16e9, ratio: 250 };
+  // Archive limits (zip bomb / entry flood). JSZip keeps sizes in the central directory, so nothing is inflated to check them.
+  function zipGuard(zip, profile) {
+    try { if (localStorage.getItem('li-sec-zip') === 'off') return; } catch (e) {}
+    var ZL = profile === 'backup' ? BACKUP_LIMITS : ZIP_LIMITS;
+    var names = Object.keys(zip.files); if (names.length > ZL.entries) throw new Error('zip-limits');
+    var total = 0;
+    names.forEach(function (n) {
+      var f = zip.files[n]; if (f.dir) return; var d = f._data || {}, u = d.uncompressedSize, c = d.compressedSize;
+      if (typeof u !== 'number') return;
+      var lim = /\.(x?html?|css|xml|opf|ncx|txt)$/i.test(n) ? ZL.text : ZL.entry;
+      if (u > lim || (u > 1e6 && c > 0 && u / c > ZL.ratio)) throw new Error('zip-limits');
+      total += u; if (total > ZL.total) throw new Error('zip-limits');
+    });
+  }
   // ---------- EPUB -> single HTML (port of the desktop converter) ----------
   function epubToHtml(buf) {
     return JSZip.loadAsync(buf).then(function (zip) {
+      zipGuard(zip);
       var rd = function (n, t) { var f = zip.file(n); return f ? f.async(t || 'string') : Promise.resolve(null); };
       return rd('META-INF/container.xml').then(function (cont) {
         var opfPath = (/full-path=["']([^"']+)["']/.exec(cont || '') || [])[1]; if (!opfPath) throw new Error('epub');
@@ -69,8 +111,11 @@
           var spine = (opf.match(/<itemref\b[^>]*>/gi) || []).map(function (t) { return (/idref=["']([^"']+)["']/.exec(t) || [])[1]; }).filter(function (x) { return items[x]; });
           var mime = function (p) { return { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', svg: 'image/svg+xml', webp: 'image/webp' }[extOf(p)] || ''; };
           var norm = function (p) { var out = []; p.split('/').forEach(function (s) { if (s === '..') out.pop(); else if (s !== '.' && s !== '') out.push(s); }); return out.join('/'); };
-          var lang = dc('language') || 'ar', rtl = /^(ar|fa|he|ur)/i.test(lang), out = [], chain = Promise.resolve();
-          spine.forEach(function (id, i) { chain = chain.then(function () {
+          var lang = dc('language') || 'ar', rtl = /^(ar|fa|he|ur)/i.test(lang), out = [], chain = Promise.resolve(), tocHtml = '', extraCss = '', impl = 'js';
+          var fixedLayout = /rendition:layout[^>]*>\s*pre-paginated/i.test(opf), useNative = docOn('epub');
+          if (useNative) chain = epubNative(rd, opf, items, spine, dirn, lang, fixedLayout).then(function (r) { out = r.sections; tocHtml = r.toc; extraCss = r.css; impl = 'native'; }, function (e) { if (/zip-limits/.test(String(e && e.message))) throw e; try { console.warn('Document Core (EPUB) failed, using the previous converter:', e && e.message); } catch (x) {} out = []; });
+          chain = chain.then(function () { if (out.length) return; return epubLegacy(); }); function epubLegacy() { var c2 = Promise.resolve();
+          spine.forEach(function (id, i) { c2 = c2.then(function () {
             var it = items[id]; if (!/x?html/.test(it.type)) return;
             return rd(dirn + it.href).then(function (h) {
               if (!h) return; var body = (/<body[^>]*>([\s\S]*)<\/body>/i.exec(h) || [null, h])[1], ddir = (dirn + it.href).indexOf('/') > 0 ? (dirn + it.href).slice(0, (dirn + it.href).lastIndexOf('/') + 1) : '';
@@ -82,23 +127,46 @@
                 if (x.replace(/<[^>]+>/g, '').trim().length < 3 && !/<img/i.test(x)) return; out.push('<section class="epub-ch" id="ch' + (i + 1) + '">' + x + '</section>');
               });
             });
-          }); });
+          }); }); return c2; }
           return chain.then(function () {
             if (!out.length) throw new Error('epub-empty');
             var title = dc('title') || M('كتاب EPUB', 'EPUB book'), author = dc('creator'), cm = /<meta[^>]+name=["']cover["'][^>]+content=["']([^"']+)["']/i.exec(opf) || /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']cover["']/i.exec(opf);
             var ci = Object.keys(items).map(function (k) { return items[k]; }).filter(function (v) { return /cover-image/.test(v.props); })[0] || (cm && items[cm[1]]);
             var css = 'body{font-family:"Amiri","EB Garamond",Georgia,serif;line-height:1.9;font-size:20px;max-width:760px;margin:0 auto;padding:40px 22px 90px;background:#fbf7ec;color:#14262e}.epub-ch{margin-bottom:56px;padding-bottom:36px;border-bottom:1px solid #d9cdb0}img,svg{max-width:100%;height:auto}h1,h2,h3{line-height:1.4}a{color:#a85a38}table{max-width:100%;display:block;overflow:auto}';
-            var html = '<!DOCTYPE html><html lang="' + lang + '" dir="' + (rtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + title.replace(/</g, '&lt;') + '</title>' + (author ? '<meta name="author" content="' + author.replace(/"/g, '&quot;') + '">' : '') + '<meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + '</style></head><body>' + out.join('\n') + '</body></html>';
-            var res = { html: html, title: title, author: author, cover: null };
+            var html = '<!DOCTYPE html><html lang="' + lang + '" dir="' + (rtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + title.replace(/</g, '&lt;') + '</title>' + (author ? '<meta name="author" content="' + author.replace(/"/g, '&quot;') + '">' : '') + '<meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + extraCss + '</style></head><body>' + tocHtml + out.join('\n') + '</body></html>';
+            var res = { html: html, title: title, author: author, cover: null, impl: impl };
             if (!ci) return res; return rd(dirn + ci.href, 'blob').then(function (bl) { if (bl) res.cover = { ext: (extOf(ci.href) || 'jpg').replace('jpeg', 'jpg'), blob: bl }; return res; });
           });
         });
       });
     });
   }
+
+  // EPUB through the Document Core: this adapter only reads the archive (existing JSZip code); sanitizing, CSS scoping,
+  // link/id mapping and the table of contents come from Rust. Images stay here (never sent to Rust) and are inlined as before.
+  function epubNative(rd, opf, items, spine, dirn, lang, fixed) {
+    var mime = function (p) { return { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', svg: 'image/svg+xml', webp: 'image/webp' }[extOf(p)] || ''; };
+    var docs = [], css = {}, jobs = [];
+    spine.forEach(function (id, i) { var it = items[id]; if (!/x?html/.test(it.type)) return; var path = dirn + it.href; jobs.push(rd(path).then(function (h) { if (h) docs[i] = { index: i + 1, path: path, html: h }; })); });
+    Object.keys(items).forEach(function (k) { var it = items[k]; if (/text\/css/.test(it.type)) { var path = dirn + it.href; jobs.push(rd(path).then(function (t) { if (t) css[path] = t; })); } });
+    var navItem = Object.keys(items).map(function (k) { return items[k]; }).filter(function (v) { return /(^|\s)nav(\s|$)/.test(v.props); })[0], kind = 'nav';
+    if (!navItem) { navItem = Object.keys(items).map(function (k) { return items[k]; }).filter(function (v) { return /dtbncx/.test(v.type); })[0]; kind = 'ncx'; }
+    var nav = null; if (navItem) jobs.push(rd(dirn + navItem.href).then(function (t) { if (t) nav = { kind: kind, path: dirn + navItem.href, text: t }; }));
+    return Promise.all(jobs).then(function () {
+      docs = docs.filter(Boolean);
+      return docCall({ op: 'epub_render', fixed: !!fixed, meta: { lang: lang }, spine: docs, css: css, nav: nav });
+    }).then(function (r) {
+      var map = {}, uniq = r.images || [];
+      return Promise.all(uniq.map(function (p) { return rd(p, 'uint8array').then(function (u8) { if (u8 && u8.length < 6e6 && mime(p)) map[p] = 'data:' + mime(p) + ';base64,' + bytesToB64(u8); }); })).then(function () {
+        var sections = r.chapters.map(function (c) { return c.html.replace(/li-img:([^"]*)/g, function (m, p) { var k = p.replace(/&amp;/g, '&').replace(/&quot;/g, '"'); return map[k] || PIXEL; }); });
+        try { window.__liLastEpubReport = r.report; } catch (e) {}
+        return { sections: sections, toc: r.toc_html || '', css: r.css || '' };
+      });
+    });
+  }
   // ---------- import ----------
   function sha1(buf) { return crypto.subtle.digest('SHA-1', buf).then(function (h) { return Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
-  var ALLOWED = /\.(html?|epub|pdf|docx|jpe?g|png|webp|bmp|txt|md|fb2|cbz|mobi|azw3?|prc|mp3|m4a|m4b|aac|ogg|opus|wav|flac)$/i;
+  var ALLOWED = /\.(lilib|html?|epub|pdf|docx|jpe?g|png|webp|bmp|txt|md|fb2|cbz|mobi|azw3?|prc|mp3|m4a|m4b|aac|ogg|opus|wav|flac)$/i;
   // ---------- progress card, photos (camera / gallery) -> OCR book ----------
   var busyUI = function (m, p, c) { try { window.__liBusy && window.__liBusy(m, p, c); } catch (e) {} }, unbusyUI = function () { try { window.__liBusy && window.__liBusy(false); } catch (e) {} }, tickUI = function () { return new Promise(function (r) { setTimeout(r, 60); }); };
   var IMGRE = /\.(jpe?g|png|webp|bmp)$/i;
@@ -167,6 +235,7 @@
     }).catch(function (e) { return { err: M('تعذر إضافة الملف الصوتي: ', 'Could not add the audio file: ') + file.name + ' (' + (e && e.message || e) + ')' }; });
   }
   function importFile0(file, forced) {
+    if (/\.lilib$/i.test(file.name)) return importPackage(file);
     if (!ALLOWED.test(file.name)) return Promise.resolve({ err: M('صيغة غير مدعومة: ', 'Unsupported format: ') + file.name });
     if (AUDIO_RE.test(file.name)) return importAudio(file);
     return file.arrayBuffer().then(function (buf) { return sha1(buf).then(function (hash) {
@@ -175,8 +244,8 @@
       var b = { id: id, hash: hash, format: 'html', file: 'index.html', title: base, author: '', series: '', rating: 0, hidden: false, want: false, cover: null, added: Date.now(), lastRead: 0, progress: 0, finished: false, readSec: 0, collections: [], bytes: file.size, tpl: false, words: 0, ext: null, annots: [], audio: null };
       var finish = function (cv) { var p = cv ? (b.cover = 'cover.' + cv.ext, fSet(id + '/' + b.cover, cv.blob).then(function () { setCoverURL(b, cv.blob); })) : Promise.resolve(); return p.then(function () { lib.books.push(b); return { book: b }; }); };
       if (/^html?$/.test(ext)) { var html = new TextDecoder('utf-8').decode(buf), m = meta(html, file.name); Object.assign(b, { title: m.title, author: m.author, tpl: /id=["']li-orig-data["']|id=["']toc-list["']/.test(html), words: wordCount(html) }); return fSet(id + '/index.html', new Blob([buf], { type: 'text/html' })).then(function () { return finish(coverFromHtml(html)); }); }
-      if (ext === 'epub') return epubToHtml(buf).then(function (r) { Object.assign(b, { format: 'epub', title: r.title, author: r.author, words: wordCount(r.html) }); return fSet(id + '/index.html', new Blob([r.html], { type: 'text/html' })).then(function () { return finish(r.cover); }); }).catch(function () { return { err: M('تعذر استيراد الملف: ', 'Could not import the file: ') + file.name }; });
-      var F = window.__FMT, fin = function (r, orig) { Object.assign(b, { format: 'epub', orig: orig, title: r.title || base, author: r.author || '', words: orig === 'CBZ' ? 0 : wordCount(r.html) }); return fSet(id + '/index.html', new Blob([r.html], { type: 'text/html' })).then(function () { return finish(r.cover); }); };
+      if (ext === 'epub') return epubToHtml(buf).then(function (r) { try { window.__liLastImpl = r.impl || 'js'; } catch (e) {} Object.assign(b, { format: 'epub', title: r.title, author: r.author, words: wordCount(r.html) }); return fSet(id + '/index.html', new Blob([r.html], { type: 'text/html' })).then(function () { return finish(r.cover); }); }).catch(function () { return { err: M('تعذر استيراد الملف: ', 'Could not import the file: ') + file.name }; });
+      var F = window.__FMT, fin = function (r, orig) { return dirPass(r, orig).then(function (r) { return fin0(r, orig); }); }, fin0 = function (r, orig) { try { window.__liLastImpl = r.impl || 'js'; } catch (e) {} Object.assign(b, { format: 'epub', orig: orig, title: r.title || base, author: r.author || '', words: orig === 'CBZ' ? 0 : wordCount(r.html) }); return fSet(id + '/index.html', new Blob([r.html], { type: 'text/html' })).then(function () { return finish(r.cover); }); };
       var bad = function (e) { return { err: (e && e.message === 'drm' ? M('ملف محمي (DRM): ', 'Protected file (DRM): ') : M('تعذر استيراد الملف: ', 'Could not import the file: ')) + file.name }; };
       var setTr = function (o) { if (o && o.tr) { try { localStorage.setItem(ext === 'pdf' && o.mode !== 'html' ? 'li-pdf-tr:' + id : 'li:' + id + ':li-tr-target:' + id, o.tr); /* same key the book page reads (its storage is prefixed per book) */ } catch (e) {} } };
       var askOpts = function () { if (forced) return Promise.resolve(forced); return window.__liImportOpts ? window.__liImportOpts(file.name, ext).catch(function () { return { mode: ext === 'pdf' ? 'pdf' : 'html', tr: '' }; }) : Promise.resolve({ mode: ext === 'pdf' ? 'pdf' : 'html', tr: '' }); };
@@ -206,7 +275,7 @@
           return bad(e);
         });
       });
-      if (F && (ext === 'txt' || ext === 'md')) return F.txtToHtml(buf, file.name).then(function (r) { return fin(r, ext === 'md' ? 'MD' : 'TXT'); }).catch(bad);
+      if (F && (ext === 'txt' || ext === 'md')) return (docOn(ext) && F.textNative ? F.textNative(buf, file.name, ext, docCall).catch(function (e) { if (/empty/.test(String(e && e.message))) throw e; try { console.warn('Document Core (' + ext + ') failed, using the previous converter:', e && e.message); } catch (x) {} return F.txtToHtml(buf, file.name); }) : F.txtToHtml(buf, file.name)).then(function (r) { return fin(r, ext === 'md' ? 'MD' : 'TXT'); }).catch(bad);
       if (F && ext === 'fb2') return F.fb2ToHtml(buf).then(function (r) { return fin(r, 'FB2'); }).catch(bad);
       if (F && ext === 'cbz') return F.cbzImport(buf, id, fSet, file.name).then(function (r) { return fin(r, 'CBZ'); }).catch(function (e) { return fDelPrefix(id + '/').then(function () { return bad(e); }); });
       if (F && /^(mobi|azw3?|prc)$/.test(ext)) return F.mobiToHtml(new Blob([buf])).then(function (r) { return fin(r, ext === 'mobi' || ext === 'prc' ? 'MOBI' : 'AZW3'); }).catch(bad);
@@ -227,6 +296,80 @@
     return chain.then(function () { return save(true); }).then(function () { push(); if (n) toast(M('أُضيف ' + n + (n === 1 ? ' كتاب' : ' كتب'), 'Added ' + n + (n === 1 ? ' book' : ' books'))); if (d) toast(M('موجود مسبقاً في المكتبة (' + d + ')', 'Already in your library (' + d + ')')); errs.forEach(toast); return lib; });
   }
   function pick(accept, multiple) { return new Promise(function (res) { var i = document.createElement('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = !!multiple; i.style.display = 'none'; document.body.appendChild(i); var done = false; i.onchange = function () { done = true; var f = [].slice.call(i.files || []); i.remove(); res(f); }; addEventListener('focus', function once() { setTimeout(function () { if (!done) { i.remove(); res([]); } }, 800); removeEventListener('focus', once); }); i.click(); }); }
+  // ---------- Phase 5: storage integrity ----------
+  // li-storage (Rust, ops st_*) decides what sizes and hashes mean; WebCrypto measures them. File bytes never cross the bridge.
+  var HASH_MAX = 128e6, hashMemo = {};   // above HASH_MAX a file is checked by size only
+  function hexOf(ab) { var u = new Uint8Array(ab), o = ''; for (var i = 0; i < u.length; i++) o += (u[i] < 16 ? '0' : '') + u[i].toString(16); return o; }
+  // {size, sha256} of a blob; with a store key the answer is remembered while the file is unchanged (size + in-session change counter)
+  function measure(blob, key) {
+    var m = key && hashMemo[key]; if (m && m.size === blob.size && m.ver === (fVer[key] || 0)) return Promise.resolve({ size: m.size, sha256: m.sha256 });
+    var ver = key ? (fVer[key] || 0) : 0;
+    var p = (blob.size > HASH_MAX || !(window.crypto && crypto.subtle)) ? Promise.resolve('') : blob.arrayBuffer().then(function (ab) { return crypto.subtle.digest('SHA-256', ab); }).then(hexOf);
+    return p.then(function (h) { if (key) hashMemo[key] = { size: blob.size, ver: ver, sha256: h }; return { size: blob.size, sha256: h }; });
+  }
+  function stOn() { try { return !!(window.LiCore && window.LiCore.available && window.LiCore.available() && window.LiCore.doc && !(window.__liDocOff && window.__liDocOff.st) && localStorage.getItem('li-doc-st') !== 'js'); } catch (e) { return false; } }
+  // the same two decisions in plain JS, used only when the core is switched off / unavailable
+  var ST_JS = {
+    st_check: function (r) { var res = { ok: true, checked: 0, missing: [], truncated: [], mismatch: [], extra: [] }; Object.keys(r.expected).forEach(function (k) { var e = r.expected[k], a = r.actual[k]; if (!a) res.missing.push(k); else if (a.size < e.size) res.truncated.push(k); else if (a.size > e.size || (e.sha256 && a.sha256 && e.sha256.toLowerCase() !== a.sha256.toLowerCase())) res.mismatch.push(k); else res.checked++; }); Object.keys(r.actual).forEach(function (k) { if (!r.expected[k]) res.extra.push(k); }); res.ok = !(res.missing.length || res.truncated.length || res.mismatch.length); return res; },
+    st_download: function (r) { var exp = r.expSize || r.declared || 0, st = !r.got ? 'empty' : (r.max && r.got > r.max) ? 'oversize' : (exp && r.got < exp) ? 'incomplete' : (r.expSize && r.got > r.expSize) ? 'oversize' : (r.expSha && r.expSha.toLowerCase() !== String(r.sha256 || '').toLowerCase()) ? 'hash' : 'ok'; return { ok: st === 'ok', status: st }; },
+    st_path: function (r) { var bad = [], dup = [], seen = {}; r.names.forEach(function (n) { if (!n || n[0] === '/' || n.indexOf('\\') >= 0 || n.indexOf('\0') >= 0 || /^[a-z]:/i.test(n) || n.split('/').indexOf('..') >= 0) bad.push(n); var l = n.toLowerCase(); if (seen[l]) dup.push(n); seen[l] = 1; }); var max = r.max || 200000; return { ok: !bad.length && !dup.length && r.names.length <= max, count: r.names.length, unsafe: bad, duplicates: dup, tooMany: r.names.length > max }; }
+  };
+  function stCall(op, req) {
+    if (stOn()) { var q = Object.assign({ op: op }, req); return window.LiCore.doc(q).then(function (r) { if (!r || r.error || (r.ok === undefined && !r.status && !r.reuse)) throw new Error('st-core'); return r; }).catch(function () { return ST_JS[op](req); }); }
+    return Promise.resolve(ST_JS[op](req));
+  }
+  function bookRole(b) { return b.format === 'epub' ? 'converted' : 'original'; }   // format 'epub' = the stored file is the converted output; b.hash is the hash of the source file
+  // Packs books (full backup or a single shared book) with an additive integrity manifest. library.json and books/<key> are exactly what backups always had.
+  function packBooks(books, libJson) {
+    var z = new JSZip(), files = {}, info = {}, missing = 0; z.file('library.json', JSON.stringify(libJson));
+    return books.reduce(function (pr, b) { return pr.then(function () { return fKeys(b.id + '/').then(function (ks) { return ks.reduce(function (p2, k) { return p2.then(function () { return fGet(k).then(function (bl) { if (!bl) { missing++; return; } return measure(bl, k).then(function (m) { z.file('books/' + k, bl); files['books/' + k] = m; }); }); }); }, Promise.resolve()); }).then(function () { info[b.id] = { hash: b.hash, role: bookRole(b), file: b.file || null }; }); }); }, Promise.resolve())
+      .then(function () { z.file('integrity.json', JSON.stringify({ v: 1, algo: 'sha256', note: 'files: size + SHA-256 of the stored files; books[].hash is the hash of the ORIGINAL source file, files[] are the stored (converted) output', files: files, books: info })); return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 1 } }); })
+      .then(function (bl) { bl.__missing = missing; return bl; });
+  }
+  // CRC-32 of a stored entry, for backups written before the manifest existed (the manifest's SHA-256 covers newer ones)
+  var CRC_T = null;
+  function crcOk(bl, e) { var want = e && e._data && e._data.crc32; if (typeof want !== 'number') return Promise.resolve(true); if (!CRC_T) { CRC_T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; } }
+    return bl.arrayBuffer().then(function (ab) { var u = new Uint8Array(ab), c = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0) === (want >>> 0); }); }
+  // Reads a .lilib (old backups, new backups, shared books). Returns { added:[books], merged:n, bad:[{id,title,why}] }.
+  function unpack(file) {
+    return JSZip.loadAsync(file).then(function (z) {   // CRC-32 is checked per book below, so one damaged book does not sink the whole backup
+      zipGuard(z, 'backup');
+      return stCall('st_path', { names: Object.keys(z.files), max: BACKUP_LIMITS.entries }).then(function (pv) {
+        if (!pv.ok) throw new Error('zip-paths');
+        var lj = z.file('library.json'); if (!lj) throw new Error('no library.json');
+        return Promise.all([lj.async('string'), z.file('integrity.json') ? z.file('integrity.json').async('string').catch(function () { return null; }) : Promise.resolve(null)]).then(function (a) {
+          var j = JSON.parse(a[0]), man = null; try { man = a[1] ? JSON.parse(a[1]) : null; } catch (e) { man = null; }
+          if (man && !(man.files && typeof man.files === 'object')) man = null;   // an old backup has none: CRC-32 is then the only check
+          var res = { added: [], merged: 0, bad: [], j: j, verified: !!man };
+          return (j.books || []).reduce(function (chain, b) { return chain.then(function () {
+            if (!b || !/^b[0-9a-f]+$/.test(b.id)) return;
+            var ex = lib.books.filter(function (x) { return x.hash === b.hash; })[0];
+            if (ex) { res.merged++; res.existing = ex; if ((b.lastRead || 0) > (ex.lastRead || 0)) ['progress', 'finished', 'lastRead', 'ext', 'annots', 'audio', 'rating', 'want', 'hidden', 'series', 'readSec'].forEach(function (k) { ex[k] = b[k]; }); return; }
+            var pre = 'books/' + b.id + '/', ents = z.file(new RegExp('^' + pre)), bad = function (why) { res.bad.push({ id: b.id, title: b.title || b.id, why: why }); };
+            if (b.file && !z.file(pre + b.file)) return bad('missing');
+            return ents.reduce(function (p, e) { return p.then(function (acc) { return e.async('blob').then(function (bl) { return (man ? Promise.resolve(true) : crcOk(bl, e)).then(function (good) { if (!good) throw new Error('zip-crc'); return measure(bl); }).then(function (m) { acc.blobs.push([e.name.slice(6), bl]); acc.actual[e.name] = m; return acc; }); }); }); }, Promise.resolve({ blobs: [], actual: {} })).then(function (acc) {
+              var expected = {}; if (man) Object.keys(man.files).forEach(function (k) { if (k.indexOf(pre) === 0) expected[k] = man.files[k]; });
+              return (man ? stCall('st_check', { expected: expected, actual: acc.actual }) : Promise.resolve({ ok: true })).then(function (c) {
+                if (!c.ok) return bad(c.truncated && c.truncated.length ? 'truncated' : c.missing && c.missing.length ? 'missing' : 'mismatch');
+                return acc.blobs.reduce(function (p, kv) { return p.then(function () { return fSet(kv[0], kv[1]); }); }, Promise.resolve()).then(function () { lib.books.push(b); res.added.push(b); if (b.cover) return fGet(b.id + '/' + b.cover).then(function (bl) { if (bl) setCoverURL(b, bl); }); }, function () { return fDelPrefix(b.id + '/').then(function () { bad('write'); }); });
+              });
+            });
+          }).catch(function (e) { if (/zip-|CRC|crc|Corrupted|End of data/i.test(String(e && e.message || e))) { res.bad.push({ id: b && b.id, title: b && b.title, why: 'corrupt' }); return fDelPrefix(b.id + '/'); } throw e; }); }, Promise.resolve()).then(function () { return res; });
+        });
+      });
+    });
+  }
+  // a shared copy of a converted book: the same package format, the book only: no notes, highlights, reading history or collections
+  function shareCopy(b) { var c = JSON.parse(JSON.stringify(b)); c.annots = []; c.ext = null; c.audio = null; c.progress = 0; c.finished = false; delete c.finishedAt; c.lastRead = 0; c.readSec = 0; c.listenSec = 0; c.rating = 0; c.want = false; c.hidden = false; c.collections = []; c.order = undefined; return c; }
+  function importPackage(file) {
+    return unpack(file).then(function (r) {
+      return save(true).then(function () {
+        if (r.added.length) return { book: r.added[0], count: r.added.length };
+        if (r.existing && r.merged) return { dup: r.existing };
+        return { err: M('الحزمة تالفة أو غير مكتملة: ', 'The package is damaged or incomplete: ') + file.name };
+      });
+    }).catch(function (e) { return { err: M('تعذر قراءة الحزمة: ', 'Could not read the package: ') + file.name + ' (' + (e && e.message || e) + ')' }; });
+  }
   function saveBlob(name, blob) {
     if (NATIVE() && PL.Filesystem && PL.Share) return blobToB64(blob).then(function (b64) { return PL.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' }); }).then(function (r) { return PL.Share.share({ title: name, url: r.uri, dialogTitle: name }); }).catch(function () {});
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return Promise.resolve();
@@ -1113,6 +1256,10 @@
     function label() { if (busy > 0) btn.textContent = '…'; else btn.innerHTML = IC.tr; }
     // ---- extract text blocks of one page
     function blocksOf(items, vp) {
+      var G = window.__PDFGEO; if (G && G.blocksAsync) return G.blocksAsync(items, vp.width, vp.height).then(function (bl) { return bl.map(function (b) { return { text: b.txt, l: b.l, r: b.r, t: b.t, b: b.b, fs: b.fs, rtl: b.rtl }; }); }).catch(function () { return blocksOfJs(items, vp); });
+      return blocksOfJs(items, vp);
+    }
+    function blocksOfJs(items, vp) {
       var G = window.__PDFGEO; if (G) { try { return G.pageBlocks(items, vp.width, vp.height).map(function (b) { return { text: b.txt, l: b.l, r: b.r, t: b.t, b: b.b, fs: b.fs, rtl: b.rtl }; }); } catch (e) {} }
       var its = items.filter(function (i) { return i.str && i.str.trim(); }).map(function (i) { var fs = Math.hypot(i.transform[0], i.transform[1]) || i.height || 10; return { s: i.str, x: i.transform[4], y: vp.height - i.transform[5], w: i.width || 0, fs: fs }; });
       its.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
@@ -1359,9 +1506,9 @@
         var pg = r[0], ar = r[1], G = window.__PDFGEO;
         return pg.getTextContent().then(function (tc) {
           delete window.__liPrio[n]; var vp = pg.getViewport({ scale: 1 }), out = '';
-          if (G) { try { out = G.pageBlocks(tc.items, vp.width, vp.height).map(function (b) { return fixPara(b.txt, ar); }).join('. ').replace(/\s+/g, ' ').trim(); } catch (e) { out = ''; } }
-          if (!out) out = ptextLines(tc, ar).replace(/\s+/g, ' ').trim();
-          return out;
+          var fin = function () { if (!out) out = ptextLines(tc, ar).replace(/\s+/g, ' ').trim(); return out; };
+          if (G && G.blocksAsync) return G.blocksAsync(tc.items, vp.width, vp.height).then(function (bl) { out = bl.map(function (b) { return fixPara(b.txt, ar); }).join('. ').replace(/\s+/g, ' ').trim(); return fin(); }).catch(function () { try { out = G.pageBlocks(tc.items, vp.width, vp.height).map(function (b) { return fixPara(b.txt, ar); }).join('. ').replace(/\s+/g, ' ').trim(); } catch (e) { out = ''; } return fin(); });
+          return fin();
         });
       });
     }
@@ -1544,10 +1691,23 @@
   }
   var SHIM = function (id) { return '<base href="about:srcdoc"><script>try{if(!window.LiNative&&parent.LiNative)window.LiNative=parent.LiNative}catch(e){}<\/script><script>(function(){try{var P="li:' + id + ':",R=window.localStorage;function keys(){var a=[];for(var i=0;i<R.length;i++){var k=R.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}var base={getItem:function(k){return R.getItem(P+k)},setItem:function(k,v){R.setItem(P+k,String(v))},removeItem:function(k){R.removeItem(P+k)},clear:function(){keys().forEach(function(k){R.removeItem(P+k)})},key:function(n){var a=keys();return a[n]===undefined?null:a[n]}};var LSP=new Proxy(base,{get:function(t,k){if(k==="length")return keys().length;if(k in t)return t[k];return R.getItem(P+String(k))},set:function(t,k,v){R.setItem(P+String(k),String(v));return true},deleteProperty:function(t,k){R.removeItem(P+String(k));return true},has:function(t,k){return k in t||R.getItem(P+String(k))!==null},ownKeys:function(){return keys()},getOwnPropertyDescriptor:function(t,k){return R.getItem(P+String(k))!==null?{value:R.getItem(P+String(k)),enumerable:true,configurable:true,writable:true}:undefined}});Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return LSP}});var o=indexedDB.open.bind(indexedDB);indexedDB.open=function(n,v){return v===undefined?o(P+n):o(P+n,v)};var d=indexedDB.deleteDatabase.bind(indexedDB);indexedDB.deleteDatabase=function(n){return d(P+n)}}catch(e){}document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(a&&/^(https?:|mailto:)/i.test(a.href)&&a.origin!==location.origin){e.preventDefault();parent.postMessage({liBook:1,type:"open-url",url:a.href},"*")}},true)})();<\/script>' + '<script>(' + SHIMX.toString() + ')();<\/script><script>(' + TTSX.toString() + ')();<\/script>' + '<script>window.__TRS=' + JSON.stringify(TRS) + ';window.__TRS.UI=' + JSON.stringify(lib.settings.lang || 'ar') + ';window.__TRS.ID=' + JSON.stringify(id) + ';<\/script><script>(' + TRU.toString() + ')();<\/script><script>(' + TRX.toString() + ')();<\/script>'; };
   function revokeLive() { live.forEach(function (u) { URL.revokeObjectURL(u); }); live = []; }
+  // Imported HTML is untrusted: it is shown through the Document Core's reading mode (no scripts, handlers, frames, forms or remote
+  // resources; own CSS allowlisted and scoped). The stored file is never touched. App templates (tpl), app-made books and
+  // already converted formats are not affected. Rollback: localStorage['li-sec-html']='off'.
+  function readingMode(b, h) {
+    if (b.format !== 'html' || b.tpl || b.trOf || b.orig || !docOn('html')) return h;
+    try { if (localStorage.getItem('li-sec-html') === 'off') return h; } catch (e) {}
+    return docCall({ op: 'html_sanitize', html: h }).then(function (r) {
+      var esc = function (x) { return String(x || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var attrs = (r.lang ? ' lang="' + esc(r.lang) + '"' : '') + (/^(rtl|ltr)$/i.test(r.dir || '') ? ' dir="' + r.dir.toLowerCase() + '"' : '');
+      try { window.__liLastReading = r.report; } catch (e) {}
+      return '<!DOCTYPE html><html' + attrs + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(r.title || b.title) + '</title><style>' + (r.css || '') + '</style></head><body class="li-pub">' + r.html + '</body></html>';
+    }, function (e) { if (e && /doc-too-large/.test(String(e.message))) return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:sans-serif;padding:2em"><p dir="auto">This HTML file is too large to be shown safely in reading mode (over 12 million characters).</p></body></html>'; try { console.warn('Document Core (reading mode) failed, showing the stored file:', e && e.message); } catch (x) {} return h; });
+  }
   function frameSrc(b) {
     revokeLive(); var lang = (lib.settings.lang || 'ar') === 'ar' ? 'ar' : 'en';
     if (b.format === 'html' || b.format === 'epub') return Promise.all([fGet(b.id + '/index.html'), INJECT_JS ? INJECT_JS : Promise.all([getText('reader.js'), getText('dock.js').catch(function () { return ''; }), getText('tts-prep.js').catch(function () { return ''; })]).then(function (x) { return x[2] + '\n' + x[0] + '\n' + x[1]; })]).then(function (r) {
-      INJECT_JS = r[1]; return r[0].text().then(function (h) { return b.orig === 'CBZ' && window.__FMT ? window.__FMT.resolvePages(h, function (n) { return fGet(b.id + '/' + n); }, function (u) { live.push(u); }) : h; }).then(function (h) { var tag = '<script>window.__LI=' + JSON.stringify({ tpl: !!b.tpl, id: b.id, lang: lang, ui: lib.settings.lang || 'ar' }) + ';' + INJECT_JS + '<\/script>', shim = SHIM(b.id);
+      INJECT_JS = r[1]; return r[0].text().then(function (h) { return readingMode(b, h); }).then(function (h) { return b.orig === 'CBZ' && window.__FMT ? window.__FMT.resolvePages(h, function (n) { return fGet(b.id + '/' + n); }, function (u) { live.push(u); }) : h; }).then(function (h) { var tag = '<script>window.__LI=' + JSON.stringify({ tpl: !!b.tpl, id: b.id, lang: lang, ui: lib.settings.lang || 'ar' }) + ';' + INJECT_JS + '<\/script>', shim = SHIM(b.id);
         h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + h; h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, function () { return tag + '</body>'; }) : h + tag; return { srcdoc: h }; }); });
     if (b.format === 'audio') return Promise.all([fGet(b.id + '/' + b.file), getText('player.html')]).then(function (r) { var u = URL.createObjectURL(r[0]); live.push(u); var cu = (coverURL[b.id] || {}).u || ''; return { srcdoc: r[1].replace(/book:\/\/__ID__\/__file/g, u).replace(/book:\/\/__ID__\/__cover/g, cu).replace(/__ID__/g, b.id).replace(/__TITLE__/g, b.title.replace(/</g, '&lt;')).replace(/__AUTHOR__/g, (b.author || '').replace(/</g, '&lt;')).replace('__HASCOVER__', b.cover ? '1' : '0').replace(/__LANG__/g, lang) }; });
     // pdf.js 3.11 (modern build) uses logical assignment (||= ??= &&=), which Android System WebView older than Chrome 85 cannot parse (checked on a Chrome 83 WebView: the library failed to load and no page was drawn).
@@ -1608,7 +1768,7 @@
       });
     }),
     scan: A(function () { return scanFlow().then(function (f) { return f.length ? addMany(f, { name: M('مسح ضوئي ', 'Scan ') + new Date().toLocaleDateString(), keep: true }) : lib; }); }),
-    add: A(function () { return pick('.jpg,.jpeg,.png,.webp,.bmp,image/*,.html,.htm,.epub,.pdf,.docx,.txt,.md,.fb2,.cbz,.mobi,.azw,.azw3,.prc,.mp3,.m4a,.m4b,.aac,.ogg,.opus,.wav,.flac,text/html,application/epub+zip,application/pdf,audio/*,*/*', true).then(function (f) { return f.length ? addMany(f) : lib; }); }),
+    add: A(function () { return pick('.jpg,.jpeg,.png,.webp,.bmp,image/*,.lilib,.html,.htm,.epub,.pdf,.docx,.txt,.md,.fb2,.cbz,.mobi,.azw,.azw3,.prc,.mp3,.m4a,.m4b,.aac,.ogg,.opus,.wav,.flac,text/html,application/epub+zip,application/pdf,audio/*,*/*', true).then(function (f) { return f.length ? addMany(f) : lib; }); }),
     // the audiobook interface's own "Add audiobook" button: Android file picker, audio files only, queued by the page afterwards
     addAudio: A(function () { return pick('.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.wav,.flac,audio/*', true).then(function (f) { f = f.filter(function (x) { return AUDIO_RE.test(x.name); }); return f.length ? addMany(f) : lib; }); }),
     addPaths: A(function () { return lib; }),
@@ -1631,7 +1791,9 @@
     goals: A(function (g) { ['enabled', 'daily', 'yearly', 'remind', 'remindAt'].forEach(function (k) { if (k in g) lib.goals[k] = g[k]; }); lib.goals.daily = Math.max(1, Math.min(600, Math.round(lib.goals.daily) || 5)); lib.goals.yearly = Math.max(1, Math.min(999, Math.round(lib.goals.yearly) || 12)); save(); syncReminder(); return lib; }),
     clearGoals: A(function () { lib.goals.days = {}; lib.goals.notified = ''; lib.listenDays = {}; lib.sessions = []; lib.books.forEach(function (b) { b.readSec = 0; b.listenSec = 0; }); save(); return lib; }),
     setCover: A(function (id) { var b = find(id); if (!b) return lib; return pick('image/*', false).then(function (f) { if (!f[0]) return lib; var ext = (extOf(f[0].name) || 'png').replace('jpeg', 'jpg'), p = b.cover ? fDelPrefix(id + '/cover.') : Promise.resolve(); return p.then(function () { return fSet(id + '/cover.' + ext, f[0]); }).then(function () { b.cover = 'cover.' + ext; b.coverV = Date.now(); if (b.cg) { b.cg.orig = b.cover; b.cg.sel = 'orig'; b.cg.selected = b.cover; } setCoverURL(b, f[0]); save(true); return lib; }); }); }),
-    exportBook: A(function (id) { var b = find(id); if (!b) return; if (b.orig === 'CBZ') return fKeys(id + '/p/').then(function (ks) { var z = new JSZip(); return Promise.all(ks.map(function (k) { return fGet(k).then(function (bl) { z.file(k.slice(id.length + 3), bl); }); })).then(function () { return z.generateAsync({ type: 'blob' }); }); }).then(function (bl) { return saveBlob(b.title.replace(/[\\/:*?\"<>|]/g, '') + '.cbz', bl); }); return fGet(id + '/' + b.file).then(function (bl) { return saveBlob(b.title.replace(/[\\/:*?"<>|]/g, '') + (b.format === 'epub' ? '.html' : '.' + extOf(b.file)), bl); }); }),
+    exportBook: A(function (id) { var b = find(id); if (!b) return; if (b.orig === 'CBZ') return fKeys(id + '/p/').then(function (ks) { var z = new JSZip(); return Promise.all(ks.map(function (k) { return fGet(k).then(function (bl) { z.file(k.slice(id.length + 3), bl); }); })).then(function () { return z.generateAsync({ type: 'blob' }); }); }).then(function (bl) { return saveBlob(b.title.replace(/[\\/:*?\"<>|]/g, '') + '.cbz', bl); }); // A converted book (format 'epub') travels as it is stored: one package with the converted HTML, the cover, its assets and the book's own metadata (orig, format), verified by SHA-256 on arrival. Never re-converted, never flattened.
+      if (b.format === 'epub') return packBooks([b], { v: 1, books: [shareCopy(b)], collections: [], goals: {} }).then(function (bl) { return saveBlob(b.title.replace(/[\\/:*?"<>|]/g, '') + '.lilib', bl); });
+      return fGet(id + '/' + b.file).then(function (bl) { return saveBlob(b.title.replace(/[\\/:*?"<>|]/g, '') + '.' + extOf(b.file), bl); }); }),
     exportNotes: A(function (id) { var b = find(id); if (!b) return; if (!notesOf(b).length) return toast(M('لا ملاحظات لهذا الكتاب', 'This book has no notes')); return saveBlob(M('ملاحظات - ', 'Notes - ') + b.title.replace(/[\\/:*?"<>|]/g, '') + '.md', new Blob(['\ufeff' + md(b)], { type: 'text/markdown' })).then(function () { toast(M('تم تصدير الملاحظات', 'Notes exported')); }); }),
     exportAllNotes: A(function () { var bs = lib.books.filter(function (b) { return notesOf(b).length; }); if (!bs.length) return toast(M('لا ملاحظات بعد', 'No notes yet')); return saveBlob(M('ملاحظاتي - Living Ideas.md', 'My Notes - Living Ideas.md'), new Blob(['\ufeff' + bs.map(md).join('\n---\n\n')], { type: 'text/markdown' })).then(function () { toast(M('تم تصدير ملاحظات ' + bs.length + ' كتب', 'Exported notes of ' + bs.length + ' books')); }); }),
     // ---- The Living Ideas Collection: fetch ONE book on demand from an allow-listed free-library host (never automatic).
@@ -1641,11 +1803,14 @@
       if (!OK.test(url)) return Promise.reject(new Error('host not allowed'));
       var prog = function (g, t) { try { onProgress && onProgress(g, t); } catch (e) { } };
       if (window.liDesk && window.liDesk.catalogFetch) return window.liDesk.catalogFetch(url, prog).then(function (ab) { return new Blob([ab]); });
-      if (NATIVE() && PL.Filesystem && PL.Filesystem.downloadFile) { var nm = 'li-dl-' + Date.now() + '.bin', h = null;
-        return Promise.resolve(PL.Filesystem.addListener ? PL.Filesystem.addListener('progress', function (e) { if (e && e.url === url) prog(e.bytes, e.contentLength); }) : null).then(function (l) { h = l; return PL.Filesystem.downloadFile({ url: url, path: nm, directory: 'CACHE', progress: true }); })
-          .then(function () { return PL.Filesystem.readFile({ path: nm, directory: 'CACHE' }); }).then(function (r) { var bin = atob(r.data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); try { PL.Filesystem.deleteFile({ path: nm, directory: 'CACHE' }); } catch (e) { } return new Blob([u]); })
-          .then(function (b) { if (h && h.remove) h.remove(); return b; }, function (e) { if (h && h.remove) h.remove(); throw e; }); }
-      return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); });
+      var MAXB = 200 * 1024 * 1024, verify = function (blob, declared) { return stCall('st_download', { got: blob.size, declared: declared || 0, max: MAXB }).then(function (v) { if (!v.ok) throw new Error('download-' + v.status); return blob; }); };   // empty / cut-off / too large is refused before anything is imported
+      if (NATIVE() && PL.Filesystem && PL.Filesystem.downloadFile) { var nm = 'li-dl-' + Date.now() + '.bin', h = null, declared = 0;
+        var rm = function () { try { PL.Filesystem.deleteFile({ path: nm, directory: 'CACHE' }).catch(function () { }); } catch (e) { } };   // the temporary file never stays behind, success or failure
+        var drop = function () { if (h && h.remove) h.remove(); };
+        return Promise.resolve(PL.Filesystem.addListener ? PL.Filesystem.addListener('progress', function (e) { if (e && e.url === url) { if (e.contentLength > 0) declared = e.contentLength; prog(e.bytes, e.contentLength); } }) : null).then(function (l) { h = l; return PL.Filesystem.downloadFile({ url: url, path: nm, directory: 'CACHE', progress: true }); })
+          .then(function () { return PL.Filesystem.readFile({ path: nm, directory: 'CACHE' }); }).then(function (r) { var bin = atob(r.data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u]); })
+          .then(function (b) { return verify(b, declared); }).then(function (b) { drop(); rm(); return b; }, function (e) { drop(); rm(); throw e; }); }
+      return fetch(url, { redirect: 'follow' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); try { if (!OK.test(new URL(r.url).href)) throw new Error('host not allowed'); } catch (x) { if (/not allowed/.test(x.message)) throw x; } var enc = r.headers.get('content-encoding'), cl = enc ? 0 : (+r.headers.get('content-length') || 0); return r.blob().then(function (b) { return verify(b, cl); }); });
     },
     // ---- Cover Studio storage. b.cover stays THE selected cover file, so every library view keeps working unchanged.
     // b.cg = { id, orig (file of the original cover or null), gen (generated file), sel ('orig'|'gen'), selected, style, palette, variant, typo, settings, created, updated }
@@ -1655,11 +1820,10 @@
     coverUse: A(function (id, which) { var b = find(id); if (!b || !b.cg) return lib; var cg = b.cg, name = which === 'gen' ? cg.gen : cg.orig; if (which === 'gen' && !name) return lib;
       return (name ? fGet(id + '/' + name) : Promise.resolve(null)).then(function (bl) { if (name && !bl) { if (which === 'orig') { cg.orig = null; name = null; } else return lib; } cg.sel = which; cg.selected = name || null; cg.updated = Date.now(); b.coverV = Date.now(); if (name) { b.cover = name; setCoverURL(b, bl); } else { b.cover = null; if (coverURL[id]) { try { URL.revokeObjectURL(coverURL[id].u); } catch (e) { } delete coverURL[id]; } } return save(true); }).then(function () { return lib; }); }),
     coverBlob: A(function (id, which) { var b = find(id); if (!b) return null; var n = which === 'gen' ? (b.cg && b.cg.gen) : (b.cg ? b.cg.orig : b.cover); return n ? fGet(id + '/' + n) : null; }),
-    backup: A(function () { return save(true).then(function () { var z = new JSZip(); z.file('library.json', JSON.stringify(lib)); return Promise.all(lib.books.map(function (b) { return fKeys(b.id + '/').then(function (ks) { return Promise.all(ks.map(function (k) { return fGet(k).then(function (bl) { z.file('books/' + k, bl); }); })); }); })).then(function () { return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 1 } }); }); }).then(function (bl) { return saveBlob(M('Living-Ideas-نسخة-احتياطية-', 'Living-Ideas-backup-') + today() + '.lilib', bl); }).then(function () { toast(M('تم إنشاء النسخة الاحتياطية', 'Backup created')); }).catch(function () { toast(M('تعذر إنشاء النسخة الاحتياطية', 'Could not create the backup')); }); }),
-    restore: A(function () { return pick('.lilib,application/zip,application/octet-stream', false).then(function (f) { if (!f[0]) return lib; return JSZip.loadAsync(f[0]).then(function (z) { return z.file('library.json').async('string').then(function (s) { var j = JSON.parse(s), n = 0, chain = Promise.resolve();
-      (j.books || []).forEach(function (b) { if (!/^b[0-9a-f]+$/.test(b.id)) return; chain = chain.then(function () { var ex = lib.books.filter(function (x) { return x.hash === b.hash; })[0]; if (ex) { if ((b.lastRead || 0) > (ex.lastRead || 0)) ['progress', 'finished', 'lastRead', 'ext', 'annots', 'audio', 'rating', 'want', 'hidden', 'series', 'readSec'].forEach(function (k) { ex[k] = b[k]; }); return; }
-        var ents = z.file(new RegExp('^books/' + b.id + '/')); return Promise.all(ents.map(function (e) { return e.async('blob').then(function (bl) { return fSet(e.name.slice(6), bl); }); })).then(function () { lib.books.push(b); n++; if (b.cover) return fGet(b.id + '/' + b.cover).then(function (bl) { if (bl) setCoverURL(b, bl); }); }); }); });
-      return chain.then(function () { (j.collections || []).forEach(function (c) { if (!lib.collections.filter(function (x) { return x.id === c.id; })[0]) lib.collections.push(c); }); if (j.goals && j.goals.days) Object.keys(j.goals.days).forEach(function (d) { lib.goals.days[d] = Math.max(lib.goals.days[d] || 0, j.goals.days[d]); }); return save(true); }).then(function () { toast(M('تمت الاستعادة: ' + n + ' كتاب جديد', 'Restored: ' + n + ' new books')); return lib; }); }); }).catch(function () { toast(M('ملف النسخة الاحتياطية غير صالح', 'The backup file is not valid')); return lib; }); }); }),
+    backup: A(function () { return save(true).then(function () { return packBooks(lib.books, lib); }).then(function (bl) { return saveBlob(M('Living-Ideas-نسخة-احتياطية-', 'Living-Ideas-backup-') + today() + '.lilib', bl).then(function () { toast(bl.__missing ? M('تم إنشاء النسخة الاحتياطية — ' + bl.__missing + ' ملف مفقود تم تخطيه', 'Backup created — ' + bl.__missing + ' missing file(s) skipped') : M('تم إنشاء النسخة الاحتياطية', 'Backup created')); }); }).catch(function () { toast(M('تعذر إنشاء النسخة الاحتياطية', 'Could not create the backup')); }); }),
+    restore: A(function () { return pick('.lilib,application/zip,application/octet-stream', false).then(function (f) { if (!f[0]) return lib; return unpack(f[0]).then(function (r) { var j = r.j;
+      (j.collections || []).forEach(function (c) { if (!lib.collections.filter(function (x) { return x.id === c.id; })[0]) lib.collections.push(c); }); if (j.goals && j.goals.days) Object.keys(j.goals.days).forEach(function (d) { lib.goals.days[d] = Math.max(lib.goals.days[d] || 0, j.goals.days[d]); });
+      return save(true).then(function () { var n = r.added.length; toast(M('تمت الاستعادة: ' + n + ' كتاب جديد' + (r.bad.length ? ' — تعذّر استعادة ' + r.bad.length + ' كتاب (ملف تالف أو ناقص)' : ''), 'Restored: ' + n + ' new books' + (r.bad.length ? ' — ' + r.bad.length + ' book(s) could not be restored (damaged or incomplete)' : ''))); try { window.__liLastRestore = { added: n, merged: r.merged, bad: r.bad, verified: r.verified }; } catch (e) {} return lib; }); }); }).catch(function () { toast(M('ملف النسخة الاحتياطية غير صالح', 'The backup file is not valid')); return lib; }); }),
     notify: A(notify), copy: function (t) { try { return navigator.clipboard.writeText(String(t || '')); } catch (e) { return Promise.resolve(); } },
     colAdd: A(function (n) { n = String(n || '').trim().slice(0, 60); if (n) { lib.collections.push({ id: 'c' + rid(4), name: n }); save(); } return lib; }),
     colRename: A(function (id, n) { var c = lib.collections.filter(function (x) { return x.id === id; })[0]; n = String(n || '').trim().slice(0, 60); if (c && n) { c.name = n; save(); } return lib; }),

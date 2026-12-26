@@ -1,0 +1,182 @@
+{
+ "id": "txt-utf8-ar",
+ "file": "txt-utf8-ar.txt",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 793,
+ "ms": 8,
+ "thrown": null,
+ "book": {
+  "id": "bb1d6981952e6",
+  "title": "كتاب الاختبار qxtxtutfTITLE",
+  "format": "epub",
+  "orig": "TXT",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": false,
+  "author": null
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 16,
+ "heapStartMB": 4.5,
+ "heapPeakMB": null,
+ "errors": [],
+ "htmlSha": "4991095c8f347fe1c3d82b709709c4f6a6789fcfd857b93663319c8c2b2813da",
+ "metrics": {
+  "bytes": 1790,
+  "textLen": 487,
+  "textHead": "كتاب الاختبار qxtxtutfTITLE الفصل الأول qxtxtutfH1 القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف الإنسان على العالم qxtxtutfP1.القراءة هي الباب الأول إلى",
+  "chapters": 1,
+  "chapterIds": [
+   ""
+  ],
+  "chapterIdsPattern": false,
+  "chaptersLang": [
+   null
+  ],
+  "chaptersDir": [
+   null
+  ],
+  "headings": {
+   "h1": 0,
+   "h2": 1,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 1
+  },
+  "p": 7,
+  "li": 0,
+  "ul": 0,
+  "ol": 0,
+  "blockquote": 0,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 0,
+  "tr": 0,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 0,
+  "imgDataUri": 0,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 0,
+   "internalBroken": 0,
+   "external": 0,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 3
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 1,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 0,
+   "remoteSamples": [],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "rtl": 1,
+   "auto": 8
+  },
+  "lang": {
+   "ar": 1
+  },
+  "rootDir": "rtl",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 10,
+ "phrasesMissing": [],
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "كتاب الاختبار qxtxtutfTITLE",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "txt-utf8-ar.jpg",
+ "deterministic": true
+}

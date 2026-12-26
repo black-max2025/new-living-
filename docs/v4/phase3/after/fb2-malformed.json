@@ -1,0 +1,20 @@
+{
+ "id": "fb2-malformed",
+ "file": "fb2-malformed.fb2",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 4327,
+ "ms": 7.399999999994179,
+ "thrown": null,
+ "book": null,
+ "nBooks": 0,
+ "toasts": [
+  "Could not import the file: fb2-malformed.fb2"
+ ],
+ "wallMs": 14,
+ "heapStartMB": 4.7,
+ "heapPeakMB": null,
+ "errors": [],
+ "impl": "js",
+ "epubReport": null
+}

@@ -1,0 +1,9 @@
+[package]
+name = "li-search"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+unicode-normalization = "0.1"

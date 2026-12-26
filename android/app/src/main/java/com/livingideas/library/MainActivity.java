@@ -326,6 +326,7 @@ public class MainActivity extends BridgeActivity {
   // the page itself reloads once if it still finds no LiNative (see platform-android.js), and onStart is only a safety net.
   @Override
   public void onCreate(android.os.Bundle b) {
+    registerPlugin(com.livingideas.library.core.LiCorePlugin.class); // Rust core, API v1 (must be before super.onCreate)
     super.onCreate(b);
     installBridge("onCreate");
   }

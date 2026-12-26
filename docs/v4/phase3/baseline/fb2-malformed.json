@@ -1,0 +1,18 @@
+{
+ "id": "fb2-malformed",
+ "file": "fb2-malformed.fb2",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 4327,
+ "ms": 9.200000000011642,
+ "thrown": null,
+ "book": null,
+ "nBooks": 0,
+ "toasts": [
+  "Could not import the file: fb2-malformed.fb2"
+ ],
+ "wallMs": 12,
+ "heapStartMB": 4.5,
+ "heapPeakMB": null,
+ "errors": []
+}

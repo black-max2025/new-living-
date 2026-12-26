@@ -19,6 +19,6 @@ Edit `web-src/` (UI, reader scripts, i18n, `seed/` starter books) then `npm run 
 `platform/platform-android.js` re-implements the desktop main process behind the same `window.api`: IndexedDB storage, per-book storage namespacing in `srcdoc` iframes, JSZip for EPUB/backup, pdf.js for PDF, blob URLs for audio, Capacitor Share/Filesystem for exports, LocalNotifications for goals/reminders, hardware-back handling.
 
 ## Limits
-No drag-and-drop or "open with" from other apps; backups are built in memory (very large libraries may be heavy); data lives inside the app (uninstall/clear-data removes it — use backups); minimum Android 5.1, Android 8+ recommended.
+No drag-and-drop or "open with" from other apps; backups are built in memory (very large libraries may be heavy); data lives inside the app (uninstall/clear-data removes it — use backups); minimum Android 7.0 (API 24), Android 8+ recommended.
 
 See `THIRD_PARTY.md` for third-party licenses.

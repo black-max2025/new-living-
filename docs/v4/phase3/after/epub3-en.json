@@ -1,0 +1,206 @@
+{
+ "id": "epub3-en",
+ "file": "epub3-en.epub",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 4434,
+ "ms": 53,
+ "thrown": null,
+ "book": {
+  "id": "be75af3bc6f7b",
+  "title": "Test Book epub3-en",
+  "format": "epub",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio"
+  ],
+  "cover": true,
+  "author": "Synthetic Author"
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 57,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 5.7,
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "impl": "native",
+ "epubReport": {
+  "chapters_skipped_empty": 0,
+  "css": {
+   "at_rules_dropped": [],
+   "declarations_dropped": 0,
+   "removed": {},
+   "rules_dropped": 0,
+   "rules_kept": 6
+  },
+  "css_groups": 1,
+  "fixed_layout": false,
+  "removed_risks": {
+   "remote-reference-candidates": 4
+  },
+  "toc_entries_in": 4,
+  "toc_entries_kept": 4
+ },
+ "htmlSha": "00b394e8ce83b5f754211dece873f7c1a0954c928c4991788b6be63d316b22a1",
+ "metrics": {
+  "bytes": 4198,
+  "textLen": 905,
+  "textHead": "ContentsChapter One TOC-ASecond Section TOC-BSub heading TOC-CChapter One TOC-DChapter One qxepub3eH1Reading is the first door to knowledge, and through it peop",
+  "chapters": 4,
+  "chapterIds": [
+   "ch1",
+   "ch2",
+   "ch3",
+   "ch4"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   "en",
+   "en",
+   "en",
+   "en"
+  ],
+  "chaptersDir": [
+   "ltr",
+   "ltr",
+   "ltr",
+   "ltr"
+  ],
+  "headings": {
+   "h1": 4,
+   "h2": 2,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 6
+  },
+  "p": 9,
+  "li": 8,
+  "ul": 1,
+  "ol": 2,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 1,
+  "tr": 2,
+  "colspan": 1,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 1,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 1,
+  "figcaption": 1,
+  "svg": 0,
+  "links": {
+   "internal": 8,
+   "internalBroken": 0,
+   "external": 1,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 1,
+   "noterefHref": 1,
+   "footnoteIds": 0,
+   "aside": 1
+  },
+  "poem": {
+   "classPoem": 1,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 1,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 11,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 1,
+   "remoteLoads": 0,
+   "remoteSamples": [
+    "https://example.org/"
+   ],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": true,
+   "bkToc": true,
+   "navEls": 1,
+   "tocListId": false,
+   "tocLinks": 4,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 5,
+   "auto": 4
+  },
+  "lang": {
+   "en": 5
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": true,
+   "pubmarkInClass": 1
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 18,
+ "phrasesMissing": [],
+ "deterministic": true
+}

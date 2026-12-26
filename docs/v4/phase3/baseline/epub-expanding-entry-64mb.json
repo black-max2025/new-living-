@@ -1,0 +1,187 @@
+{
+ "id": "epub-expanding-entry-64mb",
+ "file": "epub-expanding-entry-64mb.epub",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 69381,
+ "ms": 1092.600000000035,
+ "thrown": null,
+ "book": {
+  "id": "b3fb8a6af3750",
+  "title": "Test Book bomb",
+  "format": "epub",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio"
+  ],
+  "cover": true,
+  "author": "Synthetic Author"
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 1102,
+ "heapStartMB": 4.5,
+ "heapPeakMB": 136.4,
+ "errors": [],
+ "htmlSha": "7ab2d626b9457ed0fc885d808fdae7090ff2e398f6c9b2593a5137a5e5fb91d3",
+ "metrics": {
+  "bytes": 2762,
+  "textLen": 673,
+  "textHead": "Chapter One qxbombH1Reading is the first door to knowledge, and through it people come to know the world qxbombP1.1Reading is the first door to knowledge, and t",
+  "chapters": 3,
+  "chapterIds": [
+   "ch1",
+   "ch2",
+   "ch4"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   null,
+   null,
+   null
+  ],
+  "chaptersDir": [
+   null,
+   null,
+   null
+  ],
+  "headings": {
+   "h1": 3,
+   "h2": 1,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 4
+  },
+  "p": 8,
+  "li": 4,
+  "ul": 1,
+  "ol": 1,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 1,
+  "tr": 2,
+  "colspan": 1,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 1,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 1,
+  "figcaption": 1,
+  "svg": 0,
+  "links": {
+   "internal": 4,
+   "internalBroken": 4,
+   "external": 1,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 1,
+   "noterefHref": 1,
+   "footnoteIds": 0,
+   "aside": 1
+  },
+  "poem": {
+   "classPoem": 1,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 1,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 5,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 1,
+   "remoteSamples": [
+    "https://example.org/"
+   ],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 1
+  },
+  "lang": {
+   "en": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 1
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 0,
+ "phrasesMissing": [],
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "Test Book bomb",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "epub-expanding-entry-64mb.jpg",
+ "deterministic": true
+}

@@ -1,0 +1,184 @@
+{
+ "id": "fb2-en",
+ "file": "fb2-en.fb2",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 4506,
+ "ms": 10.100000000034925,
+ "thrown": null,
+ "book": {
+  "id": "b4fba74e5f5da",
+  "title": "Test Book fb2-en",
+  "format": "epub",
+  "orig": "FB2",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": true,
+  "author": "Syn Author"
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 14,
+ "heapStartMB": 4.5,
+ "heapPeakMB": null,
+ "errors": [],
+ "htmlSha": "6a9016f9649d5c6ef001f63e7df528995dea595ff85acec4801e23882d9493cb",
+ "metrics": {
+  "bytes": 2527,
+  "textLen": 538,
+  "textHead": "Test Book qxfb2enTHe who seeks shall find qxfb2enEP.Author qxfb2enEPAChapter One qxfb2enH1Reading is the first door to knowledge, and through it people come to ",
+  "chapters": 1,
+  "chapterIds": [
+   ""
+  ],
+  "chapterIdsPattern": false,
+  "chaptersLang": [
+   null
+  ],
+  "chaptersDir": [
+   null
+  ],
+  "headings": {
+   "h1": 1,
+   "h2": 1,
+   "h3": 2,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 4
+  },
+  "p": 11,
+  "li": 0,
+  "ul": 0,
+  "ol": 0,
+  "blockquote": 2,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 0,
+  "tr": 0,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 1,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 0,
+   "internalBroken": 0,
+   "external": 0,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 2,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 3,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 1,
+   "i": 1,
+   "u": 0,
+   "s": 1,
+   "sup": 2,
+   "sub": 1,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 6,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 0,
+   "remoteSamples": [],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 1
+  },
+  "lang": {
+   "en": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 16,
+ "phrasesMissing": [
+  "qxfb2enANN",
+  "qxfb2enN1"
+ ],
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "Test Book fb2-en",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "fb2-en.jpg",
+ "deterministic": true
+}

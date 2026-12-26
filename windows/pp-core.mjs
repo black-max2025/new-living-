@@ -233,7 +233,69 @@ export function makeReader(env) {
   // spec.fallback = a complete older spec (same shape, without a fallback of its own). If the first recognizer cannot be loaded or run (file missing or damaged, a runtime that cannot run it),
   // the page is read again with the fallback and the first one is not tried again until the app restarts. The result says so in `fellBack`.
   let primaryBad = null;
+
+  // ---- Waraqa (official waraqa-rs v1 pipeline ported to JS, see web-src/waraqa/): Arabic from line detection to final text.
+  // Paddle stays responsible for the Latin languages; Paddle Arabic (the chain above) is used for Arabic ONLY when Waraqa fails, and the person is told (env.notice).
+  // env.waraqa = { page(img) -> { width, height, rotation, lines: [{ bounds, text, confidence }] } }; env.notice(info) is optional.
+  let waraqaBad = null, noticeSent = false;
+  // env.paddle(spec) is optional: it makes the Paddle models ready only when a page really needs them (throws an error with .noPaddle
+  // when they are not there) and may return the spec to use now. Waraqa itself never needs it.
+  const paddle = async (spec) => (env.paddle ? (await env.paddle(spec)) || spec : spec);
+  const waraqaMd = (items) => { // paragraphs in Waraqa's own reading order (columns / spreads are already ordered: no re-sorting by height)
+    const it = items.filter((x) => x.text && x.text.trim());
+    if (!it.length) return '';
+    const hs = it.map((x) => x.box[3] - x.box[1]).sort((a, b) => a - b), medH = hs[hs.length >> 1] || 20, edge = Math.max(...it.map((x) => x.box[2])), paras = [];
+    let cur = null, prev = null;
+    for (const L of it) {
+      const big = L.box[3] - L.box[1] > medH * 1.45 && L.text.length < 90, gap = prev ? L.box[1] - prev.box[3] : 0, indent = edge - L.box[2];
+      if (!cur || big || cur.head || gap > medH * 0.9 || gap < -medH || indent > medH * 1.3) { cur = { head: big, text: L.text.trim() }; paras.push(cur); } else cur.text += ' ' + L.text.trim();
+      prev = L;
+    }
+    return paras.map((p) => (p.head ? '## ' : '') + p.text).join('\n\n');
+  };
+  // null = Waraqa did not read the page as Arabic (the caller then uses the normal Paddle path)
+  async function readWaraqa(img, lang, spec) {
+    const t0 = Date.now(), r = await env.waraqa.page(img);
+    let items = r.lines.filter((x) => x.text && x.text.trim()).map((x) => ({ box: [x.bounds.x0, x.bounds.y0, x.bounds.x1, x.bounds.y1], text: x.text, conf: x.confidence })), recLines = items.length;
+    // no line on the page at all (blank page, picture): that is Waraqa's answer, no other reader is needed for it
+    if (lang === 'auto' && r.lines.length) {
+      const all = items.map((x) => x.text).join(' ');
+      if (!items.length || (letters(all) >= 8 && arabicShare(all) < 0.1)) return null; // a Latin page (or nothing Arabic found): Paddle reads it
+    }
+    // Latin words / lines inside an Arabic page: Waraqa's reader is Arabic only, so lines that are mostly Latin letters are read again with the Paddle Latin recognizer (same rule as the Paddle path)
+    let paddleSkipped = false;
+    if (!r.rotation) {
+      const L = spec.pipelines.latin, idx = items.map((x, i) => i).filter((i) => letters(items[i].text) >= 3 && arabicShare(items[i].text) < 0.3);
+      if (idx.length && L) {
+        // a problem on the Paddle side is not a Waraqa failure: the page keeps Waraqa's text for those lines
+        try {
+          await paddle(spec);
+          const lrs = await recognize(img, idx.map((i) => items[i].box.map((v, k) => (k < 2 ? Math.max(0, Math.floor(v)) : Math.min(k === 2 ? img.w : img.h, Math.ceil(v))))), L.rec, L.recYml, spec.recPad == null ? REC_PAD : spec.recPad);
+          recLines += idx.length;
+          idx.forEach((i, j) => { if (lrs[j].conf >= items[i].conf - 0.02) items[i] = Object.assign({}, items[i], lrs[j]); });
+        } catch (e) { paddleSkipped = true; try { console.warn('OCR: Latin lines kept as Waraqa read them: ' + ((e && e.message) || e)); } catch (x) { /* no console */ } }
+      }
+    }
+    return { md: waraqaMd(items), lines: items.length, script: 'arabic', ms: Date.now() - t0, w: img.w, h: img.h, dets: 1, recLines, recovered: false, engine: 'waraqa', impl: r.impl || 'js', paddleSkipped, rotation: r.rotation,
+      // boxes are in the (possibly rotated) page the reader worked on: only handed out when the page was not rotated
+      rows: r.rotation ? [] : items.map((x) => ({ t: x.text, b: x.box })) };
+  }
+  const tellWaraqa = (why) => { if (noticeSent) return; noticeSent = true; try { env.notice && env.notice({ kind: 'waraqa-failed', reason: why }); } catch (e) { /* the notice is best effort */ } };
+
   return async function readPage(img, lang, spec) {
+    if (env.waraqa && spec.waraqa !== false && lang !== 'latin') {
+      if (!waraqaBad) {
+        try { const r = await readWaraqa(img, lang || 'auto', spec); noticeSent = false; if (r) return r; } catch (e) { waraqaBad = String((e && e.message) || e).slice(0, 160); try { console.warn('OCR: Waraqa failed, using the Paddle Arabic reader: ' + waraqaBad); } catch (x) { /* no console */ } }
+      }
+      if (waraqaBad) tellWaraqa(waraqaBad);
+      const r = await readPaddle(img, lang, spec);
+      if (waraqaBad) r.waraqaFailed = waraqaBad;
+      return r;
+    }
+    return readPaddle(img, lang, spec);
+  };
+  async function readPaddle(img, lang, spec) {
+    spec = await paddle(spec);
     if (spec.fallback) {
       if (!primaryBad) {
         try { return await readOnce(img, lang, spec); } catch (e) { primaryBad = String(e && e.message || e).slice(0, 160); try { console.warn('OCR: first recognizer failed, using the older one: ' + primaryBad); } catch (x) { /* no console */ } }

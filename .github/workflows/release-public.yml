@@ -20,7 +20,7 @@ jobs:
           for i in 1 2 3 4; do ./gradlew assembleDebug --no-daemon && exit 0; echo "retry $i"; sleep 20; done; exit 1
       - run: mkdir out && cp android/app/build/outputs/apk/debug/*.apk out/Living-Ideas.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: out }
+        with: { name: apk, path: out, retention-days: 3 }
   windows:
     runs-on: windows-latest
     steps:
@@ -45,7 +45,7 @@ jobs:
           P=$(ls windows/dist/Living-Ideas-Portable-*.exe | head -1); mkdir pz; cp "$P" pz/; (cd pz && 7z a -tzip ../out/Living-Ideas-Portable.zip . >/dev/null)
           ls -la out
       - uses: actions/upload-artifact@v4
-        with: { name: win, path: out }
+        with: { name: win, path: out, retention-days: 3 }
   publish:
     needs: [android, windows]
     runs-on: ubuntu-latest

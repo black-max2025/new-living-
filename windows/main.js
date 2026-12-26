@@ -25,6 +25,16 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 }
 
+// ---------- Rust core (API v1) ----------
+const liCore = require('./li-core.js');
+ipcMain.handle('licore:info', () => liCore.info());
+ipcMain.handle('licore:doc', (_e, json) => liCore.documentProcess(json));
+ipcMain.handle('licore:ortProbe', () => liCore.ortProbe());
+ipcMain.handle('licore:selftest', (e, arg) => liCore.selfTest(arg || {}, (m) => { if (!e.sender.isDestroyed()) e.sender.send('licore:progress', m); }));
+ipcMain.handle('licore:cancel', (_e, arg) => liCore.cancel(arg && arg.id));
+ipcMain.handle('licore:activeJobs', () => liCore.activeJobs());
+app.on('will-quit', () => liCore.shutdown());
+
 app.on('second-instance', showWin);
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => { if ((!timers.size && !audioOn) || quitting) app.quit(); });
@@ -155,6 +165,9 @@ ipcMain.handle('cat:fetch', async (e, u, rid) => {
   const rd = res.body.getReader();
   for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; if (got > MAX) { try { rd.cancel(); } catch (x) {} throw new Error('file too large'); } chunks.push(value); const now = Date.now(); if (now - last > 120) { last = now; try { e.sender.send('cat:prog', { rid, got, total }); } catch (x) {} } }
   try { e.sender.send('cat:prog', { rid, got, total: total || got }); } catch (x) {}
+  // completeness: empty or cut-off downloads are refused (Content-Length is only trusted when the body was not compressed in transit)
+  if (got === 0) throw new Error('download-empty');
+  if (total > 0 && !res.headers.get('content-encoding') && got < total) throw new Error('download-incomplete');
   return Buffer.concat(chunks.map((c) => Buffer.from(c)));
 });
 ipcMain.on('open-url', (_e, u) => { if (/^(https?:|mailto:)/i.test(String(u))) shell.openExternal(String(u)); });
@@ -324,7 +337,7 @@ let ocrW = null; const ocrWait = new Map(); let ocrSeq = 0;
 function getOcr() {
   if (ocrW) return ocrW;
   const w = new Worker(path.join(__dirname, 'ocr-worker.mjs'), { workerData: { cache: path.join(app.getPath('userData'), 'models'), runner: RUNNER() } });
-  w.on('message', (m) => { if (m.kind === 'prog') { if (win && !win.isDestroyed()) win.webContents.send('ai:prog', m.text); return; } const f = ocrWait.get(m.id); if (f) { ocrWait.delete(m.id); f(m); } });
+  w.on('message', (m) => { if (m.kind === 'notice') { if (win && !win.isDestroyed()) win.webContents.send('ai:notice', m.text); return; } if (m.kind === 'prog') { if (win && !win.isDestroyed()) win.webContents.send('ai:prog', m.text); return; } const f = ocrWait.get(m.id); if (f) { ocrWait.delete(m.id); f(m); } });
   const dead = (why) => { if (ocrW === w) ocrW = null; ocrWait.forEach((f, id) => f({ kind: 'err', id, text: why })); ocrWait.clear(); };
   w.on('error', (e) => dead(String((e && e.message) || e).slice(0, 120))); w.on('exit', () => dead('stopped'));
   ocrW = w; return w;
@@ -337,6 +350,7 @@ function ocrCall(msg) {
 }
 ipcMain.handle('ai:ocr:status', () => ocrCall({ kind: 'status' }));
 ipcMain.handle('ai:ocr:prep', () => rmRun('ocr', () => ocrCall({ kind: 'prep' })));
+ipcMain.handle('ai:ocr:paddle', () => rmRun('ocr', () => ocrCall({ kind: 'paddle' })));
 ipcMain.handle('ai:ocr:page', async (_e, image, lang) => { await batchTurn(); return rmRun('ocr', () => ocrCall({ kind: 'page', image: String(image), lang: lang ? String(lang) : '' }), 'ocrpage', true); });
 ipcMain.handle('ai:ocr:lines', (_e, image, lang) => rmRun('ocr', () => ocrCall({ kind: 'page', image: String(image), lang: lang ? String(lang) : '', rows: true }), 'ocrpage', true));
 // "Test translation": translates one sentence with the model in use and reports exactly what happened (which model, how long, or why it failed)
@@ -513,6 +527,37 @@ ipcMain.handle('ai:verify', (_e, id) => aiVerify(String(id)));
 ipcMain.handle('ai:add', (_e, k) => aiAdd(k));
 ipcMain.handle('ai:addpp', () => aiAddPP());
 ipcMain.handle('ai:remove', (_e, id) => aiRemove(String(id)));
+
+// Build server only (LI_CORE_SMOKE=<report file>): page -> preload -> main -> Rust -> page inside the packaged app, then exit.
+if (process.env.LI_CORE_SMOKE) {
+  const out = process.env.LI_CORE_SMOKE;
+  const done = (r) => { try { fs.writeFileSync(out, JSON.stringify(r)); } catch (e) {} app.exit(r.ok ? 0 : 1); };
+  setTimeout(() => done({ ok: false, error: 'timeout' }), 120000);
+  app.whenReady().then(async () => {
+    try {
+      while (!win) await new Promise((r) => setTimeout(r, 200));
+      if (win.webContents.isLoading()) await new Promise((r) => win.webContents.once('did-finish-load', r));
+      const r = await win.webContents.executeJavaScript(`(async () => {
+        const c = window.LiCore, events = [];
+        const info = await c.info(), ort = await c.ortProbe();
+        const done = await c.selfTest({ steps: 3, stepMs: 5 }, (e) => events.push(e.state));
+        const cancelled = await c.selfTest({ id: 'x', steps: 500, stepMs: 5 }, (e) => { if (e.step === 2 && e.state === 'running') c.cancel('x'); });
+        await new Promise((r) => setTimeout(r, 400)); // progress events are delivered asynchronously: let them arrive before counting
+        return { info, ort, done, cancelled, events, active: await c.activeJobs() };
+      })()`);
+      r.ok = r.info.api === 1 && r.ort.apiAvailable === true && r.done === 'done' && r.cancelled === 'cancelled' && r.events.length >= 3 && r.events.includes('running') && r.active === 0; // 3 running events always arrive; the final state event races the promise resolution (seen 3 and 4)
+      // optional: an Arabic page through the app's own OCR worker (LI_OCR_SMOKE_PNG=<png>, LI_OCR_SMOKE_FIXTURE=<official fixture json whose lines must appear>); native Waraqa expected in the packaged build
+      if (process.env.LI_OCR_SMOKE_PNG) {
+        const png = fs.readFileSync(process.env.LI_OCR_SMOKE_PNG), t0 = Date.now();
+        const o = await ocrCall({ kind: 'page', image: 'data:image/png;base64,' + png.toString('base64'), lang: '' });
+        const want = JSON.parse(fs.readFileSync(process.env.LI_OCR_SMOKE_FIXTURE, 'utf8')).lines.map((l) => String(l.text).replace(/\s+/g, ' ')), got = String(o.text || '').replace(/\s+/g, ' ');
+        r.ocr = { kind: o.kind, engine: o.engine, impl: o.impl, ms: Date.now() - t0, wordsFound: want.filter((w) => got.includes(w)).length, wordsWanted: want.length, backup: !!o.backup };
+        r.ok = r.ok && o.kind === 'ok' && o.engine === 'Waraqa' && o.impl === 'native' && r.ocr.wordsFound >= Math.floor(want.length * 0.9);
+      }
+      done(r);
+    } catch (e) { done({ ok: false, error: String((e && e.stack) || e) }); }
+  });
+}
 
 // ---------- self-test used by the build server only (LI_SMOKE=1): opens the app, translates a few sentences, writes a report, exits ----------
 if (process.env.LI_SMOKE) {

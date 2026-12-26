@@ -39,6 +39,7 @@ jobs:
         run: python tts-proto/bench.py sherpa-onnx-supertonic-3-tts-int8-2026-05-11 out 1,2,4
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: tts-bench-${{ matrix.os }}
           path: out/
   no-avx2:
@@ -63,4 +64,4 @@ jobs:
           QUICK=1 timeout 3000 qemu-x86_64 -cpu SandyBridge -L / "$PY" tts-proto/bench.py sherpa-onnx-supertonic-3-tts-int8-2026-05-11 out-noavx2 1 2>&1 | tail -40
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: tts-noavx2, path: out-noavx2/ }
+        with: { name: tts-noavx2, path: out-noavx2/, retention-days: 3 }

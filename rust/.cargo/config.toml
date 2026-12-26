@@ -1,0 +1,3 @@
+# No target-cpu=native and no AVX2: the reference PC (i5-2400) has neither AVX2 nor anything newer.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

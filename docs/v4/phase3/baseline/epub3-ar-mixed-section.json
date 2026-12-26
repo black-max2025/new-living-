@@ -1,0 +1,190 @@
+{
+ "id": "epub3-ar-mixed-section",
+ "file": "epub3-ar-mixed-section.epub",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 4703,
+ "ms": 25.5,
+ "thrown": null,
+ "book": {
+  "id": "b9aa3d9a2375e",
+  "title": "كتاب الاختبار epub3-ar",
+  "format": "epub",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio"
+  ],
+  "cover": true,
+  "author": "Synthetic Author"
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 31,
+ "heapStartMB": 4.5,
+ "heapPeakMB": 5.3,
+ "errors": [],
+ "htmlSha": "2c9934102ecc24bfa825c5065cc2dadd9981d98c382144018260375fc37bf0e7",
+ "metrics": {
+  "bytes": 3302,
+  "textLen": 761,
+  "textHead": "الفصل الأول qxepub3aH1القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف الإنسان على العالم qxepub3aP1.1القراءة هي الباب الأول إلى المعرفة، ومن خلالها يتعرف ا",
+  "chapters": 4,
+  "chapterIds": [
+   "ch1",
+   "ch2",
+   "ch3",
+   "ch4"
+  ],
+  "chapterIdsPattern": true,
+  "chaptersLang": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "chaptersDir": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "headings": {
+   "h1": 4,
+   "h2": 1,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 5
+  },
+  "p": 9,
+  "li": 4,
+  "ul": 1,
+  "ol": 1,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 1,
+  "tr": 2,
+  "colspan": 1,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 1,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 1,
+  "figcaption": 1,
+  "svg": 0,
+  "links": {
+   "internal": 4,
+   "internalBroken": 4,
+   "external": 1,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 1,
+   "noterefHref": 1,
+   "footnoteIds": 0,
+   "aside": 1
+  },
+  "poem": {
+   "classPoem": 1,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 0,
+   "i": 0,
+   "u": 0,
+   "s": 0,
+   "sup": 1,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 6,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 1,
+   "remoteSamples": [
+    "https://example.org/"
+   ],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "rtl": 1
+  },
+  "lang": {
+   "ar": 1
+  },
+  "rootDir": "rtl",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 1
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 18,
+ "phrasesMissing": [],
+ "scriptsRanInFrame": {
+  "ran": false,
+  "title": "كتاب الاختبار epub3-ar",
+  "sandboxAttr": "allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms"
+ },
+ "screenshot": "epub3-ar-mixed-section.jpg",
+ "deterministic": true
+}

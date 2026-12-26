@@ -4,7 +4,10 @@
 // Start:  <node> pp-ocr-server.mjs --port N --spec spec.json
 import http from 'node:http';
 import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import * as C from './pp-core.mjs';
 const require = createRequire(import.meta.url);
 
@@ -31,11 +34,43 @@ function decodePng(buf) {
   return { w: p.width, h: p.height, data: d };
 }
 
+// Waraqa (Arabic OCR, official waraqa-rs v1 pipeline in JS): loaded on first use from spec.waraqa.dir; any failure makes the shared reader fall back to Paddle Arabic and tell the person (pendingNotice).
+let wq = null, pendingNotice = null, nativeWq = null, nativeBad = false;
+const waraqa = spec.waraqa && spec.waraqa.dir ? { page: async (img) => {
+  // native first (official waraqa-rs in the Rust sidecar); on any problem the JavaScript reader below does the page (rollback path)
+  if (spec.waraqa.native && !nativeBad) {
+    try {
+      if (!nativeWq) nativeWq = (await import(pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), 'waraqa-native.mjs')).href)).makeNativeWaraqa({ ...spec.waraqa.native, threads: spec.threads || 2 });
+      const r = await nativeWq.page(img); r.impl = 'native'; return r;
+    } catch (e) {
+      nativeBad = true; try { nativeWq && nativeWq.stop(); } catch (x) { /* ignore */ }
+      try { console.warn('OCR: native Waraqa failed, using the JavaScript reader: ' + String((e && e.message) || e).slice(0, 200)); } catch (x) { /* no console */ }
+    }
+  }
+  if (!wq) {
+    const dir = spec.waraqa.dir, M = await import(pathToFileURL(path.join(dir, 'waraqa-engine.mjs')).href), o = getOrt();
+    wq = M.makeWaraqaEngine({
+      Tensor: o.Tensor, variant: spec.waraqa.variant,
+      createSession: (bytes) => o.InferenceSession.create(bytes, { executionProviders: ['cpu'], intraOpNumThreads: spec.threads || 2, interOpNumThreads: 1, graphOptimizationLevel: 'all', logSeverityLevel: 3 }),
+      loadBytes: (name) => fs.promises.readFile(path.join(dir, 'models', name)),
+      sha256: async (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
+    });
+  }
+  const r = await wq.page(img); r.impl = 'js'; return r;
+} } : null;
+// Paddle's downloaded files are needed only for Latin text and for the Arabic fallback: say so clearly when they are not there
+function needPaddle() {
+  const gone = [spec.pipelines.latin, (spec.fallback || spec).pipelines.arabic].some((p) => [p.det, p.detYml, p.rec, p.recYml].some((f) => !f || !fs.existsSync(f)));
+  if (gone) { const e = new Error('PADDLE_MISSING' + (pendingNotice ? ' WARAQA_FAILED' : '')); e.noPaddle = true; throw e; }
+}
 const reader = C.makeReader({
+  paddle: async () => needPaddle(),
   get Tensor() { return getOrt().Tensor; },
   session: (f) => session(f),
   chars: (f) => chars(f),
-  conf: (f) => conf(f).PostProcess || {}
+  conf: (f) => conf(f).PostProcess || {},
+  waraqa,
+  notice: (n) => { pendingNotice = n; }
 });
 const readPage = (png, lang) => reader(decodePng(png), lang, spec);
 
@@ -47,7 +82,7 @@ const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x'), lang = u.searchParams.get('lang') || 'auto', parts = [];
     req.on('data', (d) => parts.push(d));
     req.on('end', () => {
-      chain = chain.then(() => readPage(Buffer.concat(parts), lang)).then((r) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(r)); }, (e) => { res.writeHead(e && e.missing ? 424 : 500); res.end(String((e && e.message) || e)); });
+      chain = chain.then(() => readPage(Buffer.concat(parts), lang)).then((r) => { if (pendingNotice) { r.notice = pendingNotice; pendingNotice = null; } res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(r)); }, (e) => { res.writeHead(e && e.missing ? 424 : 500); res.end(String((e && e.message) || e)); });
     });
     return;
   }

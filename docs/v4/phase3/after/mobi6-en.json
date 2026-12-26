@@ -1,0 +1,181 @@
+{
+ "id": "mobi6-en",
+ "file": "mobi6-en.mobi",
+ "label": "S",
+ "askOcr": false,
+ "bytesIn": 1445,
+ "ms": 50.59999999997672,
+ "thrown": null,
+ "book": {
+  "id": "b857f2dca9cd0",
+  "title": "Test Book mobi-en",
+  "format": "epub",
+  "orig": "MOBI",
+  "keys": [
+   "id",
+   "hash",
+   "format",
+   "file",
+   "title",
+   "author",
+   "series",
+   "rating",
+   "hidden",
+   "want",
+   "cover",
+   "added",
+   "lastRead",
+   "progress",
+   "finished",
+   "readSec",
+   "collections",
+   "bytes",
+   "tpl",
+   "words",
+   "ext",
+   "annots",
+   "audio",
+   "orig"
+  ],
+  "cover": false,
+  "author": "Synthetic Author"
+ },
+ "nBooks": 1,
+ "toasts": [
+  "Added 1 book"
+ ],
+ "wallMs": 54,
+ "heapStartMB": 4.7,
+ "heapPeakMB": 5.2,
+ "errors": [],
+ "impl": "js+dir",
+ "epubReport": null,
+ "htmlSha": "033e97b695a4b9d81b3c153c0a96930fc9e3aa276569d6fe9e548a469eb34f09",
+ "metrics": {
+  "bytes": 2023,
+  "textLen": 341,
+  "textHead": "Chapter One qxmobienH1Reading is the first door to knowledge, and through it people come to know the world qxmobienP1.bold qxmobienB it qxmobienIList item qxmob",
+  "chapters": 2,
+  "chapterIds": [
+   "",
+   ""
+  ],
+  "chapterIdsPattern": false,
+  "chaptersLang": [
+   null,
+   null
+  ],
+  "chaptersDir": [
+   null,
+   null
+  ],
+  "headings": {
+   "h1": 2,
+   "h2": 0,
+   "h3": 0,
+   "h4": 0,
+   "h5": 0,
+   "h6": 0,
+   "total": 2
+  },
+  "p": 3,
+  "li": 1,
+  "ul": 1,
+  "ol": 0,
+  "blockquote": 1,
+  "pre": 0,
+  "code": 0,
+  "hr": 0,
+  "table": 1,
+  "tr": 1,
+  "colspan": 0,
+  "rowspan": 0,
+  "nestedTables": 0,
+  "img": 1,
+  "imgDataUri": 1,
+  "imgRemote": 0,
+  "imgDataPage": 0,
+  "imgOther": 0,
+  "figure": 0,
+  "figcaption": 0,
+  "svg": 0,
+  "links": {
+   "internal": 0,
+   "internalBroken": 0,
+   "external": 0,
+   "other": 0,
+   "otherSamples": []
+  },
+  "notesCandidates": {
+   "sup": 0,
+   "noterefHref": 0,
+   "footnoteIds": 0,
+   "aside": 0
+  },
+  "poem": {
+   "classPoem": 0,
+   "brCount": 0
+  },
+  "fmt": {
+   "b": 1,
+   "i": 1,
+   "u": 0,
+   "s": 0,
+   "sup": 0,
+   "sub": 0,
+   "mark": 0,
+   "color": 0,
+   "fontFamily": 0,
+   "fontSize": 0,
+   "code": 0
+  },
+  "unsafe": {
+   "styleTags": 1,
+   "styleAttrs": 0,
+   "classAttrs": 2,
+   "script": 0,
+   "onAttrs": 0,
+   "iframe": 0,
+   "object": 0,
+   "embed": 0,
+   "form": 0,
+   "metaRefresh": 0,
+   "jsHref": 0,
+   "dataHtmlHref": 0,
+   "linkRel": 0,
+   "remoteRefs": 0,
+   "remoteLoads": 0,
+   "remoteSamples": [],
+   "cssImport": false,
+   "cssRemoteUrl": false,
+   "positionFixed": false
+  },
+  "toc": {
+   "tocId": false,
+   "bkToc": false,
+   "navEls": 0,
+   "tocListId": false,
+   "tocLinks": 0,
+   "tocLinksBroken": 0
+  },
+  "dir": {
+   "ltr": 1
+  },
+  "lang": {
+   "en": 1
+  },
+  "rootDir": "ltr",
+  "bodyDir": null,
+  "mainBk": false,
+  "liOrigData": false,
+  "cssPreserved": {
+   "pubmarkInStyle": false,
+   "pubmarkInClass": 0
+  },
+  "dataPageOrder": []
+ },
+ "outputHtml": true,
+ "phrasesFound": 10,
+ "phrasesMissing": [],
+ "deterministic": true
+}
