@@ -34,7 +34,15 @@ fn via_dir(mut out: Value, format: &str, req: &Value) -> Value {
 }
 
 pub fn process(request: &str) -> Result<String, String> {
+    // The native layers tag requests that came from the web view with a leading control marker (never part of valid JSON, so the page cannot fake or remove it):
+    // "\u{1}main\u{1}" = proven to come from the app's own top frame and origin, "\u{1}page\u{1}" = arrived through the general channel (any frame). Untagged = native caller.
+    let (src, request) = if let Some(r) = request.strip_prefix("\u{1}main\u{1}") { (Some(true), r) } else if let Some(r) = request.strip_prefix("\u{1}page\u{1}") { (Some(false), r) } else { (None, request) };
     let req: Value = serde_json::from_str(request).map_err(|e| format!("bad request: {e}"))?;
+    if let Some(verified) = src {
+        let op = req["op"].as_str().unwrap_or("");
+        li_security::gate(op, verified).map_err(|e| e.to_string())?;
+        if op.starts_with("sec_") { li_security::gate_rate().map_err(|e| e.to_string())? }
+    }
     let out = match req["op"].as_str().unwrap_or("") {
         "info" => json!({"ok": true, "api": API, "ops": ["epub_render", "html_sanitize", "md_render", "txt_render", "dir_from_html", "ft_extract", "ft_norm", "ft_vocab", "ft_load", "ft_search", "ft_drop", "ft_config", "ft_stats", "st_check", "st_plan", "st_path", "st_download", "sec_event", "sec_status", "sec_heal", "sec_component", "sec_safe", "sec_rules_verify", "sec_rules_commit", "sec_rules_rollback", "sec_check", "sec_scan_done", "sec_export", "sec_import", "bg_submit", "bg_next", "bg_update", "bg_cancel", "bg_pause", "bg_resume", "bg_pause_queue", "bg_get", "bg_list", "bg_prune", "bg_snapshot", "bg_restore", "bg_resource", "bg_config", "pdf_lines", "pdf_stats", "pdf_paras", "pdf_blocks"]}),
         "epub_render" => epub::render(&req)?,

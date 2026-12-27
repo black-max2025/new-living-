@@ -25,7 +25,7 @@ function server(env) { const proc = cp.spawn(BIN, ['--serve'], { stdio: ['pipe',
   const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 420, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }), pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(String(e)));
   const L = server({ LI_TEST: '1' }); await L.op('sec_reset'); await pg.exposeFunction('__liSrv', L.call);
   await pg.goto(URL0); await pg.waitForTimeout(1500);
-  await pg.evaluate(() => { window.LiCore = { available: () => true, doc: async req => { const o = JSON.parse(await window.__liSrv(JSON.stringify(req))); if (o && o.ok === false) throw new Error(o.error || 'core'); return o.result !== undefined ? o.result : o } } });
+  await pg.evaluate(() => { window.LiCore = { available: () => true, doc: async req => { const o = JSON.parse(await window.__liSrv(JSON.stringify(req))); return o.result !== undefined ? o.result : o } } });
   await Promise.all([pg.waitForEvent('filechooser').then(fc => fc.setFiles([out + '/meta.epub', out + '/read.html'])), pg.evaluate(() => window.api.add())]); await pg.waitForTimeout(2500);
   const books = await pg.evaluate(() => window.__liTest.books()), RB = books.find(b => /Readable/.test(b.title)); ck('fixtures imported', books.length === 2 && !!RB, books.map(b => b.title));
   // A. markup in metadata must be shown as text everywhere in the trusted page

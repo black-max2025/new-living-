@@ -37,6 +37,7 @@
       "preload.js",
       "li-core.js",
       "ipc-guard.js",
+      "sec-native.js",
       "translator-worker.mjs",
       "translator-proc.mjs",
       "ai-engine.mjs",

@@ -85,7 +85,6 @@
   var BACKUP_LIMITS = { entries: 200000, text: 512e6, entry: 2e9, total: 16e9, ratio: 250 };
   // Archive limits (zip bomb / entry flood). JSZip keeps sizes in the central directory, so nothing is inflated to check them.
   function zipGuard(zip, profile) {
-    try { if (localStorage.getItem('li-sec-zip') === 'off') return; } catch (e) {}
     var ZL = profile === 'backup' ? BACKUP_LIMITS : ZIP_LIMITS;
     var names = Object.keys(zip.files); if (names.length > ZL.entries) throw new Error('zip-limits');
     var total = 0;
@@ -97,10 +96,22 @@
       total += u; if (total > ZL.total) throw new Error('zip-limits');
     });
   }
+  // Phase 8+: entries a book archive has no reason to contain (unknown extension) have their first bytes checked by the native engine (li-security `sec_scan`): executables,
+  // macros, scripts. Only those entries are read, at most 200 and 4 KB each; ordinary content (markup, images, fonts, styles) is never read for this. A hit refuses the archive.
+  var SCAN_OK = /\.(x?html?|xml|opf|ncx|css|svg|txt|md|json|jpe?g|png|gif|webp|bmp|avif|ico|ttf|otf|woff2?|smil|mp3|m4a|ogg|mp4|pls|xpgt|vtt|srt|dat|meta|rels|nav|fb2|csv|log|ini)$/i;
+  function archiveScan(zip) {
+    if (!(window.LiCore && window.LiCore.available && window.LiCore.available())) return Promise.resolve();
+    var odd = Object.keys(zip.files).filter(function (n) { var f = zip.files[n]; return !f.dir && !SCAN_OK.test(n) && !/(^|\/)mimetype$/.test(n); }).slice(0, 200);
+    if (!odd.length) return Promise.resolve();
+    var hx = function (u) { var o = ''; for (var i = 0; i < u.length; i++) o += (u[i] < 16 ? '0' : '') + u[i].toString(16); return o; };
+    return Promise.all(odd.map(function (n) { return zip.file(n).async('uint8array').then(function (u) { return { name: n, head: hx(u.subarray(0, 2048)) }; }, function () { return { name: n, head: '' }; }); }))
+      .then(function (entries) { return window.LiCore.doc({ op: 'sec_scan', entries: entries }); })
+      .then(function (r) { if (r && r.ok === false) { var e = new Error('archive-rejected'); e.findings = r.findings; throw e; } }, function (e) { if (e && e.message === 'archive-rejected') throw e; /* engine unavailable: the archive guard above still applied */ });
+  }
+  function loadChecked(buf) { return JSZip.loadAsync(buf).then(function (zip) { zipGuard(zip); return archiveScan(zip).then(function () { return zip; }); }); }
   // ---------- EPUB -> single HTML (port of the desktop converter) ----------
   function epubToHtml(buf) {
-    return JSZip.loadAsync(buf).then(function (zip) {
-      zipGuard(zip);
+    return loadChecked(buf).then(function (zip) {
       var rd = function (n, t) { var f = zip.file(n); return f ? f.async(t || 'string') : Promise.resolve(null); };
       return rd('META-INF/container.xml').then(function (cont) {
         var opfPath = (/full-path=["']([^"']+)["']/.exec(cont || '') || [])[1]; if (!opfPath) throw new Error('epub');
@@ -1710,10 +1721,9 @@
   function revokeLive() { live.forEach(function (u) { URL.revokeObjectURL(u); }); live = []; }
   // Imported HTML is untrusted: it is shown through the Document Core's reading mode (no scripts, handlers, frames, forms or remote
   // resources; own CSS allowlisted and scoped). The stored file is never touched. App templates (tpl), app-made books and
-  // already converted formats are not affected. Rollback: localStorage['li-sec-html']='off'.
+  // already converted formats are not affected.. There is no switch to turn it off: Phase 8+ removed the localStorage switches (any script that could reach the page could have set them).
   function readingMode(b, h) {
     if (b.format !== 'html' || b.tpl || b.trOf || b.orig || !docOn('html')) return h;
-    try { if (localStorage.getItem('li-sec-html') === 'off') return h; } catch (e) {}
     return docCall({ op: 'html_sanitize', html: h }).then(function (r) {
       var esc = function (x) { return String(x || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
       var attrs = (r.lang ? ' lang="' + esc(r.lang) + '"' : '') + (/^(rtl|ltr)$/i.test(r.dir || '') ? ' dir="' + r.dir.toLowerCase() + '"' : '');

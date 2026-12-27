@@ -30,7 +30,9 @@ const liCore = require('./li-core.js');
 ipcMain.handle('licore:info', () => liCore.info());
 // Phase 7/8: only the app's own top frame may call the core, and never to reset or downgrade the protection (windows/ipc-guard.js)
 const ipcGuard = require('./ipc-guard');
-ipcMain.handle('licore:doc', (e, json) => ipcGuard.refuse(e, json) || liCore.documentProcess(json));
+const secNative = require('./sec-native').create({ core: liCore, root: ROOT, dir: path.join(app.getPath('userData'), 'li-sec') });
+app.whenReady().then(() => { try { secNative.init(); setTimeout(() => { try { secNative.checkFiles(app.getVersion()); } catch (e) {} }, 6000); } catch (e) { console.warn('security init failed', e && e.message); } });
+ipcMain.handle('licore:doc', (e, json) => ipcGuard.refuse(e, json) || secNative.fromPage(json) || JSON.stringify({ ok: false, error: 'bad-request' }));
 ipcMain.handle('licore:ortProbe', () => liCore.ortProbe());
 ipcMain.handle('licore:selftest', (e, arg) => liCore.selfTest(arg || {}, (m) => { if (!e.sender.isDestroyed()) e.sender.send('licore:progress', m); }));
 ipcMain.handle('licore:cancel', (_e, arg) => liCore.cancel(arg && arg.id));

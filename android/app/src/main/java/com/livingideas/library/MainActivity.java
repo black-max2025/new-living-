@@ -344,6 +344,11 @@ public class MainActivity extends BridgeActivity {
     bridgeDone = true;
     android.util.Log.i("LiBridge", "registering LiNative from " + from);
     web = getBridge().getWebView();
+    try { // trusted security channel: own origin + main frame only; no broader fallback when the WebView cannot do it
+      com.livingideas.library.core.LiSecurityBroker.INSTANCE.init(this);
+      boolean secOk = com.livingideas.library.core.LiSecurityBroker.INSTANCE.install(web, getBridge().getScheme() + "://" + getBridge().getHost());
+      android.util.Log.i("LiBridge", "LiSecBridge " + (secOk ? "installed" : "not available on this WebView"));
+    } catch (Throwable t) { android.util.Log.w("LiBridge", "security channel failed: " + t); }
     // Keep the layout stable: the system font scale must not blow text out of fixed boxes.
     try { web.getSettings().setTextZoom(100); } catch (Exception ignored) {}
     // The page's rendering process must keep a high priority while the app is in the background, otherwise Android removes it

@@ -14,13 +14,24 @@
     if (p) return p[name](arg || {});
     return Promise.reject(new Error('Rust core not available'));
   }
+  /* Android security channel (Phase 8+): window.LiSecBridge exists only when the native layer created it for this app's own origin (WebMessageListener); the native side accepts
+     the main frame of that origin only. When it does not exist (old WebView) the security engine is simply unreachable here: there is no wider fallback. */
+  var secWait = {}, secSeq = 0, secHooked = false;
+  function secCall(req) {
+    var b = window.LiSecBridge;
+    if (!b || !b.postMessage) return Promise.reject(new Error('security-channel-unavailable'));
+    if (!secHooked) { secHooked = true; b.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } var w = secWait[m.i]; if (w) { delete secWait[m.i]; clearTimeout(w.t); w.ok(m.r); } }; }
+    return new Promise(function (ok, no) { var i = ++secSeq; secWait[i] = { ok: ok, t: setTimeout(function () { delete secWait[i]; no(new Error('security-timeout')); }, 8000) }; b.postMessage(JSON.stringify({ i: i, q: req })); });
+  }
   window.LiCore = {
     apiVersion: 1, limit: LIMIT, safeMax: SAFE_MAX,
     available: function () { return !!(desk() || plugin()); },
+    securityChannel: function () { return !!(desk() || window.LiSecBridge); },
     info: function () { return call('info'); },
     ortProbe: function () { return call('ortProbe'); },
     /* Document Core (Phase 3): request object in, reply object out; text only. Rejects when the native core is missing. */
     doc: function (req) {
+      if (req && typeof req.op === 'string' && req.op.indexOf('sec_') === 0 && !desk()) return secCall(req);   // Android: security operations only through the verified native channel
       var json = JSON.stringify(req);
       if (desk() && desk().doc) return desk().doc(json).then(function (s) { return JSON.parse(s); });
       var p = plugin();

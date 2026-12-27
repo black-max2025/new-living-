@@ -9,10 +9,8 @@
   function call(op, req) { return window.LiCore.doc(Object.assign({ op: op }, req || {})); }
   function ar() { return (window.LANG || document.documentElement.lang || 'ar').slice(0, 2) === 'ar'; }
   function T(a, e) { return ar() ? a : e; }
-  function save() {
-    if (!core() || saveT) return;
-    saveT = setTimeout(function () { saveT = null; call('sec_export').then(function (s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }).catch(function () { }); }, 800);
-  }
+  // The security state is kept by the native layer (Windows main process / Android broker), which also pins the trust keys: nothing is stored or imported from here.
+  function save() { }
   function json(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function loadCfg() {
     if (cfg) return Promise.resolve(cfg);
@@ -47,12 +45,16 @@
     safeMode: function (on) { return core() ? call('sec_safe', { on: !!on }).then(function (r) { Sec._safe(r.safeMode); save(); return r; }) : Promise.resolve(null); },
     _safe: function (on) { try { if (window.LiJobs) window.LiJobs.pauseQueue('index', on); } catch (e) { } },
     /* signed rule updates: nothing is downloaded unless a pinned key AND an update address are configured; nothing about the library is sent */
-    updateRules: function () {
+    // Monthly at most (idle time after launch, silent); `manual` is the dashboard's "check now". No daily contact, no periodic timer.
+    updateRules: function (manual) {
       return loadCfg().then(function () {
         if (!core()) return { ok: false, reason: 'no-core' };
         if (!keys.length || !cfg.rulesUrl) return { ok: false, reason: 'disabled' };
+        var LK = 'li-sec-lastcheck', last = 0; try { last = +localStorage.getItem(LK) || 0; } catch (e) { }
+        if (!manual && Date.now() - last < 30 * 86400000) return { ok: false, reason: 'not-due' };
+        try { localStorage.setItem(LK, String(Date.now())); } catch (e) { }
         return fetch(cfg.rulesUrl, { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (env) {
-          return call('sec_rules_commit', { envelope: env, keys: keys }).then(function (r) { save(); return r; });
+          return call('sec_rules_commit', { envelope: env }).then(function (r) { save(); return r; });
         }, function () { return { ok: false, reason: 'offline' }; });     // no connection: keep the last good rules, say nothing
       });
     },
@@ -74,8 +76,8 @@
     start: function () {
       if (ready) return ready;
       ready = loadCfg().then(function () {
-        if (!core()) return null; var st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
-        return (st ? call('sec_import', { state: st, keys: keys }).catch(function () { }) : Promise.resolve()).then(function () { return cfg && cfg.minRulesVersion ? call('sec_floor', { min: +cfg.minRulesVersion || 1 }).catch(function () { }) : null; }).then(function () { return call('sec_status'); }).then(function (s) { if (s && s.safeMode) Sec._safe(true); (s && s.stopped || []).forEach(function (n) { stopped[n] = true; }); return s; });
+        if (!core()) return null;
+        return call('sec_status').then(function (s) { if (s && s.safeMode) Sec._safe(true); (s && s.stopped || []).forEach(function (n) { stopped[n] = true; }); return s; });
       });
       var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 2500); };
       idle(function () { ready.then(function () { return Sec.checkAppFiles(); }).then(function () { return Sec.updateRules(); }).catch(function () { }); });
@@ -98,6 +100,7 @@
           h(T('ملفات معزولة', 'Isolated files')); p((s.quarantined || []).length ? s.quarantined.join('، ') : T('لا يوجد', 'none'));
           if ((s.stopped || []).length) { h(T('مكوّنات متوقفة تلقائياً', 'Components stopped automatically')); p(s.stopped.join('، ')); }
           h(T('أحداث حديثة', 'Recent events')); var any = false; (s.recent || []).filter(function (e) { return e.level !== 'informational'; }).slice(0, 8).forEach(function (e) { any = true; p(new Date(e.at).toLocaleTimeString() + ' · ' + e.type + ' · ' + e.action + (e.target ? ' · ' + e.target : '')); }); if (!any) p(T('لا شيء', 'nothing'));
+          if (keys && keys.length && cfg && cfg.rulesUrl) { var ub = document.createElement('button'); ub.textContent = T('تحقق من تحديث القواعد الآن', 'Check for rule update now'); ub.style.cssText = 'margin:10px 8px 0 0;padding:8px 12px'; ub.onclick = function () { ub.disabled = true; Sec.updateRules(true).then(function (r) { ub.textContent = r && r.ok ? T('تم التحديث', 'Updated') : T('لا تحديث الآن', 'No update now'); }); }; b.appendChild(ub); }
           if (s.safeMode) { var bt = document.createElement('button'); bt.textContent = T('الخروج من الوضع الآمن', 'Leave Safe Mode'); bt.style.cssText = 'margin-top:10px;padding:8px 12px'; bt.onclick = function () { Sec.safeMode(false).then(function () { o.remove(); }); }; b.appendChild(bt); }
         }
         h(T('المهام', 'Tasks')); var act = jobs.filter(function (j) { return ['queued', 'running', 'pausing', 'paused', 'cancelling'].indexOf(j.state) >= 0; });

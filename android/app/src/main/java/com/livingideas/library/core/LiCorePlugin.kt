@@ -6,7 +6,6 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import android.util.Base64
-import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -75,13 +74,10 @@ class LiCorePlugin : Plugin() {
     @PluginMethod
     fun docProcess(call: PluginCall) {
         val json = call.getString("json") ?: return call.reject("json is required")
-        // Phase 8: the page may use the security engine to report and ask, never to reset or downgrade it
-        val op = try { JSONObject(json).optString("op") } catch (e: Exception) { return call.reject("bad request") }
-        if (op in BLOCKED_OPS) return call.reject("op-not-allowed")
-        workers.execute { reply(call) { JSObject().put("json", LiCoreNative.documentProcess(json)) } }
+        // Every request arriving here may come from any frame of the web view: it is tagged "page" (a control marker, not valid JSON, so it cannot be faked or removed) and the
+        // engine's gate refuses the security operations on this channel; those go through LiSecurityBroker's verified main-frame channel.
+        workers.execute { reply(call) { JSObject().put("json", LiCoreNative.documentProcess("\u0001page\u0001" + json)) } }
     }
-
-    private val BLOCKED_OPS = setOf("sec_reset", "sec_rules_rollback", "bg_reset")
 
     /** The soname resolves inside the app's own native libraries (the official ONNX Runtime AAR). */
     @PluginMethod

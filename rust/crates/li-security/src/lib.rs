@@ -33,7 +33,7 @@ impl Level {
 
 struct Rules { v: u64, body: Value, envelope: Option<Value> }
 struct Sec {
-    events: Vec<Value>, seq: u64, hits: BTreeMap<String, Vec<u64>>, rules: Rules, prev: Option<Rules>, floor: u64, last_update: u64,
+    events: Vec<Value>, seq: u64, hits: BTreeMap<String, Vec<u64>>, rules: Rules, prev: Option<Rules>, floor: u64, last_update: u64, pinned: Option<Vec<Value>>, gate_hits: Vec<u64>,
     comps: BTreeMap<String, Vec<u64>>, stopped: Vec<String>, safe: bool, quarantine: Vec<String>, heal: BTreeMap<String, Vec<u64>>, last_scan: u64,
 }
 fn baseline() -> Rules { let body: Value = serde_json::from_str(BASELINE).unwrap_or(Value::Null); Rules { v: 1, body, envelope: None } }
@@ -41,8 +41,10 @@ fn st() -> MutexGuard<'static, Sec> {
     static S: OnceLock<Mutex<Sec>> = OnceLock::new();
     S.get_or_init(|| Mutex::new(fresh())).lock().unwrap_or_else(|e| e.into_inner())
 }
-fn fresh() -> Sec { Sec { events: vec![], seq: 0, hits: BTreeMap::new(), rules: baseline(), prev: None, floor: 1, last_update: 0, comps: BTreeMap::new(), stopped: vec![], safe: false, quarantine: vec![], heal: BTreeMap::new(), last_scan: 0 } }
-fn now_of(r: &Value) -> u64 { r["now"].as_u64().unwrap_or_else(|| std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)) }
+fn fresh() -> Sec { Sec { events: vec![], seq: 0, hits: BTreeMap::new(), rules: baseline(), prev: None, floor: 1, last_update: 0, pinned: None, gate_hits: vec![], comps: BTreeMap::new(), stopped: vec![], safe: false, quarantine: vec![], heal: BTreeMap::new(), last_scan: 0 } }
+fn testing() -> bool { cfg!(test) || std::env::var_os("LI_TEST").is_some() }
+/// The page's own clock is never trusted (it could make expired or future rules look valid): only tests may supply `now`.
+fn now_of(r: &Value) -> u64 { (if testing() { r["now"].as_u64() } else { None }).unwrap_or_else(|| std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)) }
 fn clip(v: &Value, n: usize) -> String { v.as_str().unwrap_or("").chars().take(n).collect() }
 
 /// (level, action, safe to repeat) per event type. Unknown types are Suspicious and only logged: an unknown event never triggers a repair.
@@ -142,12 +144,18 @@ fn envelope_parts(env: &Value) -> Result<(Vec<u8>, Vec<u8>, String, String), Str
     Ok((p, sig, env["sha256"].as_str().unwrap_or("").to_ascii_lowercase(), env["kid"].as_str().unwrap_or("").to_string()))
 }
 /// Order matters: size, content fingerprint, signature, then version rules. Any failure leaves the active rules untouched.
+/// Trust keys come from the native layer (`sec_pin`, once). A key list sent by the page is honoured only in tests.
+fn key_list<'a>(s: &'a Sec, req: &'a Value) -> Result<&'a Vec<Value>, String> {
+    if let Some(p) = &s.pinned { return Ok(p) }
+    if testing() { return req["keys"].as_array().ok_or_else(|| "no-keys".to_string()) }
+    Err("keys-not-pinned".into())
+}
 fn rules_check(s: &Sec, req: &Value) -> Result<(u64, Value), String> {
     let env = &req["envelope"]; let (payload, sig, sha, kid) = envelope_parts(env).map_err(|e| e.to_string())?;
     let max = s.rules.body["maxRulesBytes"].as_u64().unwrap_or(262_144) as usize;
     if payload.len() > max { return Err("too-large".into()) }
     if sha.is_empty() || hex(&Sha256::digest(&payload)) != sha { return Err("fingerprint-mismatch".into()) }
-    let keys = req["keys"].as_array().ok_or("no-keys")?;
+    let keys = key_list(s, req)?;
     let key = keys.iter().find(|k| k["kid"].as_str() == Some(kid.as_str())).and_then(|k| k["pub"].as_str()).ok_or("unknown-key")?;
     let kb: [u8; 32] = B64.decode(key).ok().and_then(|b| b.try_into().ok()).ok_or("bad-key")?;
     let vk = VerifyingKey::from_bytes(&kb).map_err(|_| "bad-key")?;
@@ -157,6 +165,7 @@ fn rules_check(s: &Sec, req: &Value) -> Result<(u64, Value), String> {
     let v = body["v"].as_u64().ok_or("no-version")?; let now = now_of(req);
     if v < s.floor || v < s.rules.v { return Err("rollback".into()) }   // an older (possibly vulnerable) ruleset is never reactivated
     if v == s.rules.v { return Err("same-version".into()) }
+    if body["expires"].as_u64().is_some_and(|e| e <= now) { return Err("expired".into()) }   // a stale (frozen) ruleset is not accepted
     if body["issued"].as_u64().is_some_and(|i| i > now + 86_400_000) { return Err("issued-in-future".into()) }
     for k in ["blockedSchemes", "blockedExt", "blockedHosts"] { if !body[k].is_array() { return Err("bad-payload".into()) } }
     Ok((v, body))
@@ -232,6 +241,48 @@ fn import(s: &mut Sec, req: &Value) -> Result<Value, String> {
     Ok(json!({"ok": true, "rules": s.rules.v, "notes": notes}))
 }
 
+/// Which operations the PAGE (the app's web view, any frame the native layer let through) may ask for. The native layers add `"_src":"page"` to every request that comes from
+/// the web view; everything the page may not do is decided here, once, for Windows and Android alike. Unknown operations are refused.
+const PAGE_OK: &[&str] = &["sec_event", "sec_status", "sec_heal", "sec_component", "sec_safe", "sec_rules_commit", "sec_check", "sec_scan", "sec_scan_done"];
+const PAGE_NO: &[&str] = &["bg_reset"];
+/// `verified_main` is true when the native layer proved the request came from the app's own top frame and origin (Windows IPC sender check, Android WebMessageListener).
+/// A request that only came through the general plugin channel (any frame) may not use the security engine at all.
+pub fn gate(op: &str, verified_main: bool) -> Result<(), &'static str> {
+    if PAGE_NO.contains(&op) { return Err("op-not-allowed") }
+    if op.starts_with("sec_") { return if verified_main && PAGE_OK.contains(&op) { Ok(()) } else { Err("op-not-allowed") } }
+    Ok(())
+}
+/// Rate limit for page-initiated security calls (events can come in bursts from a hostile page): 240 per minute, counted with the real clock.
+pub fn gate_rate() -> Result<(), &'static str> {
+    let mut s = st(); let now = now_of(&Value::Null); s.gate_hits.retain(|t| now.saturating_sub(*t) < 60_000);
+    if s.gate_hits.len() >= 240 { return Err("rate-limited") } s.gate_hits.push(now); Ok(())
+}
+
+const EXPECTED_EXT: &[&str] = &["html", "htm", "xhtml", "xml", "opf", "ncx", "css", "svg", "txt", "md", "json", "jpg", "jpeg", "png", "gif", "webp", "bmp", "avif", "ico", "ttf", "otf", "woff", "woff2", "smil", "mp3", "m4a", "ogg", "mp4", "xpgt", "pls", "lilib", "epub", "cbz", "jfif", "tif", "tiff", "dat", "meta", "rels", "mimetype", "nav", "fb2", "csv", "vtt", "srt", "ini", "log"];
+/// Bounded pattern scan over archive entries. The caller sends only entry names and the first bytes (hex) of entries it did not expect; nothing is executed or decoded further.
+/// Findings come from fixed magic numbers and names plus the active (signed) rules' `blockedExt`; rules can only ADD blocked names/extensions, never remove baseline checks.
+fn scan(s: &mut Sec, req: &Value) -> Value {
+    let es = req["entries"].as_array().cloned().unwrap_or_default(); let mut found: Vec<Value> = vec![]; let mut n = 0usize;
+    let ext_rules: Vec<String> = s.rules.body["blockedExt"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(|y| y.to_lowercase())).collect()).unwrap_or_default();
+    for e in es.iter().take(2000) {
+        n += 1; let name = clip(&e["name"], 300); let low = name.to_lowercase(); let ext = low.rsplit('.').next().unwrap_or("").to_string();
+        let head: Vec<u8> = { let h = e["head"].as_str().unwrap_or(""); let h = &h[..h.len().min(2048)]; (0..h.len() / 2).filter_map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).ok()).collect() };
+        let mut why: Option<(&str, &str)> = None;
+        if low.ends_with("vbaproject.bin") { why = Some(("office-macro", "high")) }
+        else if ext_rules.contains(&ext) { why = Some(("blocked-extension", "high")) }
+        else if head.starts_with(b"MZ") && head.len() > 2 { why = Some(("windows-executable", "high")) }
+        else if head.starts_with(&[0x7f, b'E', b'L', b'F']) { why = Some(("elf-executable", "high")) }
+        else if head.starts_with(&[0xfe, 0xed, 0xfa, 0xce]) || head.starts_with(&[0xfe, 0xed, 0xfa, 0xcf]) || head.starts_with(&[0xcf, 0xfa, 0xed, 0xfe]) || head.starts_with(&[0xca, 0xfe, 0xba, 0xbe]) { why = Some(("macho-or-java-class", "high")) }
+        else if head.starts_with(b"dex\n") { why = Some(("android-dex", "high")) }
+        else if head.starts_with(b"#!") { why = Some(("script-shebang", "medium")) }
+        else if !EXPECTED_EXT.contains(&ext.as_str()) && !head.is_empty() && head.iter().take(256).any(|b| *b == 0) && !(head.starts_with(&[0x89, b'P']) || head.starts_with(&[0xff, 0xd8]) || head.starts_with(b"GIF8") || head.starts_with(b"RIFF") || head.starts_with(b"OggS") || head.starts_with(b"wOF")) { why = Some(("unexpected-binary", "low")) }
+        if let Some((r, lv)) = why { found.push(json!({"name": name, "rule": r, "level": lv})) }
+    }
+    let high = found.iter().any(|f| f["level"] == "high");
+    if high { let now = now_of(req); let _ = event(s, &json!({"type": "archive-rejected", "component": "import", "detail": found.first().map(|f| f["rule"].clone()).unwrap_or(Value::Null), "now": now})); }
+    json!({"ok": !high, "scanned": n, "findings": found, "expectedExt": EXPECTED_EXT.len()})
+}
+
 pub fn process(op: &str, req: &Value) -> Option<Result<Value, String>> {
     if !op.starts_with("sec_") { return None }
     let mut s = st();
@@ -242,8 +293,10 @@ pub fn process(op: &str, req: &Value) -> Option<Result<Value, String>> {
         "sec_rules_commit" => rules_commit(&mut s, req), "sec_rules_rollback" => rules_rollback(&mut s, req), "sec_check" => check(&s, req),
         // a minimum rules version shipped inside the (signed) app build: it survives loss of the stored state, so wiping local storage cannot re-open the door to older rule sets
         "sec_floor" => { let m = req["min"].as_u64().unwrap_or(1); s.floor = s.floor.max(m); Ok(json!({"floor": s.floor})) }
+        "sec_pin" => { if s.pinned.is_some() { Err("already-pinned".into()) } else { let k = req["keys"].as_array().cloned().unwrap_or_default(); s.pinned = Some(k); Ok(json!({"pinned": s.pinned.as_ref().map(|p| p.len())})) } }
+        "sec_scan" => Ok(scan(&mut s, req)),
         "sec_scan_done" => { s.last_scan = now_of(req); Ok(json!({"ok": true})) }
-        "sec_export" => Ok(export(&s)), "sec_import" => import(&mut s, req), "sec_reset" if cfg!(test) || std::env::var_os("LI_TEST").is_some() => { *s = fresh(); Ok(json!({"ok": true})) }   // test harness only: the app has no way to wipe its own security state
+        "sec_export" => Ok(export(&s)), "sec_import" => import(&mut s, req), "sec_reset" if testing() => { *s = fresh(); Ok(json!({"ok": true})) }   // test harness only: the app has no way to wipe its own security state
         _ => Err("unknown security op".into()),
     })
 }
@@ -311,4 +364,29 @@ mod tests {
         assert_eq!(ok("sec_status", json!({"now": 21}))["quarantined"], json!(["q1"]));
         let mut forged = ex.clone(); forged["rules"] = env(9, 0, &SigningKey::from_bytes(&[1u8; 32]), false); forged["floor"] = json!(1);
         ok("sec_reset", json!({})); let r = ok("sec_import", json!({"state": forged, "keys": keys(), "now": 22})); assert_eq!(r["rules"], 1, "planted rules are dropped, baseline stays"); assert!(!r["notes"].as_array().unwrap().is_empty()); }
+    fn env_exp(v: u64, expires: u64) -> Value {
+        let body = json!({"v": v, "issued": 0, "expires": expires, "blockedSchemes": ["javascript"], "blockedExt": ["xyz"], "blockedHosts": []}).to_string().into_bytes();
+        json!({"payload": B64.encode(&body), "sig": B64.encode(key().sign(&body).to_bytes()), "sha256": hex(&Sha256::digest(&body)), "kid": "k1"})
+    }
+    #[test] fn pinned_keys_cannot_be_replaced_by_the_page() { let _l = g();
+        assert_eq!(ok("sec_pin", json!({"keys": keys()}))["pinned"], 1);
+        assert!(run("sec_pin", json!({"keys": []})).is_err(), "pinning happens once");
+        let other = SigningKey::from_bytes(&[9u8; 32]); let fk = json!([{"kid": "k1", "pub": B64.encode(other.verifying_key().to_bytes())}]);
+        let r = ok("sec_rules_commit", json!({"envelope": env(5, 0, &other, false), "keys": fk})); assert_eq!(r["ok"], false, "keys sent with the request are ignored once pinned");
+        assert_eq!(ok("sec_rules_commit", json!({"envelope": env(5, 0, &key(), false), "keys": fk}))["ok"], true, "the pinned key still works");
+    }
+    #[test] fn expired_rules_are_refused() { let _l = g();
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+        assert_eq!(ok("sec_rules_commit", json!({"envelope": env_exp(3, now - 1000), "keys": keys()}))["ok"], false);
+        assert_eq!(ok("sec_rules_commit", json!({"envelope": env_exp(3, now + 86_400_000), "keys": keys()}))["ok"], true);
+    }
+    #[test] fn page_gate_and_scan() { let _l = g();
+        for op in ["sec_reset", "sec_pin", "sec_import", "sec_export", "sec_rules_rollback", "bg_reset", "sec_floor", "sec_new_thing"] { assert!(crate::gate(op, true).is_err(), "{op}") }
+        for op in ["sec_event", "sec_status", "sec_check", "sec_scan", "sec_rules_commit", "bg_submit", "ft_search", "st_check", "html_sanitize"] { assert!(crate::gate(op, true).is_ok(), "{op}") }
+        assert!(crate::gate("sec_event", false).is_err(), "the general plugin channel never reaches the security engine"); assert!(crate::gate("bg_submit", false).is_ok());
+        let r = ok("sec_scan", json!({"entries": [{"name": "OEBPS/ch1.xhtml", "head": "3c68746d6c3e"}, {"name": "img/a.png", "head": "89504e47"}, {"name": "x/data.bin", "head": "4d5a9000"}]}));
+        assert_eq!(r["ok"], false); assert_eq!(r["findings"][0]["rule"], "windows-executable"); assert_eq!(r["findings"].as_array().unwrap().len(), 1, "ordinary entries are not flagged (no false alarm)");
+        assert!(ok("sec_status", json!({}))["recent"].to_string().contains("archive-rejected") || ok("sec_status", json!({})).to_string().contains("archive-rejected"));
+        assert_eq!(ok("sec_scan", json!({"entries": [{"name": "a.xhtml", "head": "3c3f786d6c"}, {"name": "f.ttf", "head": "00010000"}, {"name": "c.jpg", "head": "ffd8ffe0"}]}))["ok"], true, "fonts, images, markup pass");
+    }
 }

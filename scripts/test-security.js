@@ -40,10 +40,33 @@ function server(env) { const proc = cp.spawn(BIN, ['--serve'], { stdio: ['pipe',
   ck('a build-time floor refuses older signed rules even with no stored state', (await S.op('sec_rules_commit', { envelope: sign(9), keys })).ok === false && (await S.op('sec_rules_commit', { envelope: sign(11), keys })).ok === true);
   { const g = require(W + '/windows/ipc-guard.js'), ev = (url, same) => { const mf = {}; return { sender: { mainFrame: mf }, senderFrame: { url, ...{} , __same: same } } }; const mk = (url, own) => { const mf = { url }; return { sender: { mainFrame: own ? mf : {} }, senderFrame: mf } };
     ck('IPC guard: app top frame with a normal op passes', g.refuse(mk('app://local/index.html', true), JSON.stringify({ op: 'sec_status' })) === null);
-    ck('IPC guard: security state can still be saved and restored (export/import)', g.refuse(mk('app://local/index.html', true), JSON.stringify({ op: 'sec_export' })) === null && g.refuse(mk('app://local/index.html', true), JSON.stringify({ op: 'sec_import' })) === null);
+    ck('IPC guard: the page gets no export/import/pin/floor (the main process saves and restores the state itself)', ['sec_export', 'sec_import', 'sec_pin', 'sec_floor'].every(op => /op-not-allowed/.test(g.refuse(mk('app://local/index.html', true), JSON.stringify({ op })))));
     ck('IPC guard: reset and rule rollback are refused', ['sec_reset', 'sec_rules_rollback', 'bg_reset'].every(op => /op-not-allowed/.test(g.refuse(mk('app://local/index.html', true), JSON.stringify({ op })))));
     ck('IPC guard: a sub-frame or foreign page is refused', /untrusted-sender/.test(g.refuse(mk('app://local/index.html', false), '{"op":"sec_status"}')) && /untrusted-sender/.test(g.refuse(mk('https://evil.example/', true), '{"op":"sec_status"}')));
     ck('IPC guard: malformed request is refused', /bad-request/.test(g.refuse(mk('app://local/x', true), 'not json'))); }
+  { const raw = async (tag, o) => { const r = JSON.parse(await S.call(tag + JSON.stringify(o))); if (r.error && r.ok === undefined) r.ok = false; return r };
+    await S.op('sec_reset'); const M = '\u0001main\u0001', PG = '\u0001page\u0001';
+    const a = await raw(PG, { op: 'sec_status' }); ck('request through the general (any-frame) channel cannot reach the security engine', a.ok === false && /not-allowed/.test(a.error || ''), a);
+    const b2 = await raw(M, { op: 'sec_status' }); ck('request proven to come from the main frame can read status', b2.ok !== false && !!(b2.result || b2).rules, b2);
+    const bad = []; for (const op of ['sec_reset', 'sec_pin', 'sec_export', 'sec_import', 'sec_rules_rollback', 'sec_floor', 'bg_reset']) { const r = await raw(M, { op, keys: [], state: {} }); if (r.ok !== false) bad.push(op) }
+    ck('even from the main frame: reset, pin, export, import, rollback, floor and bg_reset are refused', bad.length === 0, bad);
+    const fake = await raw(M, { op: 'sec_pin', keys: [{ kid: 'k1', pub: 'AAAA' }] }); ck('page cannot pin its own keys', fake.ok === false);
+    const sc = await raw(M, { op: 'sec_scan', entries: [{ name: 'a.xhtml', head: '3c68' }, { name: 'x.dat', head: '7f454c46' }] }); ck('archive scan through the verified channel flags an embedded executable', (sc.result || sc).ok === false && (sc.result || sc).findings.length === 1, sc);
+    let n = 0, lim = null; for (let i = 0; i < 260; i++) { const r = await raw(M, { op: 'sec_check', what: 'url', value: 'https://a.example/' }); if (r.ok === false && /rate/.test(r.error || '')) { lim = i; break } n++ }
+    ck('a flood of page requests is rate-limited', lim !== null && lim >= 200, { lim });
+    await S.op('sec_reset'); }
+  { // Windows main-process side: key pinning, state file, page marker, integrity manifest (with a stand-in core)
+    const os = require('os'), mkdtmp = d => fs.mkdtempSync(path.join(os.tmpdir(), d)), calls = [], root2 = mkdtmp('secroot-'), dir2 = mkdtmp('secdir-');
+    fs.writeFileSync(root2 + '/security-keys.json', JSON.stringify({ keys: keys })); fs.writeFileSync(root2 + '/security-config.json', JSON.stringify({ minRulesVersion: 4 })); fs.writeFileSync(root2 + '/a.js', 'hello');
+    fs.writeFileSync(root2 + '/app-integrity.json', JSON.stringify({ v: 1, files: { 'a.js': { size: 5, sha256: crypto.createHash('sha256').update('hello').digest('hex') } } }));
+    const core = { documentProcess: j => { calls.push(j); const o = JSON.parse(j.replace(/^\u0001[a-z]+\u0001/, '')); return JSON.stringify(o.op === 'sec_export' ? { v: 1, floor: 4 } : { ok: true }) } };
+    const sn = require(W + '/windows/sec-native.js').create({ core, root: root2, dir: dir2 }); sn.init();
+    ck('main process pins the keys from the app files and sets the build floor', calls.some(c => /"sec_pin"/.test(c) && c.includes(keys[0].pub)) && calls.some(c => /"sec_floor"/.test(c) && /"min":4/.test(c)), calls.slice(0, 3));
+    sn.fromPage(JSON.stringify({ op: 'sec_event', type: 'csp-violation' })); ck('page requests are tagged as coming from the verified main frame', calls[calls.length - 1].startsWith('\u0001main\u0001'));
+    await new Promise(r => setTimeout(r, 1400)); ck('state is saved by the main process (file in its own folder), atomically', fs.existsSync(dir2 + '/state.json') && JSON.parse(fs.readFileSync(dir2 + '/state.json')).v === 1);
+    const sn2 = require(W + '/windows/sec-native.js').create({ core, root: root2, dir: dir2 }); const before = calls.length; sn2.init(); ck('state is restored at the next start', calls.slice(before).some(c => /"sec_import"/.test(c)));
+    ck('integrity check passes for an untouched file and runs once per app version', sn.checkFiles('1.0').bad.length === 0 && sn.checkFiles('1.0').skipped === true);
+    fs.writeFileSync(root2 + '/a.js', 'HELLO'); const r2 = sn.checkFiles('1.1'); ck('a changed app file is reported as an integrity event', r2.bad.length === 1 && calls.some(c => /integrity-mismatch/.test(c)), r2); }
   S.proc.kill(); const P = server({}); const rs = await P.op('sec_reset'); ck('without the test switch, reset of the security state is refused (the app cannot wipe it)', rs.ok === false || !!rs.error, rs); P.proc.kill();
 
   // ---------- B. book frame ----------
@@ -57,7 +80,7 @@ function server(env) { const proc = cp.spawn(BIN, ['--serve'], { stdio: ['pipe',
   const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 420, height: 900 } }), pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(String(e)));
   const L = server({ LI_TEST: '1' }); await L.op('sec_reset'); await pg.exposeFunction('__liSrv', L.call);
   await pg.goto(URL0); await pg.waitForTimeout(1500);
-  await pg.evaluate(() => { window.LiCore = { available: () => true, doc: async req => { const o = JSON.parse(await window.__liSrv(JSON.stringify(req))); if (o && o.ok === false) throw new Error(o.error || 'core'); return o.result !== undefined ? o.result : o } } });
+  await pg.evaluate(() => { window.LiCore = { available: () => true, doc: async req => { const o = JSON.parse(await window.__liSrv(JSON.stringify(req))); return o.result !== undefined ? o.result : o } } });
   await Promise.all([pg.waitForEvent('filechooser').then(fc => fc.setFiles([out + '/hostile.epub', out + '/plain.html'])), pg.evaluate(() => window.api.add())]); await pg.waitForTimeout(2500);
   const books = await pg.evaluate(() => window.__liTest.books()); const HB = books.find(b => /Hostile/.test(b.title)), PB = books.find(b => /Plain/.test(b.title));
   ck('both fixtures imported', !!HB && !!PB, books);
@@ -78,6 +101,26 @@ function server(env) { const proc = cp.spawn(BIN, ['--serve'], { stdio: ['pipe',
   await pg.evaluate(id => window.__liTest.openBook(id), PB.id); await pg.waitForTimeout(2000);
   const p2 = await pg.evaluate(() => { const f = document.getElementById('frame'); return { hasLI: !!f.contentWindow.__LI, text: f.contentDocument.body.innerText.slice(0, 60) } }); ck('an ordinary book opens and reads normally under the policy', p2.hasLI && /Ordinary book text/.test(p2.text), p2);
   const dash = await pg.evaluate(async () => { LiSec.openDashboard(); await new Promise(r => setTimeout(r, 800)); const t = document.body.innerText; return /csp|CSP|الحماية|Protection/i.test(t) }); ck('dashboard opens (status, events) without errors', dash);
+  // an EPUB that carries an executable is refused at import; ordinary books around it are unaffected
+  { const z2 = new JSZip(); z2.file('mimetype', 'application/epub+zip', { compression: 'STORE' }); z2.file('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+    z2.file('c.opf', '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:mz</dc:identifier><dc:title>Carries exe</dc:title><dc:language>en</dc:language></metadata><manifest><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>');
+    z2.file('c1.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Innocent text.</p></body></html>'); z2.file('tools/helper.bin', Buffer.concat([Buffer.from('MZ'), Buffer.from([0x90, 0, 3, 0, 0, 0]), Buffer.from('This program cannot be run in DOS mode')]));
+    fs.writeFileSync(out + '/withexe.epub', await z2.generateAsync({ type: 'nodebuffer' }));
+    const nb = await pg.evaluate(() => window.__liTest.books().length);
+    await Promise.all([pg.waitForEvent('filechooser').then(fc => fc.setFiles([out + '/withexe.epub'])), pg.evaluate(() => window.api.add().catch(() => 0))]); await pg.waitForTimeout(2500);
+    const na = await pg.evaluate(() => window.__liTest.books().length), ev2 = JSON.stringify(await L.op('sec_status'));
+    ck('EPUB carrying an executable is refused at import and logged; the library is unchanged', na === nb && /archive-rejected/.test(ev2), { nb, na }); }
+  // Android security channel protocol (li-core.js <-> LiSecBridge), with a stand-in for the native listener
+  { const code = fs.readFileSync(W + '/web-src/li-core.js', 'utf8'); const p2 = await ctx.newPage(); await p2.goto('about:blank');
+    const r = await p2.evaluate(async c => {
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { LiCore: { docProcess: async o => ({ json: JSON.stringify({ ok: true, via: 'plugin', op: JSON.parse(o.json).op }) }) } } };
+      (0, eval)(c); const out = {};
+      out.noBridge = await window.LiCore.doc({ op: 'sec_status' }).then(() => 'resolved', e => e.message);
+      window.LiSecBridge = { postMessage(m) { const q = JSON.parse(m); setTimeout(() => this.onmessage({ data: JSON.stringify({ i: q.i, r: { ok: true, echo: q.q.op } }) }), 5) } };
+      out.viaBridge = await window.LiCore.doc({ op: 'sec_status' }); out.other = await window.LiCore.doc({ op: 'ft_norm', text: 'x' }); out.bridgeCount = 0; return out; }, code);
+    ck('Android: with no native security channel the engine is unreachable (no wider fallback)', r.noBridge === 'security-channel-unavailable', r.noBridge);
+    ck('Android: security operations travel only over the verified channel; others keep the plugin', r.viaBridge.echo === 'sec_status' && r.other.via === 'plugin', r);
+    await p2.close(); }
   // ---------- C. integration: background jobs beside reading, cancel of an import, protection actions leave the library working ----------
   await pg.evaluate(() => window.__liTest.closeBook()); await pg.waitForTimeout(500);
   const idx = await pg.evaluate(async () => { const s = await window.api.state(); await LiFT.sync(s.books, window.api.bookHtml); await new Promise(r => setTimeout(r, 1500)); const l = await LiJobs.list({ kind: 'index' }); const r = await LiFT.search('Ordinary', { books: s.books }); return { jobs: l.map(j => j.state), hits: (r.results || []).length } });
