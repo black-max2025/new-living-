@@ -49,6 +49,7 @@ class CapacitorTransportInstrumentedTest {
                 var mk = function(chars){ return para.repeat(Math.ceil(chars / para.length)).slice(0, chars); };
                 (async function(){
                   try {
+                    for (var w = 0; w < 40 && !(window.LiCore && LiCore.available()); w++) await new Promise(function (r) { setTimeout(r, 250); }); /* the page may reload once while the app settles */
                     await window.LiCore.doc({ op: 'txt_render', text: 'warm up' });
                     var sizes = [4000, 16000, 64000, 128000, 200000];
                     for (var i = 0; i < sizes.length; i++) {
