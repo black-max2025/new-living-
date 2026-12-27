@@ -36,7 +36,7 @@ fn via_dir(mut out: Value, format: &str, req: &Value) -> Value {
 pub fn process(request: &str) -> Result<String, String> {
     let req: Value = serde_json::from_str(request).map_err(|e| format!("bad request: {e}"))?;
     let out = match req["op"].as_str().unwrap_or("") {
-        "info" => json!({"ok": true, "api": API, "ops": ["epub_render", "html_sanitize", "md_render", "txt_render", "dir_from_html", "ft_extract", "ft_norm", "ft_vocab", "ft_load", "ft_search", "ft_drop", "ft_config", "ft_stats", "st_check", "st_plan", "st_path", "st_download", "pdf_lines", "pdf_stats", "pdf_paras", "pdf_blocks"]}),
+        "info" => json!({"ok": true, "api": API, "ops": ["epub_render", "html_sanitize", "md_render", "txt_render", "dir_from_html", "ft_extract", "ft_norm", "ft_vocab", "ft_load", "ft_search", "ft_drop", "ft_config", "ft_stats", "st_check", "st_plan", "st_path", "st_download", "sec_event", "sec_status", "sec_heal", "sec_component", "sec_safe", "sec_rules_verify", "sec_rules_commit", "sec_rules_rollback", "sec_check", "sec_scan_done", "sec_export", "sec_import", "bg_submit", "bg_next", "bg_update", "bg_cancel", "bg_pause", "bg_resume", "bg_pause_queue", "bg_get", "bg_list", "bg_prune", "bg_snapshot", "bg_restore", "bg_resource", "bg_config", "pdf_lines", "pdf_stats", "pdf_paras", "pdf_blocks"]}),
         "epub_render" => epub::render(&req)?,
         "html_sanitize" => {
             // Reading mode for imported HTML: no scripts, handlers, remote resources, forms or frames; the page's own CSS is
@@ -58,6 +58,8 @@ pub fn process(request: &str) -> Result<String, String> {
         }
         "dir_from_html" => dir_from_html(&req)?,
         "ft_extract" => ft::extract(&req)?,
+        op if op.starts_with("sec_") => li_security::process(op, &req).ok_or("bad security request")??,
+        op if op.starts_with("bg_") => li_background::bg_process(op, &req).ok_or("bad background request")??,
         op if op.starts_with("st_") => li_storage::process(op, &req)?.ok_or("bad storage request")?,
         op if op.starts_with("ft_") => li_search::process(op, &req).ok_or("bad search request")??,
         op @ ("pdf_lines" | "pdf_stats" | "pdf_paras" | "pdf_blocks") => li_layout::pdf::process(op, &req).ok_or("bad pdf request")??,

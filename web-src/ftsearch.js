@@ -95,13 +95,18 @@
   // sync(books, getHtml): index new/changed books, forget deleted ones, GC orphaned content. Safe to call often:
   // one worker drains a queue that every call refreshes, so overlapping calls never double-index or drop work.
   var idleP = null, getH = null, totalNow = 0, doneNow = 0;
-  function work() {
+  function work(jc) {
     return new Promise(function (resolve) {
+      var stop = function () { busy = false; VOC = null; emit({ state: 'ready', total: totalNow, done: doneNow }); resolve(); };
       var step = function () {
+        if (jc && jc.isCancelled()) return stop();      // cancelled by the job manager: what is indexed stays, the rest is picked up by the next sync
         var b = queue.shift();
         if (!b) { busy = false; VOC = null; emit({ state: 'ready', total: totalNow, done: totalNow }); return resolve(); }
         emit({ state: 'indexing', total: totalNow, done: doneNow, title: b.title });
-        indexOne(b, getH).catch(function (e) { try { console.warn('li-ft index failed', b.id, e && e.message); } catch (x) {} }).then(function () { doneNow++; VOC = null; setTimeout(step, 30); });
+        indexOne(b, getH).catch(function (e) { try { console.warn('li-ft index failed', b.id, e && e.message); } catch (x) {} }).then(function () {
+          doneNow++; VOC = null; if (jc) jc.progress(doneNow, totalNow, 'index');
+          (jc ? jc.tick() : Promise.resolve()).then(function () { setTimeout(step, 30); }, stop);
+        });
       };
       step();
     });
@@ -118,7 +123,7 @@
       return del.then(function () {
         queue = todo;
         if (!todo.length && !busy) { emit({ state: 'ready', total: totalNow, done: totalNow }); return { total: totalNow, todo: 0 }; }
-        if (!busy) { busy = true; idleP = work(); }
+        if (!busy) { busy = true; idleP = window.LiJobs ? window.LiJobs.run({ kind: 'index', key: 'ft', priority: 'idle', heavy: true }, function (jc) { return work(jc); }).catch(function () { busy = false; }) : work(); }
         return idleP.then(function () { return { total: totalNow, todo: 0 }; });
       });
     });

@@ -18,6 +18,7 @@ li-ocr = { path = "crates/li-ocr" }
 li-search = { path = "crates/li-search" }
 li-storage = { path = "crates/li-storage" }
 li-background = { path = "crates/li-background" }
+li-security = { path = "crates/li-security" }
 
 [profile.release]
 lto = "thin"

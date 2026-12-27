@@ -15,6 +15,14 @@ No GPL, AGPL or LGPL component. `rust/Cargo.lock` pins every crate version.
 | Rust crate `unicode-normalization` 0.1 (+ transitive `tinyvec`, `tinyvec_macros`) for NFD folding of Latin text in `li-search` | MIT OR Apache-2.0 (tinyvec: Zlib OR Apache-2.0 OR MIT) | libraries |
 Phase 5 adds no dependency: hashing uses WebCrypto (renderer) and Node `crypto` (Windows main process); `li-storage` only decides.
 
+## Added in Phase 6 and 7
+| Component | Licence | Shipped in |
+| --- | --- | --- |
+| Rust `ed25519-dalek` 2 (+ `curve25519-dalek`, `curve25519-dalek-derive`, `ed25519`, `signature`, `subtle`, `zeroize`) for verifying signed security-rule updates in `li-security` | BSD-3-Clause (ed25519-dalek, curve25519-dalek, subtle); MIT OR Apache-2.0 (the rest) | libraries |
+| Rust `sha2` 0.10 (+ `digest`, `block-buffer`, `crypto-common`, `generic-array`, `typenum`, `cpufeatures`, `cfg-if`) for file fingerprints | MIT OR Apache-2.0 | libraries |
+| Rust `base64` 0.22 for the rules envelope | MIT OR Apache-2.0 | libraries |
+Phase 6 (`li-background` scheduler) adds only `serde_json`, already in the workspace. `node scripts/sbom.js` regenerates `docs/v4/sbom.json` and fails on any GPL/AGPL/LGPL/MPL/unknown licence.
+
 ## Already in the project
 Capacitor, JSZip (used under MIT), foliate-js, onnxruntime-web/-node, pngjs, Electron, electron-builder: MIT. pdf.js, Waraqa code and models, PaddleOCR, `@huggingface/transformers`, tesseract.js: Apache-2.0. yaml: ISC. Fonts: OFL. **`@browsermt/bergamot-translator` is MPL-2.0** (file-level copyleft, used unmodified). See `THIRD_PARTY.md`.
 

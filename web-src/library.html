@@ -215,6 +215,7 @@ header.top #langBtn{display:none!important}
 <script src="i18n.js"></script>
 <script src="i18n-x.js"></script>
 <script src="ftsearch.js"></script>
+<script>try{window.LiSec&&LiSec.start()}catch(e){}try{window.LiJobs&&LiJobs.restore()}catch(e){}</script>
 <script src="quotestudio.js"></script>
 <script src="brand.js"></script>
 <script src="covergen.js"></script>
@@ -633,6 +634,7 @@ function untranslated(){var out=[],w=document.createTreeWalker(document.body,Nod
   [].forEach.call(document.querySelectorAll('[title],[placeholder],[aria-label],[alt]'),function(e){if(e.closest('[data-noloc]'))return;ATTRS.forEach(function(a){var v=e.getAttribute(a);if(v&&/[\u0600-\u06FF]/.test(v))out.push('@'+a+':'+v)})});return out}
 // ---------- reader ----------
 function openBook(id,go){
+  try{window.LiJobs&&LiJobs.signal({readerActive:true})}catch(x){}
   var b=S.books.filter(function(x){return x.id===id})[0];if(!b)return;
   bgq=bgq.filter(function(j){return j.id!==id});if(bgCur&&bgCur.id===id)bgStop(false);delete trSt[id];cur=b;pending=go||null;lastAct=Date.now();secAcc=0;b.lastRead=Date.now();window.api.update(id,{lastRead:b.lastRead}).then(keep);
   var R=$('#reader'),f=$('#frame'),p=$('#pframe');R.classList.remove('bar');closePanel();$('#find').classList.remove('on');$('#pop').classList.remove('on');
@@ -814,7 +816,7 @@ window.addEventListener('message',function(e){
   });
 });
 document.addEventListener('visibilitychange',function(){if(!document.hidden)bgPill()});
-function closeBook(){var b=cur;if(parkable(b)){parkNow(b)}else if(spkOn||plOn){['frame','pframe'].forEach(function(n){var f=$('#'+n);try{f&&f.contentWindow.postMessage({liCmd:'spkstop'},'*')}catch(x){}});try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(x){}spkOn=false;plOn=false;setTimeout(function(){kaUpdate(true)},300)}if(b){var ts=trSt[b.id];if(ts&&ts.tgt&&ts.total&&ts.done<ts.total)bgAdd(b.id,ts.tgt);delete trSt[b.id]}$('#reader').classList.remove('on');$('#frame').removeAttribute('srcdoc');$('#frame').src='about:blank';$('#pframe').src='about:blank';if(b)window.api.update(b.id,{lastRead:Date.now()});cur=null;setTimeout(function(){window.api.state().then(function(s){S=s;render()})},350)}
+function closeBook(){var b=cur;try{window.LiJobs&&LiJobs.signal({readerActive:false})}catch(x){}if(parkable(b)){parkNow(b)}else if(spkOn||plOn){['frame','pframe'].forEach(function(n){var f=$('#'+n);try{f&&f.contentWindow.postMessage({liCmd:'spkstop'},'*')}catch(x){}});try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(x){}spkOn=false;plOn=false;setTimeout(function(){kaUpdate(true)},300)}if(b){var ts=trSt[b.id];if(ts&&ts.tgt&&ts.total&&ts.done<ts.total)bgAdd(b.id,ts.tgt);delete trSt[b.id]}$('#reader').classList.remove('on');$('#frame').removeAttribute('srcdoc');$('#frame').src='about:blank';$('#pframe').src='about:blank';if(b)window.api.update(b.id,{lastRead:Date.now()});cur=null;setTimeout(function(){window.api.state().then(function(s){S=s;render()})},350)}
 function sync(){if(!cur)return;window.api.state().then(function(s){S=s;cur=S.books.filter(function(x){return x.id===cur.id})[0]||cur;if($('#panel').classList.contains('on'))panelList()})}
 function setFin(b,f){window.api.update(b.id,{finished:f,progress:f?100:(b.format==='pdf'?0:b.progress),finishedAt:f?Date.now():0}).then(setState)}
 window.addEventListener('message',function(e){
@@ -995,7 +997,7 @@ window.liAudioDlg=function(){var q=Q(),A=audios(),L=t();
     else if(d.qu&&+d.qu>0){var i=+d.qu,x=q2[i];q2[i]=q2[i-1];q2[i-1]=x;setQ(q2)}else if(d.qd&&+d.qd<q2.length-1){var j=+d.qd,y=q2[j];q2[j]=q2[j+1];q2[j+1]=y;setQ(q2)}else if(d.qr!==undefined){q2.splice(+d.qr,1);setQ(q2)}
     window.liAudioDlg();window.__aqNav()}};
 })();
-function moreMenu(){window.__menuAnchor=$('#moreBtn');menu(0,0,[{t:'نسخة احتياطية للمكتبة…',f:function(){window.api.backup()}},{t:'استعادة نسخة احتياطية…',f:function(){window.api.restore().then(setState)}},'-',{t:'تصدير كل الملاحظات (Markdown)',f:function(){window.api.exportAllNotes()}},{t:'أهداف القراءة…',f:goalDlg},{t:'إظهار الكتب المخفية',ck:!!S.settings.showHidden,f:function(){window.api.settings({showHidden:!S.settings.showHidden}).then(setState)}},'-',{t:'اختصارات لوحة المفاتيح (F1)',f:kbDlg},{t:'عن Living Ideas',f:aboutDlg}]);}
+function moreMenu(){window.__menuAnchor=$('#moreBtn');menu(0,0,[{t:'الحماية والمهام…',f:function(){window.LiSec&&LiSec.openDashboard()}},{t:'نسخة احتياطية للمكتبة…',f:function(){window.api.backup()}},{t:'استعادة نسخة احتياطية…',f:function(){window.api.restore().then(setState)}},'-',{t:'تصدير كل الملاحظات (Markdown)',f:function(){window.api.exportAllNotes()}},{t:'أهداف القراءة…',f:goalDlg},{t:'إظهار الكتب المخفية',ck:!!S.settings.showHidden,f:function(){window.api.settings({showHidden:!S.settings.showHidden}).then(setState)}},'-',{t:'اختصارات لوحة المفاتيح (F1)',f:kbDlg},{t:'عن Living Ideas',f:aboutDlg}]);}
 // ---------- v3: identity, Today's Thought, dock, settings, splash ----------
 var XD=window.__I18X||{};
 function xl(e){if(LANG==='ar'||LANG==='en')return e;var d=XD[LANG];if(!d)return e;var nums=[],k=e.replace(/\d+/g,function(m){nums.push(m);return '#'}),o=d[k],i=0;if(o==null)return e;return o.replace(/#/g,function(){return nums[i++]!=null?nums[i-1]:'#'})}

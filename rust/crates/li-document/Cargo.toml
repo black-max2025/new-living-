@@ -10,6 +10,8 @@ serde.workspace = true
 li-layout.workspace = true
 li-search.workspace = true
 li-storage.workspace = true
+li-background.workspace = true
+li-security.workspace = true
 html5ever = "0.40"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 percent-encoding = "2"

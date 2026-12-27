@@ -6,6 +6,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
+pub mod sched;
+pub use sched::process as bg_process;
+
 pub const MODULE: &str = "background";
 /// Upper bounds so a caller cannot park a thread for ever.
 pub const MAX_STEPS: u32 = 1000;
