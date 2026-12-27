@@ -36,7 +36,7 @@ if (fs.readFileSync(path.join(src, 'pp-core.mjs'), 'utf8') !== fs.readFileSync(p
 fs.copyFileSync(path.join(root, 'platform', 'platform-android.js'), path.join(out, 'platform-android.js'));
 let html = fs.readFileSync(path.join(src, 'library.html'), 'utf8');
 if (desktop) ['platform-desktop.js', 'platform-desktop-pre.js'].forEach(f => fs.copyFileSync(path.join(root, 'platform', f), path.join(out, f)));
-const tag = '<script src="li-core.js"></script>\n<script src="li-jobs.js"></script>\n<script src="li-sec.js"></script>\n<script src="lib/jszip.min.js"></script>\n<script src="formats.js"></script>\n<script src="pdfgeo.js"></script>\n<script src="ar-fix.js"></script>\n<script src="tts-prep.js"></script>\n<script src="convert.js"></script>\n' + (desktop ? '' : '<script src="pp-web.js"></script>\n') + (desktop ? '<script src="platform-desktop-pre.js"></script>\n' : '') + '<script src="platform-android.js"></script>\n' + (desktop ? '<script src="platform-desktop.js"></script>\n' : '');
+const tag = '<script src="li-native.js"></script>\n<script src="li-core.js"></script>\n<script src="li-jobs.js"></script>\n<script src="li-sec.js"></script>\n<script src="lib/jszip.min.js"></script>\n<script src="formats.js"></script>\n<script src="pdfgeo.js"></script>\n<script src="ar-fix.js"></script>\n<script src="tts-prep.js"></script>\n<script src="convert.js"></script>\n' + (desktop ? '' : '<script src="pp-web.js"></script>\n') + (desktop ? '<script src="platform-desktop-pre.js"></script>\n' : '') + '<script src="platform-android.js"></script>\n' + (desktop ? '<script src="platform-desktop.js"></script>\n' : '');
 if (!html.includes('<script src="i18n.js"></script>')) { console.error('library.html layout changed: cannot inject platform scripts'); process.exit(1); }
 html = html.replace('<script src="i18n.js"></script>', tag + '<script src="i18n.js"></script>');
 fs.writeFileSync(path.join(out, 'index.html'), html);
@@ -45,7 +45,7 @@ fs.rmSync(path.join(out, 'library.html'));
 // Phase 7: build-time integrity manifest of the files on the trust boundary + (empty) security config. Rule updates stay OFF until the owner pins a public key and sets a URL.
 {
   const crypto = require('crypto'), files = {};
-  ['index.html', 'li-core.js', 'li-jobs.js', 'li-sec.js', 'platform-android.js', 'reader.js', 'dock.js', 'tts-prep.js', 'ftsearch.js', 'formats.js', 'convert.js'].forEach(f => { const q = path.join(out, f); if (fs.existsSync(q)) { const buf = fs.readFileSync(q); files[f] = { size: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') }; } });
+  ['index.html', 'li-native.js', 'li-core.js', 'li-jobs.js', 'li-sec.js', 'platform-android.js', 'reader.js', 'dock.js', 'tts-prep.js', 'ftsearch.js', 'formats.js', 'convert.js'].forEach(f => { const q = path.join(out, f); if (fs.existsSync(q)) { const buf = fs.readFileSync(q); files[f] = { size: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') }; } });
   fs.writeFileSync(path.join(out, 'app-integrity.json'), JSON.stringify({ v: 1, files }));
   if (!fs.existsSync(path.join(out, 'security-config.json'))) fs.writeFileSync(path.join(out, 'security-config.json'), JSON.stringify({ rulesUrl: '', minRulesVersion: 1 }));
   if (!fs.existsSync(path.join(out, 'security-keys.json'))) fs.writeFileSync(path.join(out, 'security-keys.json'), JSON.stringify({ keys: [] }));

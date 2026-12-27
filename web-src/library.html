@@ -639,9 +639,12 @@ function openBook(id,go){
   bgq=bgq.filter(function(j){return j.id!==id});if(bgCur&&bgCur.id===id)bgStop(false);delete trSt[id];cur=b;pending=go||null;lastAct=Date.now();secAcc=0;b.lastRead=Date.now();window.api.update(id,{lastRead:b.lastRead}).then(keep);
   var R=$('#reader'),f=$('#frame'),p=$('#pframe');R.classList.remove('bar');closePanel();$('#find').classList.remove('on');$('#pop').classList.remove('on');
   fixBar=b.format==='audio'||!S.settings.autoHideBar;endShown=(b.progress>=98);$('#endcard').classList.remove('on');R.classList.toggle('fix',fixBar);rbar();
-  if(park&&park.id===id){unpark()}else{p.style.display='none';p.src='about:blank';f.style.display='block';f.removeAttribute('srcdoc');f.src='about:blank';Promise.resolve(window.api.frameSrc(b)).then(function(x){if(!cur||cur.id!==id)return;if(x.srcdoc!=null)f.srcdoc=x.srcdoc;else f.src=x.src})}
+  if(park&&park.id===id){unpark()}else{p.style.display='none';p.src='about:blank';f.style.display='block';f.removeAttribute('srcdoc');f.src='about:blank';Promise.resolve(window.api.frameSrc(b)).then(function(x){if(!cur||cur.id!==id)return;setSandbox(f,x.iso);if(x.srcdoc!=null)f.srcdoc=x.srcdoc;else f.src=x.src})}
   R.classList.add('on');if(!fixBar){R.classList.add('bar');setTimeout(function(){if(!hoverBar)R.classList.remove('bar')},2600)}
 }
+/* Imported HTML/EPUB on Android runs in an opaque origin (no allow-same-origin): it cannot reach the app's objects, storage or native bridge. App-made templates (PDF, audio) and the other platforms keep the same-origin frame. */
+var SB_TRUSTED='allow-scripts allow-same-origin allow-modals allow-downloads allow-popups allow-forms',SB_ISO='allow-scripts allow-modals allow-downloads allow-popups allow-forms';
+function setSandbox(f,iso){try{var v=iso?SB_ISO:SB_TRUSTED;if(f.getAttribute('sandbox')!==v)f.setAttribute('sandbox',v)}catch(e){}}
 var hoverBar=false,endShown=false;
 function rbar(){var b=cur,h=b&&(b.format==='html'||b.format==='epub'),hp=h||(b&&b.format==='pdf');
   var I=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'};
@@ -773,7 +776,7 @@ function bgRun(){
   try{localStorage.setItem('li:'+j.id+':li-tr-target:'+j.id,j.tgt)}catch(e){}
   var f=document.createElement('iframe');f.id='bgframe';f.name='li-bg';f.setAttribute('sandbox','allow-scripts allow-same-origin');f.setAttribute('aria-hidden','true');
   f.style.cssText='position:fixed;left:-9999px;top:0;width:760px;height:900px;border:0;opacity:0;pointer-events:none';document.body.appendChild(f);
-  Promise.resolve(window.api.frameSrc(b)).then(function(x){if(!bgCur||bgCur.id!==j.id)return;if(x.srcdoc!=null)f.srcdoc=x.srcdoc;else f.src=x.src});
+  Promise.resolve(window.api.frameSrc(b)).then(function(x){if(!bgCur||bgCur.id!==j.id)return;setSandbox(f,x.iso);if(x.srcdoc!=null)f.srcdoc=x.srcdoc;else f.src=x.src});
   clearInterval(bgWatch);bgWatch=setInterval(function(){if(bgCur&&Date.now()-bgCur.last>600000)bgDone(false)},15000);
   bgPill();kaUpdate(true);
 }

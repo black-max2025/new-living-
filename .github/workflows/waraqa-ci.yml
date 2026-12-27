@@ -83,6 +83,7 @@ jobs:
           node scripts/test-jobs.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-security.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-p8-legacy.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-native-isolation.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/sbom.js
   android:
     needs: verify

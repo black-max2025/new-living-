@@ -84,6 +84,12 @@ object LiSecurityBroker {
     }
 
     /** Creates window.LiSecBridge for the app's own origin only. Returns false when the WebView cannot do it (no wider fallback is created). */
+    /** Native-originated event (untagged = native caller): logged by the engine, never able to stop a component (unknown types are log-only). */
+    fun nativeEvent(type: String, detail: String) {
+        if (!ready) return
+        io.execute { try { op("sec_event", JSONObject().put("type", type).put("component", "native-bridge").put("detail", detail)); queueSave() } catch (_: Throwable) {} }
+    }
+
     fun install(web: WebView, origin: String): Boolean {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return false
         return try {

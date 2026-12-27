@@ -5,7 +5,6 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import android.view.ActionMode;
-import android.webkit.JavascriptInterface;
 import android.content.Context;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
@@ -338,45 +337,17 @@ public class MainActivity extends BridgeActivity {
     Speaker.I.attach(sinkRef);
   }
 
-  private void installBridge(String from) {
-    if (bridgeDone) return;
-    if (getBridge() == null || getBridge().getWebView() == null) { android.util.Log.w("LiBridge", "no bridge/webview in " + from); return; }
-    bridgeDone = true;
-    android.util.Log.i("LiBridge", "registering LiNative from " + from);
-    web = getBridge().getWebView();
-    try { // trusted security channel: own origin + main frame only; no broader fallback when the WebView cannot do it
-      com.livingideas.library.core.LiSecurityBroker.INSTANCE.init(this);
-      boolean secOk = com.livingideas.library.core.LiSecurityBroker.INSTANCE.install(web, getBridge().getScheme() + "://" + getBridge().getHost());
-      android.util.Log.i("LiBridge", "LiSecBridge " + (secOk ? "installed" : "not available on this WebView"));
-    } catch (Throwable t) { android.util.Log.w("LiBridge", "security channel failed: " + t); }
-    // Keep the layout stable: the system font scale must not blow text out of fixed boxes.
-    try { web.getSettings().setTextZoom(100); } catch (Exception ignored) {}
-    // The page's rendering process must keep a high priority while the app is in the background, otherwise Android removes it
-    // after a few minutes and the app restarts when opened again.
-    try { if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); } catch (Exception ignored) {}
-    try {
-      if (Build.VERSION.SDK_INT >= 26 && !rendererGuard) {
-        rendererGuard = true;
-        getBridge().setWebViewClient(new com.getcapacitor.BridgeWebViewClient(getBridge()) {
-          @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
-            final WebView w = v; runOnUiThread(new Runnable() { public void run() { try { w.reload(); } catch (Exception ignored) {} } });
-            return true;
-          }
-        });
-      }
-    } catch (Exception ignored) {}
-    try { if (android.os.Build.VERSION.SDK_INT >= 29 && android.os.Build.VERSION.SDK_INT < 33) web.getSettings().setForceDark(android.webkit.WebSettings.FORCE_DARK_OFF); } catch (Throwable ignored) {}
-    web.addJavascriptInterface(new Object() {
-      @JavascriptInterface public void blockMenu(boolean on) { blockMenu = on; }
+  private final class NativeApi {
+      public void blockMenu(boolean on) { blockMenu = on; }
       // Bars follow the selected Living Ideas theme (never the phone's Light/Dark mode); they do not change the app palette.
-      @JavascriptInterface public void bars(final String st, final String nv, final boolean darkIcons) { runOnUiThread(new Runnable() { public void run() { try {
+      public void bars(final String st, final String nv, final boolean darkIcons) { runOnUiThread(new Runnable() { public void run() { try {
         android.view.Window w = getWindow(); w.setStatusBarColor(android.graphics.Color.parseColor(st)); w.setNavigationBarColor(android.graphics.Color.parseColor(nv));
         if (android.os.Build.VERSION.SDK_INT >= 23) { android.view.View d = w.getDecorView(); int f = d.getSystemUiVisibility(); f = darkIcons ? (f | android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR); if (android.os.Build.VERSION.SDK_INT >= 26) f = darkIcons ? (f | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR); d.setSystemUiVisibility(f); }
       } catch (Exception ignored) {} } }); }
-      @JavascriptInterface public void init() { runOnUiThread(new Runnable() { public void run() { Speaker.I.init(getApplicationContext()); } }); }
-      @JavascriptInterface public String voices() { return Speaker.I.voices(); }
+      public void init() { runOnUiThread(new Runnable() { public void run() { Speaker.I.init(getApplicationContext()); } }); }
+      public String voices() { return Speaker.I.voices(); }
       // one sentence (older pages)
-      @JavascriptInterface public void speak(final String id, final String text, final String lang, final String voice, final double rate, final double pitch) {
+      public void speak(final String id, final String text, final String lang, final String voice, final double rate, final double pitch) {
         try {
           JSONArray a = new JSONArray(); JSONObject o = new JSONObject();
           o.put("id", id); o.put("t", text); o.put("l", lang); o.put("v", voice); o.put("r", rate); o.put("p", pitch);
@@ -385,11 +356,11 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {}
       }
       // many sentences at once: [{id,t,l,v,r,p,g,b}]; flush=true replaces whatever is queued
-      @JavascriptInterface public void speakBatch(final String json, final boolean flush) {
+      public void speakBatch(final String json, final boolean flush) {
         runOnUiThread(new Runnable() { public void run() { Speaker.I.init(getApplicationContext()); Speaker.I.submit(json, flush); } });
       }
       // pause | resume | toggle | next | volup | voldown | stop
-      @JavascriptInterface public void ttsCmd(final String c) {
+      public void ttsCmd(final String c) {
         runOnUiThread(new Runnable() { public void run() {
           Speaker s = Speaker.I;
           if ("pause".equals(c)) s.pause(); else if ("resume".equals(c)) s.resume(); else if ("toggle".equals(c)) s.toggle();
@@ -397,25 +368,25 @@ public class MainActivity extends BridgeActivity {
           else if ("stop".equals(c)) s.stop(false);
         } });
       }
-      @JavascriptInterface public void ttsMeta(final String title, final String sub) { runOnUiThread(new Runnable() { public void run() { Speaker.I.meta(title, sub); } }); }
-      @JavascriptInterface public boolean ttsActive() { return Speaker.I.isActive(); }
-      @JavascriptInterface public void translate(final String id, final String text, final String src, final String tgt) {
+      public void ttsMeta(final String title, final String sub) { runOnUiThread(new Runnable() { public void run() { Speaker.I.meta(title, sub); } }); }
+      public boolean ttsActive() { return Speaker.I.isActive(); }
+      public void translate(final String id, final String text, final String src, final String tgt) {
         runOnUiThread(new Runnable() { public void run() { doTranslate(id, text, src, tgt); } });
       }
       // Cancels requests that are still waiting (a page that was left, a book whose translation was stopped); one already inside ML Kit finishes silently.
-      @JavascriptInterface public void cancelPending(final String idsJson) {
+      public void cancelPending(final String idsJson) {
         runOnUiThread(new Runnable() { public void run() {
           try { String[] ids; if (idsJson.trim().startsWith("[")) { JSONArray a = new JSONArray(idsJson); ids = new String[a.length()]; for (int i = 0; i < ids.length; i++) ids[i] = a.getString(i); } else ids = idsJson.split(","); int n = 0; for (String idk : ids) { Job j = byId.get(idk.trim()); if (j == null) continue; if (!j.started) { j.dead = true; byId.remove(j.id); n++; } else j.muted = true; }
             if (n > 0) { synchronized (stLock) { stCancel += n; } } } catch (Exception ignored) {}
         } });
       }
-      @JavascriptInterface public String trStats() { return trStatsJson(); }
-      @JavascriptInterface public void trStatsReset() { runOnUiThread(new Runnable() { public void run() { MainActivity.this.trStatsReset(); } }); }
-      @JavascriptInterface public void setConc(final int n) { maxConc = Math.max(1, Math.min(4, n)); runOnUiThread(new Runnable() { public void run() { tPump(); } }); }
+      public String trStats() { return trStatsJson(); }
+      public void trStatsReset() { runOnUiThread(new Runnable() { public void run() { MainActivity.this.trStatsReset(); } }); }
+      public void setConc(final int n) { maxConc = Math.max(1, Math.min(4, n)); runOnUiThread(new Runnable() { public void run() { tPump(); } }); }
       // Keeps the app alive (with a live progress notification) while a translation runs in the background.
-      @JavascriptInterface public void sleepTimer(final int minutes) { runOnUiThread(new Runnable() { public void run() { Speaker.I.sleepTimer(minutes); } }); }
-      @JavascriptInterface public int sleepLeft() { return Speaker.I.sleepLeft(); }
-      @JavascriptInterface public void packs() {
+      public void sleepTimer(final int minutes) { runOnUiThread(new Runnable() { public void run() { Speaker.I.sleepTimer(minutes); } }); }
+      public int sleepLeft() { return Speaker.I.sleepLeft(); }
+      public void packs() {
         RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel.class)
           .addOnSuccessListener(new com.google.android.gms.tasks.OnSuccessListener<Set<TranslateRemoteModel>>() { public void onSuccess(Set<TranslateRemoteModel> set) {
             JSONArray a = new JSONArray(); for (TranslateRemoteModel m : set) a.put(m.getLanguage());
@@ -423,13 +394,13 @@ public class MainActivity extends BridgeActivity {
           } })
           .addOnFailureListener(new com.google.android.gms.tasks.OnFailureListener() { public void onFailure(Exception e) { js("window.__liPacks&&window.__liPacks(null)"); } });
       }
-      @JavascriptInterface public void packGet(final String lang) {
+      public void packGet(final String lang) {
         TranslateRemoteModel m = new TranslateRemoteModel.Builder(lang).build();
         RemoteModelManager.getInstance().download(m, new DownloadConditions.Builder().build())
           .addOnSuccessListener(new com.google.android.gms.tasks.OnSuccessListener<Void>() { public void onSuccess(Void v) { js("window.__liPackEv&&window.__liPackEv(" + JSONObject.quote(lang) + ",'ok','')"); } })
           .addOnFailureListener(new com.google.android.gms.tasks.OnFailureListener() { public void onFailure(Exception e) { js("window.__liPackEv&&window.__liPackEv(" + JSONObject.quote(lang) + ",'err'," + JSONObject.quote(why(e)) + ")"); } });
       }
-      @JavascriptInterface public void packDel(final String lang) {
+      public void packDel(final String lang) {
         runOnUiThread(new Runnable() { public void run() {
           if (inflight.get() > 0) { js("window.__liPackEv&&window.__liPackEv(" + JSONObject.quote(lang) + ",'err'," + JSONObject.quote("translation in progress, try again after it finishes") + ")"); return; }
           // close the translators that use this pack BEFORE deleting it, and clear their state
@@ -442,7 +413,7 @@ public class MainActivity extends BridgeActivity {
             .addOnFailureListener(new com.google.android.gms.tasks.OnFailureListener() { public void onFailure(Exception e) { js("window.__liPackEv&&window.__liPackEv(" + JSONObject.quote(lang) + ",'err'," + JSONObject.quote(why(e)) + ")"); } });
         } });
       }
-      @JavascriptInterface public void audioSession(final String title, final boolean playing, final int pos, final int dur) {
+      public void audioSession(final String title, final boolean playing, final int pos, final int dur) {
         runOnUiThread(new Runnable() { public void run() {
           try {
             AudioSessionService.title = title == null ? "" : title; AudioSessionService.playing = playing; AudioSessionService.pos = pos; AudioSessionService.dur = dur;
@@ -455,7 +426,7 @@ public class MainActivity extends BridgeActivity {
           } catch (Exception e) { android.util.Log.e("LiAudio", "audioSession FAILED: " + e); }
         } });
       }
-      @JavascriptInterface public void keepAlive(boolean on, String title, String text, int pct) {
+      public void keepAlive(boolean on, String title, String text, int pct) {
         try {
           android.content.Intent it = new android.content.Intent(MainActivity.this, KeepAliveService.class);
           if (!on) { stopService(it); return; }
@@ -463,7 +434,7 @@ public class MainActivity extends BridgeActivity {
           if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(it); else startService(it);
         } catch (Exception ignored) {}
       }
-      @JavascriptInterface public void screenshot() {
+      public void screenshot() {
         runOnUiThread(new Runnable() { public void run() {
           try {
             final android.view.View v = getWindow().getDecorView();
@@ -474,10 +445,10 @@ public class MainActivity extends BridgeActivity {
           } catch (Exception e) { jsShot(false); }
         } });
       }
-      @JavascriptInterface public boolean kaStopped() { boolean v = KeepAliveService.stopRequested; KeepAliveService.stopRequested = false; return v; }
-      @JavascriptInterface public boolean online() { return MainActivity.this.online(); }
-      @JavascriptInterface public void setOnline(boolean v) { try { getSharedPreferences("li", Context.MODE_PRIVATE).edit().putBoolean("online", v).apply(); } catch (Exception ignored) {} }
-      @JavascriptInterface public void printHtml(final String html, final String name) {
+      public boolean kaStopped() { boolean v = KeepAliveService.stopRequested; KeepAliveService.stopRequested = false; return v; }
+      public boolean online() { return MainActivity.this.online(); }
+      public void setOnline(boolean v) { try { getSharedPreferences("li", Context.MODE_PRIVATE).edit().putBoolean("online", v).apply(); } catch (Exception ignored) {} }
+      public void printHtml(final String html, final String name) {
         runOnUiThread(new Runnable() { public void run() {
           try {
             final WebView w = new WebView(MainActivity.this);
@@ -506,17 +477,100 @@ public class MainActivity extends BridgeActivity {
           } catch (Exception ignored) {}
         } });
       }
-      @JavascriptInterface public void stop() { runOnUiThread(new Runnable() { public void run() { Speaker.I.stop(true); } }); }
+      public void stop() { runOnUiThread(new Runnable() { public void run() { Speaker.I.stop(true); } }); }
       // audio export (see liNativeSink / liNativeSynth in platform-android.js)
-      @JavascriptInterface public void expOpen(final String name, final String mime) { runOnUiThread(new Runnable() { public void run() {
+      public void expOpen(final String name, final String mime) { runOnUiThread(new Runnable() { public void run() {
         try { android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT); i.addCategory(android.content.Intent.CATEGORY_OPENABLE); i.setType(mime); i.putExtra(android.content.Intent.EXTRA_TITLE, name); startActivityForResult(i, RQ_EXPORT); }
         catch (Exception e) { jsCall("window.__liExpOpened&&window.__liExpOpened(null)"); }
       } }); }
-      @JavascriptInterface public boolean expWrite(String b64) { return expPut(b64, -1); }
-      @JavascriptInterface public boolean expPatch(double pos, String b64) { return expPut(b64, (long) pos); }
-      @JavascriptInterface public void expClose(boolean ok) { expCloseNow(ok); }
-      @JavascriptInterface public boolean synthWav(String id, String text, String voice, double rate, String lang) { expSynth(id, text, voice, rate, lang); return true; }
-    }, "LiNative");
+      public boolean expWrite(String b64) { return expPut(b64, -1); }
+      public boolean expPatch(double pos, String b64) { return expPut(b64, (long) pos); }
+      public void expClose(boolean ok) { expCloseNow(ok); }
+      public boolean synthWav(String id, String text, String voice, double rate, String lang) { expSynth(id, text, voice, rate, lang); return true; }
+  }
+  private final NativeApi api = new NativeApi();
+
+  // Called by LiNativeGate after it has checked sender, session, method and arguments. Same functions, same behaviour as before: only the way in changed.
+  private Object dispatchNative(String m, org.json.JSONArray a) throws Exception {
+    switch (m) {
+        case "blockMenu": api.blockMenu(a.getBoolean(0)); return null;
+        case "bars": api.bars(a.getString(0), a.getString(1), a.getBoolean(2)); return null;
+        case "init": api.init(); return null;
+        case "voices": return api.voices();
+        case "speak": api.speak(a.getString(0), a.getString(1), a.getString(2), a.getString(3), a.getDouble(4), a.getDouble(5)); return null;
+        case "speakBatch": api.speakBatch(a.getString(0), a.getBoolean(1)); return null;
+        case "ttsCmd": api.ttsCmd(a.getString(0)); return null;
+        case "ttsMeta": api.ttsMeta(a.getString(0), a.getString(1)); return null;
+        case "ttsActive": return api.ttsActive();
+        case "translate": api.translate(a.getString(0), a.getString(1), a.getString(2), a.getString(3)); return null;
+        case "cancelPending": api.cancelPending(a.getString(0)); return null;
+        case "trStats": return api.trStats();
+        case "trStatsReset": api.trStatsReset(); return null;
+        case "setConc": api.setConc(a.getInt(0)); return null;
+        case "sleepTimer": api.sleepTimer(a.getInt(0)); return null;
+        case "sleepLeft": return api.sleepLeft();
+        case "packs": api.packs(); return null;
+        case "packGet": api.packGet(a.getString(0)); return null;
+        case "packDel": api.packDel(a.getString(0)); return null;
+        case "audioSession": api.audioSession(a.getString(0), a.getBoolean(1), a.getInt(2), a.getInt(3)); return null;
+        case "keepAlive": api.keepAlive(a.getBoolean(0), a.getString(1), a.getString(2), a.getInt(3)); return null;
+        case "screenshot": api.screenshot(); return null;
+        case "kaStopped": return api.kaStopped();
+        case "online": return api.online();
+        case "setOnline": api.setOnline(a.getBoolean(0)); return null;
+        case "printHtml": api.printHtml(a.getString(0), a.getString(1)); return null;
+        case "stop": api.stop(); return null;
+        case "expOpen": api.expOpen(a.getString(0), a.getString(1)); return null;
+        case "expWrite": return api.expWrite(a.getString(0));
+        case "expPatch": return api.expPatch(a.getDouble(0), a.getString(1));
+        case "expClose": api.expClose(a.getBoolean(0)); return null;
+        case "synthWav": return api.synthWav(a.getString(0), a.getString(1), a.getString(2), a.getDouble(3), a.getString(4));
+      default: return null;
+    }
+  }
+
+  private void installBridge(String from) {
+    if (bridgeDone) return;
+    if (getBridge() == null || getBridge().getWebView() == null) { android.util.Log.w("LiBridge", "no bridge/webview in " + from); return; }
+    bridgeDone = true;
+    android.util.Log.i("LiBridge", "registering native channels from " + from);
+    web = getBridge().getWebView();
+    try { // trusted security channel: own origin + main frame only; no broader fallback when the WebView cannot do it
+      com.livingideas.library.core.LiSecurityBroker.INSTANCE.init(this);
+      boolean secOk = com.livingideas.library.core.LiSecurityBroker.INSTANCE.install(web, getBridge().getScheme() + "://" + getBridge().getHost());
+      android.util.Log.i("LiBridge", "LiSecBridge " + (secOk ? "installed" : "not available on this WebView"));
+    } catch (Throwable t) { android.util.Log.w("LiBridge", "security channel failed: " + t); }
+    // Keep the layout stable: the system font scale must not blow text out of fixed boxes.
+    try { web.getSettings().setTextZoom(100); } catch (Exception ignored) {}
+    // The page's rendering process must keep a high priority while the app is in the background, otherwise Android removes it
+    // after a few minutes and the app restarts when opened again.
+    try { if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); } catch (Exception ignored) {}
+    try {
+      if (Build.VERSION.SDK_INT >= 26 && !rendererGuard) {
+        rendererGuard = true;
+        getBridge().setWebViewClient(new com.getcapacitor.BridgeWebViewClient(getBridge()) {
+          @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+            final WebView w = v; runOnUiThread(new Runnable() { public void run() { try { w.reload(); } catch (Exception ignored) {} } });
+            return true;
+          }
+        });
+      }
+    } catch (Exception ignored) {}
+    try { if (android.os.Build.VERSION.SDK_INT >= 29 && android.os.Build.VERSION.SDK_INT < 33) web.getSettings().setForceDark(android.webkit.WebSettings.FORCE_DARK_OFF); } catch (Throwable ignored) {}
+    // The privileged functions are reachable ONLY through the validated main-frame channel (LiNativeGate). No addJavascriptInterface: it would be injected into every frame, book content included.
+    // Capacitor's own plugin bridge uses the same kind of listener when the WebView supports it; when it does not, Capacitor falls back to a JavaScript interface that every frame can reach, so it is removed.
+    try {
+      boolean ok = com.livingideas.library.core.LiNativeGate.INSTANCE.install(web, getBridge().getScheme() + "://" + getBridge().getHost(), new com.livingideas.library.core.LiNativeGate.Api() {
+        @Override public Object call(String m, org.json.JSONArray a) {
+          try { return dispatchNative(m, a); } catch (Exception e) { return null; }
+        }
+      });
+      android.util.Log.i("LiBridge", "LiNativeBridge " + (ok ? "installed (main frame only)" : "NOT available on this WebView: native functions disabled"));
+      if (!androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        web.removeJavascriptInterface("androidBridge");
+        android.util.Log.w("LiBridge", "WebMessageListener unsupported: Capacitor's all-frames fallback bridge removed (plugins unavailable, books stay readable)");
+      }
+    } catch (Throwable t) { android.util.Log.w("LiBridge", "native gate failed: " + t); }
   }
 
   @Override

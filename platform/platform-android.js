@@ -1717,7 +1717,91 @@
     h = h.replace(/<meta\b[^>]*http-equiv\s*=\s*["']?\s*refresh[^>]*>/gi, '');   // an automatic redirect would carry the frame out of the policy (and leak a request)
     var m = /^(\uFEFF?\s*<!doctype[^>]*>)/i.exec(h); return m ? m[1] + meta + h.slice(m[1].length) : meta + h;
   }
-  var SHIM = function (id) { return '<base href="about:srcdoc"><script>document.addEventListener("securitypolicyviolation",function(e){try{parent.postMessage({liBook:1,type:"li-csp",dir:e.violatedDirective,blocked:String(e.blockedURI||"").slice(0,60)},"*")}catch(x){}})<\/script><script>try{if(!window.LiNative&&parent.LiNative)window.LiNative=parent.LiNative}catch(e){}<\/script><script>(function(){try{var P="li:' + id + ':",R=window.localStorage;function keys(){var a=[];for(var i=0;i<R.length;i++){var k=R.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}var base={getItem:function(k){return R.getItem(P+k)},setItem:function(k,v){R.setItem(P+k,String(v))},removeItem:function(k){R.removeItem(P+k)},clear:function(){keys().forEach(function(k){R.removeItem(P+k)})},key:function(n){var a=keys();return a[n]===undefined?null:a[n]}};var LSP=new Proxy(base,{get:function(t,k){if(k==="length")return keys().length;if(k in t)return t[k];return R.getItem(P+String(k))},set:function(t,k,v){R.setItem(P+String(k),String(v));return true},deleteProperty:function(t,k){R.removeItem(P+String(k));return true},has:function(t,k){return k in t||R.getItem(P+String(k))!==null},ownKeys:function(){return keys()},getOwnPropertyDescriptor:function(t,k){return R.getItem(P+String(k))!==null?{value:R.getItem(P+String(k)),enumerable:true,configurable:true,writable:true}:undefined}});Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return LSP}});var o=indexedDB.open.bind(indexedDB);indexedDB.open=function(n,v){return v===undefined?o(P+n):o(P+n,v)};var d=indexedDB.deleteDatabase.bind(indexedDB);indexedDB.deleteDatabase=function(n){return d(P+n)}}catch(e){}document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(a&&/^(https?:|mailto:)/i.test(a.href)&&a.origin!==location.origin){e.preventDefault();parent.postMessage({liBook:1,type:"open-url",url:a.href},"*")}},true)})();<\/script>' + '<script>(' + SHIMX.toString() + ')();<\/script><script>(' + TTSX.toString() + ')();<\/script>' + '<script>window.__TRS=' + JSON.stringify(TRS) + ';window.__TRS.UI=' + JSON.stringify(lib.settings.lang || 'ar') + ';window.__TRS.ID=' + JSON.stringify(id) + ';<\/script><script>(' + TRU.toString() + ')();<\/script><script>(' + TRX.toString() + ')();<\/script>'; };
+  // ---------- isolated book frames (Android) ----------
+  // Imported HTML/EPUB runs in a frame WITHOUT allow-same-origin: an opaque origin. It cannot reach window.parent's objects, localStorage, IndexedDB or any native
+  // interface (there is none on the page any more: see li-native.js). Everything the reader scripts still need arrives by message and is checked here, in the trusted page.
+  var CAPS = {}, CAPN = [];   // capability -> { id } : binds a frame's storage requests to ITS book (the page decides the prefix, never the frame)
+  function newCap(id) { var a = new Uint8Array(16), c = ''; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) c += (a[i] < 16 ? '0' : '') + a[i].toString(16); CAPS[c] = { id: id, w: [], t: 0 }; CAPN.push(c); while (CAPN.length > 12) delete CAPS[CAPN.shift()]; return c; }
+  function isoPre(id) {
+    var P = 'li:' + id + ':', ls = {}, tot = 0, g = null;
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(P) === 0) { var v = localStorage.getItem(k); tot += v.length; if (tot < 3e6) ls[k.slice(P.length)] = v; } } g = localStorage.getItem('li-dock'); } catch (e) {}
+    var D = { cap: newCap(id), ls: ls, g: g, nat: window.LiNative && window.__liNatFramesCache ? window.__liNatFramesCache() : null };
+    return '<script>window.__LIISO=' + JSON.stringify(D).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + ';<\/script><script>(' + ISOX.toString() + ')();<\/script><script>(function(){';
+  }
+  // Runs INSIDE the isolated frame, before the book and the reader scripts.
+  function ISOX() {
+    var D = window.__LIISO || {}, cap = D.cap, store = {}, k0;
+    for (k0 in (D.ls || {})) if (Object.prototype.hasOwnProperty.call(D.ls, k0)) store[k0] = D.ls[k0];
+    function post(m) { m.liBook = 1; m.cap = cap; try { parent.postMessage(m, '*'); } catch (e) {} }
+    function has(k) { return Object.prototype.hasOwnProperty.call(store, k); }
+    function keys() { return Object.keys(store); }
+    var base = { getItem: function (k) { k = String(k); return has(k) ? store[k] : null; }, setItem: function (k, v) { k = String(k); v = String(v); store[k] = v; post({ type: 'ls', k: k, v: v }); }, removeItem: function (k) { k = String(k); delete store[k]; post({ type: 'ls', k: k, v: null }); }, clear: function () { store = {}; post({ type: 'ls', clear: 1 }); }, key: function (n) { var a = keys(); return a[n] === undefined ? null : a[n]; } };
+    var LSP = new Proxy(base, { get: function (t, k) { if (k === 'length') return keys().length; if (k in t) return t[k]; return has(String(k)) ? store[String(k)] : undefined; }, set: function (t, k, v) { base.setItem(k, v); return true; }, deleteProperty: function (t, k) { base.removeItem(k); return true; }, has: function (t, k) { return k in t || has(String(k)); }, ownKeys: function () { return keys(); }, getOwnPropertyDescriptor: function (t, k) { return has(String(k)) ? { value: store[String(k)], enumerable: true, configurable: true, writable: true } : undefined; } });
+    try { Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return LSP; } }); } catch (e) {}
+    try { Object.defineProperty(window, 'sessionStorage', { configurable: true, get: function () { return LSP; } }); } catch (e) {}
+    // reader-wide settings (the dock): the only value of the app's own storage a book frame may see or write
+    var gv = D.g; window.__liGS = { getItem: function (k) { return k === 'li-dock' ? gv : null; }, setItem: function (k, v) { if (k === 'li-dock') { gv = String(v); post({ type: 'ls-g', v: gv }); } } };
+    // translation cache (database 'li-tr', store 'c'): kept by the page under this book's own name; nothing else can be opened
+    var rid = 0, waits = {};
+    function rpc(op, data, cb) { var r = ++rid; waits[r] = cb; post({ type: 'idb', op: op, rid: r, data: data }); setTimeout(function () { if (waits[r]) { var f = waits[r]; delete waits[r]; f(null); } }, 20000); }
+    var gets = [], puts = [], sched = false;
+    function flushIdb() {
+      sched = false; var g = gets, p = puts; gets = []; puts = [];
+      if (g.length) rpc('get', { keys: g.map(function (x) { return x.k; }) }, function (res) { g.forEach(function (x) { x.r.result = res && Object.prototype.hasOwnProperty.call(res, x.k) ? res[x.k] : undefined; if (x.r.onsuccess) x.r.onsuccess({ target: x.r }); }); });
+      if (p.length) rpc('put', { pairs: p.map(function (x) { return [x.k, x.v]; }) }, function (ok) { p.forEach(function (x) { if (ok && x.r.onsuccess) x.r.onsuccess({ target: x.r }); else if (!ok && x.r.onerror) x.r.onerror({ target: x.r }); }); var seen = []; p.forEach(function (x) { if (seen.indexOf(x.tx) < 0) { seen.push(x.tx); if (ok && x.tx.oncomplete) x.tx.oncomplete({ target: x.tx }); else if (!ok && x.tx.onerror) x.tx.onerror({ target: x.tx }); } }); });
+    }
+    function queue() { if (!sched) { sched = true; Promise.resolve().then(flushIdb); } }
+    var fakeDb = { transaction: function () { var tx = { oncomplete: null, onerror: null }; tx.objectStore = function () { return { get: function (k) { var r = { result: undefined, onsuccess: null, onerror: null }; gets.push({ k: String(k), r: r }); queue(); return r; }, put: function (v, k) { var r = { result: undefined, onsuccess: null, onerror: null }; puts.push({ k: String(k), v: v, r: r, tx: tx }); queue(); return r; } }; }; return tx; }, close: function () {} };
+    var fakeIdb = { open: function (name) { var r = { result: null, error: null, onsuccess: null, onerror: null, onupgradeneeded: null }; setTimeout(function () { if (name !== 'li-tr') { r.error = new Error('not available here'); if (r.onerror) r.onerror({ target: r }); return; } r.result = fakeDb; if (r.onsuccess) r.onsuccess({ target: r }); }, 0); return r; }, deleteDatabase: function () { var r = { onsuccess: null, onerror: null }; setTimeout(function () { if (r.onsuccess) r.onsuccess({ target: r }); }, 0); return r; } };
+    try { Object.defineProperty(window, 'indexedDB', { configurable: true, get: function () { return fakeIdb; } }); } catch (e) {}
+    // the few native reader functions: requests go to the page, which checks them again; the answers to the synchronous ones are the last values the page sent
+    var nc = D.nat || null;
+    if (nc) {
+      var N = {};
+      ['init', 'speak', 'speakBatch', 'ttsCmd', 'ttsMeta', 'translate', 'cancelPending', 'setConc', 'stop', 'setOnline', 'trStatsReset'].forEach(function (m) { N[m] = function () { try { parent.postMessage({ liBook: 1, type: 'native', m: m, a: [].slice.call(arguments) }, '*'); } catch (e) {} }; });
+      var ask = function () { try { parent.postMessage({ liBook: 1, type: 'native-refresh' }, '*'); } catch (e) {} };
+      N.voices = function () { ask(); return nc.voices || '[]'; }; N.trStats = function () { ask(); return nc.trStats || '{}'; }; N.ttsActive = function () { return !!nc.ttsActive; }; N.online = function () { return !!nc.online; };
+      N.packs = function () {}; N.printHtml = function () {};   // present only so the menus offer their entries: the choice is passed to the page, which does the work
+      window.LiNative = N;
+      window.addEventListener('message', function (e) { if (e.source !== parent) return; var d = e.data; if (!d) return; if (d.liNat === 1 && d.k === 'cache' && d.v) { nc = Object.assign({}, nc, d.v); } });
+    }
+    window.addEventListener('message', function (e) { if (e.source !== parent) return; var d = e.data; if (d && d.liNat === 1 && d.k === 'idb' && waits[d.rid]) { var f = waits[d.rid]; delete waits[d.rid]; f(d.res); } });
+  }
+  // The page side of the frames' storage requests: validated, bound to the book that the capability was issued for, size and rate limited.
+  var IDBS = {};
+  function bookDb(id) { return IDBS[id] || (IDBS[id] = new Promise(function (ok, no) { try { var r = indexedDB.open('li:' + id + ':li-tr', 1); r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('c')) r.result.createObjectStore('c'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { delete IDBS[id]; no(r.error); }; } catch (e) { delete IDBS[id]; no(e); } })); }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || d.liBook !== 1 || (d.type !== 'ls' && d.type !== 'ls-g' && d.type !== 'idb')) return;
+    var c = typeof d.cap === 'string' ? CAPS[d.cap] : null; if (!c) return;
+    var fr = ['frame', 'bgframe'].map(function (n) { return document.getElementById(n); }); if (!fr.some(function (f) { try { return f && f.contentWindow === e.source; } catch (x) { return false; } })) return;
+    var now = Date.now(); c.w = c.w.filter(function (t) { return now - t < 10000; }); if (c.w.length > 600) return; c.w.push(now);
+    var P = 'li:' + c.id + ':';
+    try {
+      if (d.type === 'ls') {
+        if (d.clear) { for (var i = localStorage.length - 1; i >= 0; i--) { var kk = localStorage.key(i); if (kk && kk.indexOf(P) === 0) localStorage.removeItem(kk); } return; }
+        if (typeof d.k !== 'string' || d.k.length > 200 || d.k.length === 0) return;
+        if (d.v === null) localStorage.removeItem(P + d.k); else if (typeof d.v === 'string' && d.v.length <= 1000000) localStorage.setItem(P + d.k, d.v);
+      } else if (d.type === 'ls-g') { if (typeof d.v === 'string' && d.v.length <= 20000) { JSON.parse(d.v); localStorage.setItem('li-dock', d.v); } }
+      else if (d.type === 'idb') {
+        var rid = d.rid, src = e.source, reply = function (res) { try { src.postMessage({ liNat: 1, k: 'idb', rid: rid, res: res }, '*'); } catch (x) {} }, q = d.data || {};
+        bookDb(c.id).then(function (db) {
+          if (d.op === 'get' && Array.isArray(q.keys) && q.keys.length <= 400) {
+            var out = {}, n = q.keys.length; if (!n) return reply({});
+            var st = db.transaction('c').objectStore('c'); q.keys.forEach(function (k) { if (typeof k !== 'string' || k.length > 300) { if (--n === 0) reply(out); return; } var r = st.get(k); r.onsuccess = function () { if (r.result !== undefined) out[k] = r.result; if (--n === 0) reply(out); }; r.onerror = function () { if (--n === 0) reply(out); }; });
+          } else if (d.op === 'put' && Array.isArray(q.pairs) && q.pairs.length <= 64) {
+            var okp = q.pairs.every(function (p) { return Array.isArray(p) && typeof p[0] === 'string' && p[0].length <= 300 && JSON.stringify(p[1] === undefined ? null : p[1]).length <= 600000; });
+            if (!okp) return reply(false);
+            var tx = db.transaction('c', 'readwrite'), s2 = tx.objectStore('c'); q.pairs.forEach(function (p) { s2.put(p[1], p[0]); }); tx.oncomplete = function () { reply(true); }; tx.onerror = function () { reply(false); };
+          } else reply(null);
+        }, function () { reply(null); });
+      }
+    } catch (x) {}
+  });
+  // The book frame's first scripts. Same-origin variant (PDF, audio, desktop): the old localStorage/IndexedDB virtualisation. Isolated variant (Android, imported HTML/EPUB): see ISOX.
+  var SHIM_HEAD = '<base href="about:srcdoc"><script>document.addEventListener("securitypolicyviolation",function(e){try{parent.postMessage({liBook:1,type:"li-csp",dir:e.violatedDirective,blocked:String(e.blockedURI||"").slice(0,60)},"*")}catch(x){}})<\/script>';
+  var SHIM_ALIAS = '<script>try{if(!window.LiNative&&parent.LiNative)window.LiNative=parent.LiNative}catch(e){}<\/script>';
+  var SHIM_VIRT = function (id) { return '<script>(function(){try{var P="li:' + id + ':",R=window.localStorage;function keys(){var a=[];for(var i=0;i<R.length;i++){var k=R.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length))}return a}var base={getItem:function(k){return R.getItem(P+k)},setItem:function(k,v){R.setItem(P+k,String(v))},removeItem:function(k){R.removeItem(P+k)},clear:function(){keys().forEach(function(k){R.removeItem(P+k)})},key:function(n){var a=keys();return a[n]===undefined?null:a[n]}};var LSP=new Proxy(base,{get:function(t,k){if(k==="length")return keys().length;if(k in t)return t[k];return R.getItem(P+String(k))},set:function(t,k,v){R.setItem(P+String(k),String(v));return true},deleteProperty:function(t,k){R.removeItem(P+String(k));return true},has:function(t,k){return k in t||R.getItem(P+String(k))!==null},ownKeys:function(){return keys()},getOwnPropertyDescriptor:function(t,k){return R.getItem(P+String(k))!==null?{value:R.getItem(P+String(k)),enumerable:true,configurable:true,writable:true}:undefined}});Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return LSP}});var o=indexedDB.open.bind(indexedDB);indexedDB.open=function(n,v){return v===undefined?o(P+n):o(P+n,v)};var d=indexedDB.deleteDatabase.bind(indexedDB);indexedDB.deleteDatabase=function(n){return d(P+n)}}catch(e){}'; };
+  var SHIM = function (id, iso) { return SHIM_HEAD + (iso ? isoPre(id) : SHIM_ALIAS + SHIM_VIRT(id)) + 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(a&&/^(https?:|mailto:)/i.test(a.href)&&a.origin!==location.origin){e.preventDefault();parent.postMessage({liBook:1,type:"open-url",url:a.href},"*")}},true)})();<\/script>' + '<script>(' + SHIMX.toString() + ')();<\/script><script>(' + TTSX.toString() + ')();<\/script>' + '<script>window.__TRS=' + JSON.stringify(TRS) + ';window.__TRS.UI=' + JSON.stringify(lib.settings.lang || 'ar') + ';window.__TRS.ID=' + JSON.stringify(id) + ';<\/script><script>(' + TRU.toString() + ')();<\/script><script>(' + TRX.toString() + ')();<\/script>'; };
   function revokeLive() { live.forEach(function (u) { URL.revokeObjectURL(u); }); live = []; }
   // Imported HTML is untrusted: it is shown through the Document Core's reading mode (no scripts, handlers, frames, forms or remote
   // resources; own CSS allowlisted and scoped). The stored file is never touched. App templates (tpl), app-made books and
@@ -1734,8 +1818,8 @@
   function frameSrc(b) {
     revokeLive(); var lang = (lib.settings.lang || 'ar') === 'ar' ? 'ar' : 'en';
     if (b.format === 'html' || b.format === 'epub') return Promise.all([fGet(b.id + '/index.html'), INJECT_JS ? INJECT_JS : Promise.all([getText('reader.js'), getText('dock.js').catch(function () { return ''; }), getText('tts-prep.js').catch(function () { return ''; })]).then(function (x) { return x[2] + '\n' + x[0] + '\n' + x[1]; })]).then(function (r) {
-      INJECT_JS = r[1]; return r[0].text().then(function (h) { return readingMode(b, h); }).then(function (h) { return b.orig === 'CBZ' && window.__FMT ? window.__FMT.resolvePages(h, function (n) { return fGet(b.id + '/' + n); }, function (u) { live.push(u); }) : h; }).then(function (h) { var nonce = bookNonce(), tag = '<script nonce="' + nonce + '">window.__LI=' + JSON.stringify({ tpl: !!b.tpl, id: b.id, lang: lang, ui: lib.settings.lang || 'ar' }) + ';' + INJECT_JS + '<\/script>', shim = SHIM(b.id).replace(/<script>/g, '<script nonce="' + nonce + '">');
-        h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + h; h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, function () { return tag + '</body>'; }) : h + tag; return { srcdoc: withCsp(h, nonce) }; }); });
+      INJECT_JS = r[1]; return r[0].text().then(function (h) { return readingMode(b, h); }).then(function (h) { return b.orig === 'CBZ' && window.__FMT ? window.__FMT.resolvePages(h, function (n) { return fGet(b.id + '/' + n); }, function (u) { live.push(u); }) : h; }).then(function (h) { var nonce = bookNonce(), tag = '<script nonce="' + nonce + '">window.__LI=' + JSON.stringify({ tpl: !!b.tpl, id: b.id, lang: lang, ui: lib.settings.lang || 'ar' }) + ';' + INJECT_JS + '<\/script>', iso = NATIVE(), shim = SHIM(b.id, iso).replace(/<script>/g, '<script nonce="' + nonce + '">');
+        h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + h; h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, function () { return tag + '</body>'; }) : h + tag; return { srcdoc: withCsp(h, nonce), iso: iso }; }); });
     if (b.format === 'audio') return Promise.all([fGet(b.id + '/' + b.file), getText('player.html')]).then(function (r) { var u = URL.createObjectURL(r[0]); live.push(u); var cu = (coverURL[b.id] || {}).u || ''; return { srcdoc: r[1].replace(/book:\/\/__ID__\/__file/g, u).replace(/book:\/\/__ID__\/__cover/g, cu).replace(/__ID__/g, b.id).replace(/__TITLE__/g, b.title.replace(/</g, '&lt;')).replace(/__AUTHOR__/g, (b.author || '').replace(/</g, '&lt;')).replace('__HASCOVER__', b.cover ? '1' : '0').replace(/__LANG__/g, lang) }; });
     // pdf.js 3.11 (modern build) uses logical assignment (||= ??= &&=), which Android System WebView older than Chrome 85 cannot parse (checked on a Chrome 83 WebView: the library failed to load and no page was drawn).
     // Those WebViews get the same pdf.js version rebuilt for old engines (pdfjs/legacy/); this is decided by really trying the syntax, not by a version number.

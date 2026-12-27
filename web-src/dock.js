@@ -7,7 +7,7 @@
   var D = document, root = D.documentElement;
   var P = function (m) { m.liBook = 1; try { parent.postMessage(m, '*'); } catch (e) {} };
   var T = function (a, e) { try { if (parent && typeof parent.T === 'function') return parent.T(a, e); } catch (x) {} return (LI.ui || 'ar') === 'ar' ? a : e; };
-  var GS = null; try { GS = parent.localStorage; } catch (e) {}
+  var GS = null; try { GS = window.__liGS || parent.localStorage; } catch (e) {}   // isolated frame (Android): __liGS is the page-mediated store of the reader settings only
   var G = {}; try { G = JSON.parse(GS.getItem('li-dock') || '{}') || {}; } catch (e) {}
   function saveG() { try { GS.setItem('li-dock', JSON.stringify(G)); } catch (e) {} }
   function bget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
