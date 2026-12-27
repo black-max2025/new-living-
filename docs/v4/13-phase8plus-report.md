@@ -59,4 +59,6 @@ Not tested: forged Origin and subframe messages against a real Android WebView, 
 Book frame can reach `LiNative`/Capacitor on Android (CSP only barrier); security channel absent on old WebViews; user data unencrypted; no Android dependency scan; LGPL sharp; rule-update signing key not yet created; monthly update path untested against a real endpoint.
 
 ## 13. Commits / CI
-This phase's changes are in the commit following `75f0979` (see PR #1 history). CI status is appended by the final message after the single verification cycle.
+- `204e226` Phase 8+ implementation: CI verify success, android build (Kotlin compiled) success, but two tests failed: Windows packaged-app smoke (progress events lost: the subscription is removed when the 15 ms job resolves, a pre-existing timing race) and the API 34 Capacitor transport test (`window.LiCore` undefined at warm-up; cause not established, page reload during start-up suspected, not proven).
+- `6e4791d` test-only fixes (smoke job steps spaced 40 ms; transport test waits for LiCore): Branch CI **success** (verify, android incl. API 24 and API 34 emulators, windows). The Android transport failure was not reproduced afterwards, so its root cause remains unexplained (class C).
+- Not published as release; `main`, PR #1 and earlier releases untouched.
