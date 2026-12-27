@@ -25,7 +25,7 @@
   // Searching through the core keeps records in the core's memory. On Windows (IPC) that is cheap; through the Capacitor bridge every record has to be sent in
   // <=150K-character parts (0.1-0.3 s per part measured on the CI emulator), which loses against the in-page scan, so Android searches in JS unless forced
   // (localStorage 'li-ft-native'='1'). Extraction and vocabulary use the core on both platforms when the book's HTML fits the bridge limit.
-  function coreSearchOn() { try { if (window.__liFtNative === false) return false; if (window.__liFtNative === true || localStorage.getItem('li-ft-native') === '1') return coreOn(); } catch (e) {} return coreOn() && !!(window.liDesk && window.liDesk.core); }
+  function coreSearchOn() { try { if (window.LiSec && window.LiSec.isStopped && window.LiSec.isStopped('search-core')) return false; } catch (e) {} try { if (window.__liFtNative === false) return false; if (window.__liFtNative === true || localStorage.getItem('li-ft-native') === '1') return coreOn(); } catch (e) {} return coreOn() && !!(window.liDesk && window.liDesk.core); }
   var PART = 150000;
   function loadIntoCore(th) {
     return op('c', 'readonly', function (st) { return st.get(th); }).then(function (r) {
@@ -168,7 +168,7 @@
   function loadVoc() { if (VOC) return Promise.resolve(VOC); return all('v').then(function (v) { return (VOC = v); }); }
   // search(q, {books:[book...] (already filtered by the UI), limit, perBook, onPart})
   function search(q, o) {
-    if (coreSearchOn()) return coreSearch(q, o).catch(function (e) { try { console.warn('li-ft core search failed, using the JS engine:', e && e.message); } catch (x) {} return jsSearch(q, o); });
+    if (coreSearchOn()) return coreSearch(q, o).catch(function (e) { try { console.warn('li-ft core search failed, using the JS engine:', e && e.message); } catch (x) {} try { window.LiSec && window.LiSec.component('search-core', 'fail'); } catch (x) {} return jsSearch(q, o); });
     return jsSearch(q, o);
   }
   // Same candidate rules as jsSearch (vocabulary filter, title/author matches first); the scan, matching, snippets and highlight ranges run in the core.

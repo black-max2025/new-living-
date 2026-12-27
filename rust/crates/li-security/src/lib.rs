@@ -240,6 +240,8 @@ pub fn process(op: &str, req: &Value) -> Option<Result<Value, String>> {
         "sec_safe" => { s.safe = req["on"].as_bool() == Some(true); if !s.safe { s.stopped.clear(); s.comps.clear(); s.heal.clear() } Ok(json!({"safeMode": s.safe})) }
         "sec_rules_verify" => rules_check(&s, req).map(|(v, _)| json!({"ok": true, "version": v})).or_else(|why| Ok(json!({"ok": false, "reason": why}))),
         "sec_rules_commit" => rules_commit(&mut s, req), "sec_rules_rollback" => rules_rollback(&mut s, req), "sec_check" => check(&s, req),
+        // a minimum rules version shipped inside the (signed) app build: it survives loss of the stored state, so wiping local storage cannot re-open the door to older rule sets
+        "sec_floor" => { let m = req["min"].as_u64().unwrap_or(1); s.floor = s.floor.max(m); Ok(json!({"floor": s.floor})) }
         "sec_scan_done" => { s.last_scan = now_of(req); Ok(json!({"ok": true})) }
         "sec_export" => Ok(export(&s)), "sec_import" => import(&mut s, req), "sec_reset" if cfg!(test) || std::env::var_os("LI_TEST").is_some() => { *s = fresh(); Ok(json!({"ok": true})) }   // test harness only: the app has no way to wipe its own security state
         _ => Err("unknown security op".into()),

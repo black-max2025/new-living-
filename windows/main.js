@@ -28,14 +28,9 @@ function createWindow() {
 // ---------- Rust core (API v1) ----------
 const liCore = require('./li-core.js');
 ipcMain.handle('licore:info', () => liCore.info());
-// Phase 7: the renderer may use the security engine to report and query, never to import/export/reset its state, and only the app's own top frame may call in.
-const SEC_RENDERER_BLOCKED = new Set(['sec_reset', 'sec_import', 'sec_export', 'bg_reset']);
-function trustedSender(e) { try { return !!e.senderFrame && e.senderFrame === e.sender.mainFrame && /^(app|file):/i.test(e.senderFrame.url); } catch (x) { return false; } }
-ipcMain.handle('licore:doc', (e, json) => {
-  if (!trustedSender(e)) return JSON.stringify({ ok: false, error: 'untrusted-sender' });
-  try { const op = JSON.parse(json).op; if (SEC_RENDERER_BLOCKED.has(op)) return JSON.stringify({ ok: false, error: 'op-not-allowed' }); } catch (x) { return JSON.stringify({ ok: false, error: 'bad-request' }); }
-  return liCore.documentProcess(json);
-});
+// Phase 7/8: only the app's own top frame may call the core, and never to reset or downgrade the protection (windows/ipc-guard.js)
+const ipcGuard = require('./ipc-guard');
+ipcMain.handle('licore:doc', (e, json) => ipcGuard.refuse(e, json) || liCore.documentProcess(json));
 ipcMain.handle('licore:ortProbe', () => liCore.ortProbe());
 ipcMain.handle('licore:selftest', (e, arg) => liCore.selfTest(arg || {}, (m) => { if (!e.sender.isDestroyed()) e.sender.send('licore:progress', m); }));
 ipcMain.handle('licore:cancel', (_e, arg) => liCore.cancel(arg && arg.id));

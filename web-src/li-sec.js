@@ -75,7 +75,7 @@
       if (ready) return ready;
       ready = loadCfg().then(function () {
         if (!core()) return null; var st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
-        return (st ? call('sec_import', { state: st, keys: keys }).catch(function () { }) : Promise.resolve()).then(function () { return call('sec_status'); }).then(function (s) { if (s && s.safeMode) Sec._safe(true); (s && s.stopped || []).forEach(function (n) { stopped[n] = true; }); return s; });
+        return (st ? call('sec_import', { state: st, keys: keys }).catch(function () { }) : Promise.resolve()).then(function () { return cfg && cfg.minRulesVersion ? call('sec_floor', { min: +cfg.minRulesVersion || 1 }).catch(function () { }) : null; }).then(function () { return call('sec_status'); }).then(function (s) { if (s && s.safeMode) Sec._safe(true); (s && s.stopped || []).forEach(function (n) { stopped[n] = true; }); return s; });
       });
       var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 2500); };
       idle(function () { ready.then(function () { return Sec.checkAppFiles(); }).then(function () { return Sec.updateRules(); }).catch(function () { }); });

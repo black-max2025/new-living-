@@ -47,7 +47,7 @@ fs.rmSync(path.join(out, 'library.html'));
   const crypto = require('crypto'), files = {};
   ['index.html', 'li-core.js', 'li-jobs.js', 'li-sec.js', 'platform-android.js', 'reader.js', 'dock.js', 'tts-prep.js', 'ftsearch.js', 'formats.js', 'convert.js'].forEach(f => { const q = path.join(out, f); if (fs.existsSync(q)) { const buf = fs.readFileSync(q); files[f] = { size: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') }; } });
   fs.writeFileSync(path.join(out, 'app-integrity.json'), JSON.stringify({ v: 1, files }));
-  if (!fs.existsSync(path.join(out, 'security-config.json'))) fs.writeFileSync(path.join(out, 'security-config.json'), JSON.stringify({ rulesUrl: '' }));
+  if (!fs.existsSync(path.join(out, 'security-config.json'))) fs.writeFileSync(path.join(out, 'security-config.json'), JSON.stringify({ rulesUrl: '', minRulesVersion: 1 }));
   if (!fs.existsSync(path.join(out, 'security-keys.json'))) fs.writeFileSync(path.join(out, 'security-keys.json'), JSON.stringify({ keys: [] }));
 }
 console.log('www ready:', fs.readdirSync(out).join(', '));

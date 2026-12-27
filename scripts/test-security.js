@@ -36,6 +36,14 @@ function server(env) { const proc = cp.spawn(BIN, ['--serve'], { stdio: ['pipe',
   const st = await S.op('sec_status'); ck('repeated failure of a critical component never stops it (Safe Mode instead); library data untouched', !(st.stopped || []).includes('reader'), { stopped: st.stopped, safe: st.safeMode });
   await S.op('sec_reset'); const exp = await S.op('sec_export'); const forged = JSON.parse(JSON.stringify(exp)); forged.rules = { v: 99, envelope: sign(99, out + '/other.pem') }; await S.op('sec_reset');
   const imp = await S.op('sec_import', { state: forged, keys }); ck('imported state with planted rules: rules dropped, baseline stays', (await S.op('sec_status')).rules.version === 1, imp);
+  await S.op('sec_reset'); await S.op('sec_floor', { min: 10 });
+  ck('a build-time floor refuses older signed rules even with no stored state', (await S.op('sec_rules_commit', { envelope: sign(9), keys })).ok === false && (await S.op('sec_rules_commit', { envelope: sign(11), keys })).ok === true);
+  { const g = require(W + '/windows/ipc-guard.js'), ev = (url, same) => { const mf = {}; return { sender: { mainFrame: mf }, senderFrame: { url, ...{} , __same: same } } }; const mk = (url, own) => { const mf = { url }; return { sender: { mainFrame: own ? mf : {} }, senderFrame: mf } };
+    ck('IPC guard: app top frame with a normal op passes', g.refuse(mk('app://local/index.html', true), JSON.stringify({ op: 'sec_status' })) === null);
+    ck('IPC guard: security state can still be saved and restored (export/import)', g.refuse(mk('app://local/index.html', true), JSON.stringify({ op: 'sec_export' })) === null && g.refuse(mk('app://local/index.html', true), JSON.stringify({ op: 'sec_import' })) === null);
+    ck('IPC guard: reset and rule rollback are refused', ['sec_reset', 'sec_rules_rollback', 'bg_reset'].every(op => /op-not-allowed/.test(g.refuse(mk('app://local/index.html', true), JSON.stringify({ op })))));
+    ck('IPC guard: a sub-frame or foreign page is refused', /untrusted-sender/.test(g.refuse(mk('app://local/index.html', false), '{"op":"sec_status"}')) && /untrusted-sender/.test(g.refuse(mk('https://evil.example/', true), '{"op":"sec_status"}')));
+    ck('IPC guard: malformed request is refused', /bad-request/.test(g.refuse(mk('app://local/x', true), 'not json'))); }
   S.proc.kill(); const P = server({}); const rs = await P.op('sec_reset'); ck('without the test switch, reset of the security state is refused (the app cannot wipe it)', rs.ok === false || !!rs.error, rs); P.proc.kill();
 
   // ---------- B. book frame ----------

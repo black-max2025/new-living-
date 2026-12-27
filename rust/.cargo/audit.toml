@@ -1,0 +1,4 @@
+[advisories]
+# RUSTSEC-2026-0620 (curve25519-dalek AVX-512 backend): only reachable when built with nightly + AVX-512 runtime selection (4.0-4.1.3).
+# Living Ideas builds on stable (1.99.1) without target-cpu=native, so that backend is never compiled in. Re-check when ed25519-dalek moves to a patched curve25519-dalek.
+ignore = ["RUSTSEC-2026-0620"]
