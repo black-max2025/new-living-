@@ -120,6 +120,21 @@
         if (A.gaps.length) { h(T('ما هو غير مكتمل', 'What is incomplete')); A.gaps.forEach(function (g) { p('• ' + (GT[g] || g)); }); }
         h(T('ما يفعله المحرك', 'What the engine does')); p(T('يتحقق من حدود التطبيق نفسه: يفحص رؤوس الملفات وأسماءها وامتداداتها عند استيراد EPUB/ZIP، يطبّق سياسة أمان على صفحات الكتب، يقيّد الجسر الأصلي، يكشف تغيّر ملفات التطبيق، ويدير الوضع الآمن.', 'It checks the application\'s own boundary: file names, extensions and headers at EPUB/ZIP import, a content policy on book pages, the restricted native bridge, changes to the app files, and Safe Mode.'));
         h(T('حدوده', 'Its limits')); p(T('ليس مضاد فيروسات: لا يفحص الملفات بحثاً عن برمجيات خبيثة بتوقيعات أو بنموذج تعلّم آلي، ولا يفحص بقية الجهاز، ولا يحمي من كل هجوم. لا تعتمد عليه بديلاً عن حماية النظام. لم يُختبر على جهاز حقيقي ضمن هذه النسخة.', 'It is not an antivirus: it does not scan files for malware with signatures or a machine-learning model, does not scan the rest of the device, and does not stop every attack. Do not treat it as a replacement for system protection.'));
+        var ls = window.__liScan && window.__liScan.last; h(T('آخر فحص أرشيف', 'Last archive scan'));
+        if (!ls) p(T('لم يُفحص أي كتاب في هذه الجلسة بعد.', 'No book has been scanned in this session yet.'));
+        else { var VT = { 'no-match': T('لا تطابق مع القواعد (هذا لا يعني أن الملف آمن)', 'no match in the rules (this does not mean the file is safe)'), suspicious: T('محتوى مشبوه عُزل وتابعنا القراءة', 'suspicious content was left out and reading went on'), 'threat-confirmed': T('تهديد مؤكد: عُزل العنصر', 'threat confirmed: the item was left out'), 'not-scanned': T('لم يكتمل الفحص — لا نعرف', 'scan not completed - unknown') };
+          p((ls.name ? ls.name + ': ' : '') + (VT[ls.verdict] || ls.verdict) + ' · ' + ls.scanned + '/' + ls.total + (ls.unscanned ? ' · ' + T('غير مفحوص: ', 'not scanned: ') + ls.unscanned : '') + (ls.excluded.length ? ' · ' + T('مستبعد: ', 'left out: ') + ls.excluded.slice(0, 5).join(', ') : '') + (ls.reason ? ' · ' + ls.reason : '')); }
+        h(T('الحجر', 'Quarantine'));
+        var qbox = document.createElement('div'); b.appendChild(qbox);
+        if (window.LiQuar) window.LiQuar.list().then(function (q) {
+          if (!q.length) { var e0 = document.createElement('div'); e0.textContent = T('لا ملفات في الحجر. الملفات لا تُحذف تلقائياً.', 'Nothing in quarantine. Files are never deleted automatically.'); qbox.appendChild(e0); return; }
+          q.forEach(function (r) { var row = document.createElement('div'); row.style.cssText = 'margin:6px 0;padding:6px;border:1px solid rgba(128,128,128,.3);border-radius:8px;font-size:.9em';
+            row.textContent = r.name + ' · ' + Math.round(r.size / 1024) + ' KB · ' + new Date(r.at).toLocaleDateString() + ' · ' + (r.why || '') + ' · SHA-256 ' + String(r.sha256).slice(0, 16) + '…';
+            var rb = document.createElement('button'); rb.textContent = T('استعادة (أوافق)', 'Restore (I approve)'); rb.style.margin = '0 6px';
+            rb.onclick = function () { if (!confirm(T('سيُعاد فحص الملف ثم يُستورد. هل توافق؟', 'The file will be re-checked and then imported. Do you approve?'))) return; window.LiQuar.restore(r.id, true).then(function (x) { alert(x.restored ? T('استُعيد الملف', 'Restored') : T('لم يُستعد', 'Not restored')); row.remove(); }, function (e) { alert(String(e && e.message || e)); }); };
+            var db = document.createElement('button'); db.textContent = T('حذف نهائي', 'Delete permanently'); db.onclick = function () { if (confirm(T('حذف نهائي من الحجر؟', 'Delete permanently from quarantine?'))) window.LiQuar.remove(r.id).then(function () { row.remove(); }); };
+            row.appendChild(rb); row.appendChild(db); qbox.appendChild(row); });
+        }, function () { qbox.textContent = T('تعذر قراءة الحجر', 'Could not read quarantine'); });
         if (!s) { p(T('محرك الحماية غير متاح في هذه النسخة (النواة الأصلية غير محمّلة).', 'The protection engine is not available in this build (native core not loaded).')); }
         else {
           h(T('قواعد الحماية', 'Protection rules')); p(T('الإصدار ', 'Version ') + s.rules.version + (s.rules.signed ? T(' (موقّع)', ' (signed)') : T(' (مدمج في التطبيق)', ' (bundled)')) + (s.rules.updatedAt ? ' — ' + new Date(s.rules.updatedAt).toLocaleDateString() : ''));

@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
 pub const MODULE: &str = "security";
-const BASELINE: &str = r#"{"v":1,"blockedSchemes":["javascript","vbscript","data","file","blob","about","chrome","app","intent","content"],"blockedExt":["exe","dll","bat","cmd","com","scr","msi","ps1","vbs","vbe","jse","wsf","lnk","pif","reg","jar","so","dylib","sys"],"blockedHosts":[],"maxRulesBytes":262144}"#;
+const BASELINE: &str = r#"{"v":1,"blockedSchemes":["javascript","vbscript","data","file","blob","about","chrome","app","intent","content"],"blockedExt":["exe","dll","bat","cmd","com","scr","msi","ps1","vbs","vbe","jse","wsf","lnk","pif","reg","jar","so","dylib","sys"],"blockedHosts":[],"hashes":[{"h":"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f","n":"EICAR-Test-File","t":"high"}],"domains":[],"maxRulesBytes":262144}"#;
 const MAX_EVENTS: usize = 200;
 const WINDOW_MS: u64 = 600_000;
 const HEAL_MAX: usize = 3;
@@ -60,6 +60,9 @@ fn table(t: &str) -> (Level, &'static str) {
         "temp-corrupt" => (Level::Info, "clean-temp"),
         "bridge-access" | "ipc-untrusted" => (Level::High, "block"),
         "archive-rejected" => (Level::High, "refuse"),
+        "threat-confirmed" => (Level::High, "exclude"),
+        "archive-entry-excluded" => (Level::Suspicious, "exclude"),
+        "scan-incomplete" => (Level::Suspicious, "log"),
         "file-untrusted" => (Level::High, "isolate"),
         "model-mismatch" => (Level::High, "refuse"),
         "rules-rollback" => (Level::High, "reject"),
@@ -165,9 +168,29 @@ fn rules_check(s: &Sec, req: &Value) -> Result<(u64, Value), String> {
     let v = body["v"].as_u64().ok_or("no-version")?; let now = now_of(req);
     if v < s.floor || v < s.rules.v { return Err("rollback".into()) }   // an older (possibly vulnerable) ruleset is never reactivated
     if v == s.rules.v { return Err("same-version".into()) }
-    if body["expires"].as_u64().is_some_and(|e| e <= now) { return Err("expired".into()) }   // a stale (frozen) ruleset is not accepted
-    if body["issued"].as_u64().is_some_and(|i| i > now + 86_400_000) { return Err("issued-in-future".into()) }
+    // issue and expiry dates are mandatory: a ruleset that never expires or has no issue date is not accepted
+    let expires = body["expires"].as_u64().ok_or("no-expiry")?; let issued = body["issued"].as_u64().ok_or("no-issue-date")?;
+    if expires <= now { return Err("expired".into()) }   // a stale (frozen) ruleset is not accepted
+    if issued > now + 86_400_000 || issued >= expires { return Err("issued-in-future".into()) }
     for k in ["blockedSchemes", "blockedExt", "blockedHosts"] { if !body[k].is_array() { return Err("bad-payload".into()) } }
+    // data only: rules are lists of strings / fingerprints, never code, commands or libraries. Anything else in the payload is dropped, not interpreted.
+    let mut body = body;
+    let strs = |a: &Value, n: usize| -> Option<Vec<Value>> { let a = a.as_array()?; if a.len() > n { return None } a.iter().map(|x| x.as_str().filter(|t| t.len() <= 255).map(|t| Value::String(t.to_ascii_lowercase()))).collect() };
+    // the trusted baseline can be extended by an update but never reduced or weakened
+    for k in ["blockedSchemes", "blockedExt", "blockedHosts"] {
+        let mut l = strs(&body[k], 20_000).ok_or("bad-payload")?;
+        let base = baseline().body; if let Some(b) = base[k].as_array() { for x in b { if !l.contains(x) { l.push(x.clone()) } } }
+        body[k] = Value::Array(l);
+    }
+    let mut hs: Vec<Value> = vec![];
+    if !body["hashes"].is_null() {
+        let a = body["hashes"].as_array().ok_or("bad-payload")?; if a.len() > 20_000 { return Err("bad-payload".into()) }
+        for x in a { let h = x["h"].as_str().unwrap_or("").to_ascii_lowercase(); if h.len() != 64 || !h.bytes().all(|c| c.is_ascii_hexdigit()) { return Err("bad-payload".into()) }
+            hs.push(json!({"h": h, "n": clip(&x["n"], 60), "t": if x["t"] == "high" { "high" } else { "low" }})) }
+    }
+    let base = baseline().body; if let Some(b) = base["hashes"].as_array() { for x in b { if !hs.iter().any(|y| y["h"] == x["h"]) { hs.push(x.clone()) } } }
+    body["hashes"] = Value::Array(hs);
+    if !body["domains"].is_null() { body["domains"] = Value::Array(strs(&body["domains"], 20_000).ok_or("bad-payload")?) } else { body["domains"] = json!([]) }
     Ok((v, body))
 }
 fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
@@ -200,6 +223,7 @@ fn check(s: &Sec, req: &Value) -> Result<Value, String> {
             let l = v.trim().to_ascii_lowercase(); let scheme = l.split(':').next().unwrap_or("");
             let host = l.split("://").nth(1).map(|h| h.split(['/', '?', '#', ':', '@']).next().unwrap_or("")).unwrap_or("");
             if l.contains(':') && list("blockedSchemes").iter().any(|x| x == scheme) { json!({"ok": false, "level": "suspicious", "why": "scheme"}) }
+            else if !host.is_empty() && list("domains").iter().any(|h| host == h || host.ends_with(&format!(".{h}"))) { json!({"ok": false, "level": "suspicious", "why": "known-bad-domain", "warn": true}) }
             else if !host.is_empty() && list("blockedHosts").iter().any(|h| host == h || host.ends_with(&format!(".{h}"))) { json!({"ok": false, "level": "high", "why": "host"}) }
             else { json!({"ok": true}) }
         }
@@ -261,26 +285,54 @@ pub fn gate_rate() -> Result<(), &'static str> {
 const EXPECTED_EXT: &[&str] = &["html", "htm", "xhtml", "xml", "opf", "ncx", "css", "svg", "txt", "md", "json", "jpg", "jpeg", "png", "gif", "webp", "bmp", "avif", "ico", "ttf", "otf", "woff", "woff2", "smil", "mp3", "m4a", "ogg", "mp4", "xpgt", "pls", "lilib", "epub", "cbz", "jfif", "tif", "tiff", "dat", "meta", "rels", "mimetype", "nav", "fb2", "csv", "vtt", "srt", "ini", "log"];
 /// Bounded pattern scan over archive entries. The caller sends only entry names and the first bytes (hex) of entries it did not expect; nothing is executed or decoded further.
 /// Findings come from fixed magic numbers and names plus the active (signed) rules' `blockedExt`; rules can only ADD blocked names/extensions, never remove baseline checks.
+/// Kind of a file judged from its first bytes only (never from its name).
+fn kind(h: &[u8]) -> &'static str {
+    if h.starts_with(b"MZ") && h.len() > 2 { "windows-executable" } else if h.starts_with(&[0x7f, b'E', b'L', b'F']) { "elf-executable" }
+    else if h.starts_with(&[0xfe, 0xed, 0xfa, 0xce]) || h.starts_with(&[0xfe, 0xed, 0xfa, 0xcf]) || h.starts_with(&[0xcf, 0xfa, 0xed, 0xfe]) || h.starts_with(&[0xca, 0xfe, 0xba, 0xbe]) { "macho-or-java-class" }
+    else if h.starts_with(b"dex\n") { "android-dex" } else if h.starts_with(b"#!") { "script-shebang" }
+    else if h.starts_with(&[0x89, b'P', b'N', b'G']) { "png" } else if h.starts_with(&[0xff, 0xd8, 0xff]) { "jpeg" } else if h.starts_with(b"GIF8") { "gif" }
+    else if h.starts_with(b"RIFF") && h.len() >= 12 && &h[8..12] == b"WEBP" { "webp" } else if h.starts_with(b"%PDF") { "pdf" }
+    else if h.starts_with(b"PK\x03\x04") || h.starts_with(b"PK\x05\x06") { "zip" } else if h.starts_with(b"7z\xbc\xaf") || h.starts_with(b"Rar!") || h.starts_with(&[0x1f, 0x8b]) { "archive" }
+    else {
+        let t: String = h.iter().take(64).map(|b| *b as char).collect::<String>().trim_start_matches(['\u{feff}', ' ', '\n', '\r', '\t']).to_ascii_lowercase();
+        if t.starts_with("<!doctype html") || t.starts_with("<html") || t.starts_with("<script") || t.starts_with("<?php") { "markup-or-script" } else { "other" }
+    }
+}
+fn unsafe_path(n: &str) -> bool {
+    n.contains('\0') || n.starts_with('/') || n.starts_with('\\') || n.as_bytes().get(1) == Some(&b':') || n.contains('\\') && n.split('\\').any(|x| x == "..") || n.split('/').any(|x| x == "..")
+}
+/// Entry scan: content decides, not the name. `ok` is true when nothing was found. Findings are `confirmed` (trusted fingerprint match) or `suspicious`; none of them stops the book from being read: the
+/// caller leaves the listed entries out and carries on. Entries it could not read are reported by the caller as `unscanned` and are never counted as clean.
 fn scan(s: &mut Sec, req: &Value) -> Value {
     let es = req["entries"].as_array().cloned().unwrap_or_default(); let mut found: Vec<Value> = vec![]; let mut n = 0usize;
     let ext_rules: Vec<String> = s.rules.body["blockedExt"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(|y| y.to_lowercase())).collect()).unwrap_or_default();
+    let hashes = s.rules.body["hashes"].as_array().cloned().unwrap_or_default();
     for e in es.iter().take(2000) {
         n += 1; let name = clip(&e["name"], 300); let low = name.to_lowercase(); let ext = low.rsplit('.').next().unwrap_or("").to_string();
         let head: Vec<u8> = { let h = e["head"].as_str().unwrap_or(""); let h = &h[..h.len().min(2048)]; (0..h.len() / 2).filter_map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).ok()).collect() };
-        let mut why: Option<(&str, &str)> = None;
-        if low.ends_with("vbaproject.bin") { why = Some(("office-macro", "high")) }
-        else if ext_rules.contains(&ext) { why = Some(("blocked-extension", "high")) }
-        else if head.starts_with(b"MZ") && head.len() > 2 { why = Some(("windows-executable", "high")) }
-        else if head.starts_with(&[0x7f, b'E', b'L', b'F']) { why = Some(("elf-executable", "high")) }
-        else if head.starts_with(&[0xfe, 0xed, 0xfa, 0xce]) || head.starts_with(&[0xfe, 0xed, 0xfa, 0xcf]) || head.starts_with(&[0xcf, 0xfa, 0xed, 0xfe]) || head.starts_with(&[0xca, 0xfe, 0xba, 0xbe]) { why = Some(("macho-or-java-class", "high")) }
-        else if head.starts_with(b"dex\n") { why = Some(("android-dex", "high")) }
-        else if head.starts_with(b"#!") { why = Some(("script-shebang", "medium")) }
-        else if !EXPECTED_EXT.contains(&ext.as_str()) && !head.is_empty() && head.iter().take(256).any(|b| *b == 0) && !(head.starts_with(&[0x89, b'P']) || head.starts_with(&[0xff, 0xd8]) || head.starts_with(b"GIF8") || head.starts_with(b"RIFF") || head.starts_with(b"OggS") || head.starts_with(b"wOF")) { why = Some(("unexpected-binary", "low")) }
-        if let Some((r, lv)) = why { found.push(json!({"name": name, "rule": r, "level": lv})) }
+        let k = kind(&head); let mut why: Option<(&str, &str)> = None;
+        let sha = e["sha256"].as_str().unwrap_or("").to_ascii_lowercase();
+        if sha.len() == 64 { if let Some(m) = hashes.iter().find(|x| x["h"] == sha.as_str()) { why = Some(("known-fingerprint", if m["t"] == "high" { "confirmed" } else { "suspicious" })) } }
+        if why.is_none() {
+            let (size, csize) = (e["size"].as_u64().unwrap_or(0), e["csize"].as_u64().unwrap_or(0));
+            if unsafe_path(&name) { why = Some(("unsafe-path", "suspicious")) }
+            else if low.ends_with("vbaproject.bin") { why = Some(("office-macro", "suspicious")) }
+            else if ext_rules.contains(&ext) { why = Some(("blocked-extension", "suspicious")) }
+            else if matches!(k, "windows-executable" | "elf-executable" | "macho-or-java-class" | "android-dex") { why = Some((k, "suspicious")) }
+            else if k == "script-shebang" { why = Some((k, "suspicious")) }
+            else if size > 1_000_000 && csize > 0 && size / csize > 200 { why = Some(("compression-bomb", "suspicious")) }
+            else if matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "ttf" | "otf" | "woff" | "woff2" | "mp3" | "m4a" | "ogg") && (k == "markup-or-script" || k == "zip" || k == "archive" || k == "pdf") { why = Some(("type-mismatch", "suspicious")) }
+            else if !EXPECTED_EXT.contains(&ext.as_str()) && !head.is_empty() && head.iter().take(256).any(|b| *b == 0) && !matches!(k, "png" | "jpeg" | "gif" | "webp") && !(head.starts_with(b"RIFF") || head.starts_with(b"OggS") || head.starts_with(b"wOF")) { why = Some(("unexpected-binary", "suspicious")) }
+        }
+        if let Some((r, lv)) = why { found.push(json!({"name": name, "rule": r, "level": lv, "kind": k})) }
     }
-    let high = found.iter().any(|f| f["level"] == "high");
-    if high { let now = now_of(req); let _ = event(s, &json!({"type": "archive-rejected", "component": "import", "detail": found.first().map(|f| f["rule"].clone()).unwrap_or(Value::Null), "now": now})); }
-    json!({"ok": !high, "scanned": n, "findings": found, "expectedExt": EXPECTED_EXT.len()})
+    let confirmed = found.iter().any(|f| f["level"] == "confirmed");
+    if !found.is_empty() { let now = now_of(req); let top = found.iter().find(|f| f["level"] == "confirmed").or(found.first()).cloned().unwrap_or(Value::Null);
+        let _ = event(s, &json!({"type": if confirmed { "threat-confirmed" } else { "archive-entry-excluded" }, "component": "import", "detail": format!("{} x{}", top["rule"].as_str().unwrap_or(""), found.len()), "now": now})); }
+    let unscanned = req["unscanned"].as_u64().unwrap_or(0);
+    if unscanned > 0 { let now = now_of(req); let _ = event(s, &json!({"type": "scan-incomplete", "component": "import", "detail": format!("{unscanned} entries not scanned"), "now": now})); }
+    let verdict = if confirmed { "threat-confirmed" } else if !found.is_empty() { "suspicious" } else if unscanned > 0 { "not-scanned" } else { "no-match" };   // "no-match" is not "safe"
+    json!({"ok": found.is_empty(), "verdict": verdict, "confirmed": confirmed, "scanned": n, "unscanned": unscanned, "findings": found, "excluded": found.iter().map(|f| f["name"].clone()).collect::<Vec<_>>(), "expectedExt": EXPECTED_EXT.len()})
 }
 
 pub fn process(op: &str, req: &Value) -> Option<Result<Value, String>> {
@@ -312,7 +364,7 @@ mod tests {
     fn key() -> SigningKey { SigningKey::from_bytes(&[7u8; 32]) }
     fn keys() -> Value { json!([{"kid": "k1", "pub": B64.encode(key().verifying_key().to_bytes())}]) }
     fn env(v: u64, issued: u64, sk: &SigningKey, tamper: bool) -> Value {
-        let body = json!({"v": v, "issued": issued, "blockedSchemes": ["javascript"], "blockedExt": ["exe", "xyz"], "blockedHosts": ["evil.example"]}).to_string().into_bytes();
+        let body = json!({"v": v, "issued": issued, "expires": 4_000_000_000_000u64, "blockedSchemes": ["javascript"], "blockedExt": ["exe", "xyz"], "blockedHosts": ["evil.example"]}).to_string().into_bytes();
         let sig = sk.sign(&body); let mut p = body.clone(); if tamper { p[5] ^= 1 }
         json!({"payload": B64.encode(&p), "sig": B64.encode(sig.to_bytes()), "sha256": hex(&Sha256::digest(&body)), "kid": "k1"})
     }
@@ -368,6 +420,18 @@ mod tests {
         let body = json!({"v": v, "issued": 0, "expires": expires, "blockedSchemes": ["javascript"], "blockedExt": ["xyz"], "blockedHosts": []}).to_string().into_bytes();
         json!({"payload": B64.encode(&body), "sig": B64.encode(key().sign(&body).to_bytes()), "sha256": hex(&Sha256::digest(&body)), "kid": "k1"})
     }
+    fn env_body(body: Value) -> Value { let b = body.to_string().into_bytes(); json!({"payload": B64.encode(&b), "sig": B64.encode(key().sign(&b).to_bytes()), "sha256": hex(&Sha256::digest(&b)), "kid": "k1"}) }
+    #[test] fn update_rules_are_dated_additive_and_data_only() { let _l = g();
+        let base = json!({"blockedSchemes": ["gopher"], "blockedExt": ["xyz"], "blockedHosts": []});
+        let mut a = base.clone(); a["v"] = json!(2); a["issued"] = json!(1); assert_eq!(ok("sec_rules_commit", json!({"envelope": env_body(a), "keys": keys(), "now": 5}))["reason"], "no-expiry");
+        let mut a = base.clone(); a["v"] = json!(2); a["expires"] = json!(100); assert_eq!(ok("sec_rules_commit", json!({"envelope": env_body(a), "keys": keys(), "now": 5}))["reason"], "no-issue-date");
+        let mut a = base.clone(); a["v"] = json!(2); a["issued"] = json!(1); a["expires"] = json!(100); a["exec"] = json!("rm -rf /"); a["hashes"] = json!([{"h": "ab".repeat(32), "n": "X", "t": "low"}]); a["domains"] = json!(["Bad.Example"]);
+        assert_eq!(ok("sec_rules_commit", json!({"envelope": env_body(a), "keys": keys(), "now": 5}))["ok"], true);
+        // the update never removes the trusted baseline (javascript scheme, exe, the EICAR fingerprint) and carries no field the engine would interpret
+        assert_eq!(ok("sec_check", json!({"what": "url", "value": "javascript:alert(1)"}))["ok"], false); assert_eq!(ok("sec_check", json!({"what": "filename", "value": "a.exe"}))["ok"], false);
+        assert_eq!(ok("sec_check", json!({"what": "url", "value": "https://x.bad.example/p"}))["warn"], true);
+        let r = ok("sec_scan", json!({"entries": [{"name": "a.txt", "head": "41", "sha256": "ab".repeat(32)}, {"name": "b.txt", "head": "41", "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"}]}));
+        assert_eq!(r["findings"][0]["level"], "suspicious", "a low-trust community fingerprint is only a warning"); assert_eq!(r["findings"][1]["level"], "confirmed"); }
     #[test] fn pinned_keys_cannot_be_replaced_by_the_page() { let _l = g();
         assert_eq!(ok("sec_pin", json!({"keys": keys()}))["pinned"], 1);
         assert!(run("sec_pin", json!({"keys": []})).is_err(), "pinning happens once");
@@ -385,8 +449,14 @@ mod tests {
         for op in ["sec_event", "sec_status", "sec_check", "sec_scan", "sec_rules_commit", "bg_submit", "ft_search", "st_check", "html_sanitize"] { assert!(crate::gate(op, true).is_ok(), "{op}") }
         assert!(crate::gate("sec_event", false).is_err(), "the general plugin channel never reaches the security engine"); assert!(crate::gate("bg_submit", false).is_ok());
         let r = ok("sec_scan", json!({"entries": [{"name": "OEBPS/ch1.xhtml", "head": "3c68746d6c3e"}, {"name": "img/a.png", "head": "89504e47"}, {"name": "x/data.bin", "head": "4d5a9000"}]}));
-        assert_eq!(r["ok"], false); assert_eq!(r["findings"][0]["rule"], "windows-executable"); assert_eq!(r["findings"].as_array().unwrap().len(), 1, "ordinary entries are not flagged (no false alarm)");
-        assert!(ok("sec_status", json!({}))["recent"].to_string().contains("archive-rejected") || ok("sec_status", json!({})).to_string().contains("archive-rejected"));
+        assert_eq!(r["ok"], false); assert_eq!(r["findings"][0]["rule"], "windows-executable"); assert_eq!(r["verdict"], "suspicious"); assert_eq!(r["findings"].as_array().unwrap().len(), 1, "ordinary entries are not flagged (no false alarm)");
+        assert!(ok("sec_status", json!({})).to_string().contains("archive-entry-excluded"));
+        // content decides: an executable named .jpg is found, a fingerprint match is confirmed, unsafe paths and bombs are listed, unscanned is never "clean"
+        let r = ok("sec_scan", json!({"entries": [{"name": "img/cover.jpg", "head": "4d5a9000"}, {"name": "../../evil.xhtml", "head": "3c68"}, {"name": "x.png", "head": "3c68746d6c3e"}, {"name": "big.bin", "head": "", "size": 5000000, "csize": 1000}, {"name": "a/EICAR.txt", "head": "58354f21", "sha256": "275A021BBFB6489E54D471899F7DB9D1663FC695EC2FE2A2C4538AABF651FD0F"}]}));
+        let rules: Vec<String> = r["findings"].as_array().unwrap().iter().map(|f| f["rule"].as_str().unwrap().to_string()).collect();
+        assert_eq!(rules, vec!["windows-executable", "unsafe-path", "type-mismatch", "compression-bomb", "known-fingerprint"]); assert_eq!(r["verdict"], "threat-confirmed"); assert_eq!(r["excluded"].as_array().unwrap().len(), 5);
+        let r = ok("sec_scan", json!({"entries": [{"name": "a.xhtml", "head": "3c68"}], "unscanned": 3})); assert_eq!(r["verdict"], "not-scanned"); assert_eq!(r["ok"], true, "no finding, but not scanned is not clean"); assert!(ok("sec_status", json!({})).to_string().contains("scan-incomplete"));
+        assert_eq!(ok("sec_check", json!({"what": "url", "value": "https://a.b/"}))["ok"], true);
         assert_eq!(ok("sec_scan", json!({"entries": [{"name": "a.xhtml", "head": "3c3f786d6c"}, {"name": "f.ttf", "head": "00010000"}, {"name": "c.jpg", "head": "ffd8ffe0"}]}))["ok"], true, "fonts, images, markup pass");
     }
 }

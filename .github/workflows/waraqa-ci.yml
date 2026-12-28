@@ -196,6 +196,24 @@ jobs:
           cp "$(ls android/app/build/outputs/apk/debug/*.apk | head -1)" "Living-Ideas-waraqa-${GITHUB_SHA::7}-debug.apk"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false --title "Waraqa test build ${GITHUB_SHA::7}" --notes "Test build of feature/waraqa-arabic-ocr. Not an official release. The APK is debug-signed." || gh release view "$TAG" >/dev/null
           gh release upload "$TAG" Living-Ideas-waraqa-*-debug.apk --clobber
+      - name: Signed release APK (only when the project's signing secrets exist; never a substitute key)
+        working-directory: android
+        env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$KS" ]; then echo "No KEYSTORE_BASE64 secret: no release-signed APK is built. The debug-signed APK above is the only Android package." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          echo "$KS" | base64 -d > app/release.keystore
+          printf 'storeFile=release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$KS_ALIAS" "$KEY_PASS" > key.properties
+          ./gradlew assembleRelease --no-daemon
+          R=$(ls app/build/outputs/apk/release/*.apk | head -1); BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$R" | tee -a "$GITHUB_STEP_SUMMARY"; "$BT/aapt" dump badging "$R" | grep -E "package:|sdkVersion" | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f app/release.keystore key.properties
+          cp "$R" "../Living-Ideas-release-signed.apk"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || echo "${{ github.event.head_commit.message }}" | grep -q '\[publish\]'; then gh release upload "waraqa-test-${GITHUB_SHA::7}" "../Living-Ideas-release-signed.apk" --clobber; fi
       - name: ARM64 libraries under emulator translation (best effort, NOT real ARM64 hardware)
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2

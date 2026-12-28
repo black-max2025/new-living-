@@ -16,3 +16,27 @@ Version numbers: Windows/package 3.28.0 (previous official release v3.27.0-e4ad7
 - Android debug-signed APK (no release keystore secret).
 - Windows book frames and Android PDF frame same-origin (above); Capacitor / `LiSecBridge` reachable from same-origin trusted frames (D2).
 - User data stored unencrypted; Gradle dependencies not vulnerability-scanned (OSV unreachable); sharp/libvips LGPL decision and ML Kit terms still open.
+
+---
+## Second brief (full security completion) — what changed after the section above
+
+**Engine (`li-security`, Rust, existing crate; no new engine, no model, no YARA-X/ClamAV/cloud):**
+- `sec_scan` judges every entry by content: executables (PE/ELF/Mach-O/Java class/dex), shebang scripts, Office macros, blocked extensions, type mismatch (an image/font/audio name whose bytes are HTML/ZIP/PDF), unsafe paths (`..`, absolute, drive letters, NUL), compression bombs, **SHA-256 fingerprints** against the rules. Verdicts: `threat-confirmed` (match with a *high-trust* fingerprint), `suspicious`, `not-scanned`, `no-match`. `no-match` is never shown as "safe".
+- The archive path (`platform-android.js archiveScan`) now reads **every** entry up to 5000 (was: only unknown extensions, max 200), in batches under the message limit (24 entries, 512-byte heads + SHA-256; entries over 8 MB or beyond 5000 are counted as *not scanned*). A finding **never refuses the book**: the entry is removed from the in-memory archive and reading continues (EPUB content already runs without scripts). Engine unavailable or error → recorded as *not scanned* with the reason, shown in the Security dialog ("Last archive scan"). Existing zip limits (entries, size, ratio) still throw first.
+- Whole-file check at import (files up to 60 MB): SHA-256 matched against trusted fingerprints.
+- `sec_check` url warns for `domains` in the rules (local list, no network lookup).
+- **Rules update rules**: `issued` and `expires` mandatory (issued < expires, not in the future), rollback/same-version refused, payload is data only (unknown fields dropped, lists typed and capped at 20,000), and the baseline (schemes, extensions, EICAR fingerprint) is **merged into every update — an update can add, not remove or weaken**. The previous version is kept for rollback; commit is atomic (a failed check leaves the active rules untouched). `scripts/sec-sign-rules.js sign` now refuses a rules file without v/issued/expires and validates fingerprints.
+- **Bundled data**: baseline contains only the standard EICAR test-file fingerprint (a harmless, industry-standard test string). No third-party feed was imported: Feodo Tracker / SSLBL / YARAify / MalwareBazaar licences were NOT verified in this session, so none was copied. A real rule pack therefore still has to be produced and signed by the owner.
+
+**Quarantine (real):** a file matching a high-trust fingerprint is not imported; it is stored unchanged in its own IndexedDB (`li-quarantine`), never opened or run, with SHA-256, source name, date and reason. The Security dialog lists it with *Restore (I approve)* (re-checks, then imports with approval) and *Delete permanently* (explicit user action only). Nothing is deleted automatically. Limit: for entries *inside* a book only the entry is left out (nothing stored).
+
+**Android data:** FileProvider no longer exposes external storage or the whole cache — only `cache/shared/` (share/export copies are now written there). Auto-backup stays on (so library restore keeps working) with new rules excluding cache/no_backup; the WebView's IndexedDB (library, security state, quarantine) is one directory and cannot be split, so quarantined files and pinned-key state *can* be included in an Android backup. Data is still not encrypted at rest (migration without a verified restore path was not attempted).
+
+**Dependencies:** Electron pinned to exact 44.13.3 (was ^33.2.0, out of support); lockfiles added (`windows/package-lock.json`, root `package-lock.json`). Not upgraded: Capacitor 6.x, PDF.js 3.11.174 (eval disabled + CSP instead), electron-builder 25. No vulnerability scan could be completed (OSV unreachable) and transitive licence review is incomplete. Electron 44 on Windows is verified only by the CI packaged-app smoke test.
+
+**Still NOT done from the brief (be explicit):**
+1. PDF frame is still same-origin with the app (opaque-origin PDF viewer needs a message proxy for TTS/OCR/translation/pdf.js worker; not built). Windows book frames also remain same-origin with CSP + IPC sender checks only.
+2. No production rule pack and no signing key/`rulesUrl`: the update feature exists and is tested but is **not configured**.
+3. Link warnings are available in the engine (`sec_check url` with `domains`) but no list ships, so nothing warns yet.
+4. Windows code signing certificate: none in the project; the installer is unsigned. Android release signing depends on the repository secrets (see release notes of the run).
+5. No real-device tests; no installation test on a real phone or a clean Windows machine beyond the CI smoke of the packaged app and emulator runs.

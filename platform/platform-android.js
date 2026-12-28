@@ -96,19 +96,38 @@
       total += u; if (total > ZL.total) throw new Error('zip-limits');
     });
   }
-  // Phase 8+: entries a book archive has no reason to contain (unknown extension) have their first bytes checked by the native engine (li-security `sec_scan`): executables,
-  // macros, scripts. Only those entries are read, at most 200 and 4 KB each; ordinary content (markup, images, fonts, styles) is never read for this. A hit refuses the archive.
-  var SCAN_OK = /\.(x?html?|xml|opf|ncx|css|svg|txt|md|json|jpe?g|png|gif|webp|bmp|avif|ico|ttf|otf|woff2?|smil|mp3|m4a|ogg|mp4|pls|xpgt|vtt|srt|dat|meta|rels|nav|fb2|csv|log|ini)$/i;
-  function archiveScan(zip) {
-    if (!(window.LiCore && window.LiCore.available && window.LiCore.available())) return Promise.resolve();
-    var odd = Object.keys(zip.files).filter(function (n) { var f = zip.files[n]; return !f.dir && !SCAN_OK.test(n) && !/(^|\/)mimetype$/.test(n); }).slice(0, 200);
-    if (!odd.length) return Promise.resolve();
-    var hx = function (u) { var o = ''; for (var i = 0; i < u.length; i++) o += (u[i] < 16 ? '0' : '') + u[i].toString(16); return o; };
-    return Promise.all(odd.map(function (n) { return zip.file(n).async('uint8array').then(function (u) { return { name: n, head: hx(u.subarray(0, 2048)) }; }, function () { return { name: n, head: '' }; }); }))
-      .then(function (entries) { return window.LiCore.doc({ op: 'sec_scan', entries: entries }); })
-      .then(function (r) { if (r && r.ok === false) { var e = new Error('archive-rejected'); e.findings = r.findings; throw e; } }, function (e) { if (e && e.message === 'archive-rejected') throw e; /* engine unavailable: the archive guard above still applied */ });
+  // Every entry is judged by its content, never by its name: first bytes + SHA-256 go to the native engine (li-security `sec_scan`) in batches that fit its message limit. Entries bigger than
+  // SCAN_MAX or beyond SCAN_CAP are counted as NOT scanned (never as clean). A finding does not refuse the book: the listed entries are removed from the in-memory archive and reading goes on.
+  // When the engine is unavailable nothing is claimed: the result says "not scanned" and the status screen shows it.
+  var SCAN_MAX = 8 * 1048576, SCAN_CAP = 5000, SCAN_BATCH = 24;
+  window.__liScan = window.__liScan || { last: null };
+  function hx(u) { var o = ''; for (var i = 0; i < u.length; i++) o += (u[i] < 16 ? '0' : '') + u[i].toString(16); return o; }
+  function sha256Hex(u) { try { return crypto.subtle.digest('SHA-256', u).then(function (d) { return hx(new Uint8Array(d)); }, function () { return ''; }); } catch (e) { return Promise.resolve(''); } }
+  function archiveScan(zip, label) {
+    var rec = { name: label || '', at: Date.now(), total: 0, scanned: 0, unscanned: 0, excluded: [], verdict: 'not-scanned', engine: false };
+    window.__liScan.last = rec;
+    var names = Object.keys(zip.files).filter(function (n) { return !zip.files[n].dir; }); rec.total = names.length;
+    if (!(window.LiCore && window.LiCore.available && window.LiCore.available())) { rec.unscanned = names.length; rec.reason = 'engine-unavailable'; return Promise.resolve(rec); }
+    rec.engine = true;
+    var todo = names.slice(0, SCAN_CAP), skipped = names.length - todo.length, entries = [], i = 0;
+    function one(n) {
+      var f = zip.files[n], d = f._data || {}, u = d.uncompressedSize, c = d.compressedSize;
+      if (typeof u === 'number' && u > SCAN_MAX) { skipped++; return Promise.resolve(); }
+      return zip.file(n).async('uint8array').then(function (b) { return sha256Hex(b).then(function (h) { entries.push({ name: n, head: hx(b.subarray(0, 512)), sha256: h, size: typeof u === 'number' ? u : b.length, csize: typeof c === 'number' ? c : 0 }); }); }, function () { skipped++; });
+    }
+    function pump() { var chunk = todo.slice(i, i + 8); i += 8; if (!chunk.length) return Promise.resolve(); return Promise.all(chunk.map(one)).then(pump); }
+    return pump().then(function () {
+      var batches = []; for (var k = 0; k < entries.length; k += SCAN_BATCH) batches.push(entries.slice(k, k + SCAN_BATCH));
+      if (!batches.length) batches.push([]);
+      var chain = Promise.resolve(), verdict = 'no-match';
+      batches.forEach(function (bt, bi) { chain = chain.then(function () { return window.LiCore.doc({ op: 'sec_scan', entries: bt, unscanned: bi === 0 ? skipped : 0 }); }).then(function (r) {
+        if (!r) throw new Error('no-reply'); rec.scanned += r.scanned || 0;
+        (r.excluded || []).forEach(function (n) { rec.excluded.push(n); try { zip.remove(n); } catch (e) {} });
+        if (r.verdict === 'threat-confirmed') verdict = 'threat-confirmed'; else if (r.verdict === 'suspicious' && verdict !== 'threat-confirmed') verdict = 'suspicious'; }); });
+      return chain.then(function () { rec.unscanned = skipped; rec.verdict = verdict === 'no-match' && skipped ? 'not-scanned' : verdict; return rec; });
+    }).catch(function (e) { rec.unscanned = names.length - rec.scanned; rec.reason = String(e && e.message || e); rec.verdict = rec.excluded.length ? 'suspicious' : 'not-scanned'; return rec; });
   }
-  function loadChecked(buf) { return JSZip.loadAsync(buf).then(function (zip) { zipGuard(zip); return archiveScan(zip).then(function () { return zip; }); }); }
+  function loadChecked(buf) { return JSZip.loadAsync(buf).then(function (zip) { zipGuard(zip); return archiveScan(zip).then(function () { return zip; }); }); }   // never refuses on a scan result: findings are removed from the archive, a failed scan is recorded as not scanned
   // ---------- EPUB -> single HTML (port of the desktop converter) ----------
   function epubToHtml(buf) {
     return loadChecked(buf).then(function (zip) {
@@ -221,6 +240,32 @@
     return next();
   }
   var INFL = {};
+  // ---------- real quarantine ----------
+  // A file whose SHA-256 matches a TRUSTED fingerprint is not imported: it is kept, unchanged and inert, in its own IndexedDB store (never opened or executed from there), with its fingerprint, source name,
+  // date and reason. Nothing is deleted automatically. Restoring needs the user's explicit approval and re-checks the file first.
+  var LiQuar = (function () {
+    var DB = 'li-quarantine';
+    function open() { return new Promise(function (res, rej) { var r = indexedDB.open(DB, 1); r.onupgradeneeded = function () { r.result.createObjectStore('q', { keyPath: 'id' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+    function tx(mode, fn) { return open().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('q', mode), st = t.objectStore('q'), out = fn(st); t.oncomplete = function () { db.close(); res(out && out.result !== undefined ? out.result : undefined); }; t.onerror = function () { db.close(); rej(t.error); }; }); }); }
+    return {
+      put: function (file, meta) { var id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); return tx('readwrite', function (st) { return st.put({ id: id, blob: file.slice(0, file.size, 'application/octet-stream'), name: file.name, size: file.size, sha256: meta.sha256, rule: meta.rule, why: meta.why, at: Date.now() }); }).then(function () { return id; }); },
+      list: function () { return tx('readonly', function (st) { return st.getAll(); }).then(function (a) { return (a || []).map(function (r) { return { id: r.id, name: r.name, size: r.size, sha256: r.sha256, rule: r.rule, why: r.why, at: r.at }; }); }); },
+      get: function (id) { return tx('readonly', function (st) { return st.get(id); }); },
+      // explicit user action only
+      remove: function (id) { return tx('readwrite', function (st) { return st.delete(id); }); },
+      restore: function (id, approved) {
+        if (approved !== true) return Promise.reject(new Error('needs-user-approval'));
+        return LiQuar.get(id).then(function (r) { if (!r) throw new Error('not-found'); var f = new File([r.blob], r.name, { type: '' }); f.__liApproved = true;
+          return fileVerdict(f).then(function (v) { return importFile(f, true).then(function (res) { if (res && res.book) return LiQuar.remove(id).then(function () { return { restored: true, recheck: v.verdict, result: res }; }); return { restored: false, recheck: v.verdict, result: res }; }); }); });
+      }
+    };
+  })();
+  window.LiQuar = LiQuar;
+  // Whole-file check by content: SHA-256 of the file + its first bytes (not its name). Returns the engine's verdict; "not-scanned" when the engine is unavailable or the file is too large to hash in memory.
+  function fileVerdict(file) {
+    if (!(window.LiCore && window.LiCore.available && window.LiCore.available()) || file.size > 60 * 1048576) return Promise.resolve({ verdict: 'not-scanned' });
+    return file.arrayBuffer().then(function (buf) { var u = new Uint8Array(buf); return sha256Hex(u).then(function (h) { return window.LiCore.doc({ op: 'sec_scan', entries: [{ name: '(file)', head: hx(u.subarray(0, 512)), sha256: h, size: u.length }] }).then(function (r) { r = r || {}; return { verdict: r.verdict || 'not-scanned', sha256: h, finding: (r.findings || [])[0] }; }); }); }).catch(function () { return { verdict: 'not-scanned' }; });
+  }
   function importFile(file, forced) {
     var key = file.name + '|' + file.size + '|' + (forced ? 'f' : ''); if (INFL[key]) return Promise.resolve({ skipped: true });
     INFL[key] = 1; var done = function (r) { delete INFL[key]; return r; };
@@ -247,6 +292,13 @@
   }
   function importFile0(file, forced) {
     if (/\.lilib$/i.test(file.name)) return importPackage(file);
+    if (!file.__liApproved && !AUDIO_RE.test(file.name) && ALLOWED.test(file.name)) return fileVerdict(file).then(function (v) {
+      if (v.verdict === 'threat-confirmed') return LiQuar.put(file, { sha256: v.sha256, rule: v.finding && v.finding.rule, why: 'trusted fingerprint match' }).then(function (id) { return { quarantined: id, err: M('وُضع الملف في الحجر لأنه يطابق بصمة تهديد موثوقة (لم يُحذف ولم يُفتح): ', 'The file was placed in quarantine because it matches a trusted threat fingerprint (not deleted, not opened): ') + file.name }; });
+      return importFile1(file, forced);
+    });
+    return importFile1(file, forced);
+  }
+  function importFile1(file, forced) {
     if (!ALLOWED.test(file.name)) return Promise.resolve({ err: M('صيغة غير مدعومة: ', 'Unsupported format: ') + file.name });
     if (AUDIO_RE.test(file.name)) return importAudio(file);
     return file.arrayBuffer().then(function (buf) { return sha1(buf).then(function (hash) {
@@ -390,7 +442,7 @@
     }).catch(function (e) { return { err: M('تعذر قراءة الحزمة: ', 'Could not read the package: ') + file.name + ' (' + (e && e.message || e) + ')' }; });
   }
   function saveBlob(name, blob) {
-    if (NATIVE() && PL.Filesystem && PL.Share) return blobToB64(blob).then(function (b64) { return PL.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' }); }).then(function (r) { return PL.Share.share({ title: name, url: r.uri, dialogTitle: name }); }).catch(function () {});
+    if (NATIVE() && PL.Filesystem && PL.Share) return blobToB64(blob).then(function (b64) { return PL.Filesystem.writeFile({ path: 'shared/' + name, data: b64, directory: 'CACHE', recursive: true }); }).then(function (r) { return PL.Share.share({ title: name, url: r.uri, dialogTitle: name }); }).catch(function () {});
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return Promise.resolve();
   }
   // ---------- goals / notifications ----------

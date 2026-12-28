@@ -15,7 +15,7 @@ function server(env) { const proc = cp.spawn(BIN, ['--serve'], { stdio: ['pipe',
   // ---------- A. engine ----------
   const S = server({ LI_TEST: '1' }); await S.op('sec_reset');
   const pk = out + '/priv.pem'; const pub = JSON.parse(cp.execFileSync('node', [W + '/scripts/sec-sign-rules.js', 'gen', pk]).toString());
-  const rf = (v, extra) => { const f = out + '/rules' + v + '.json'; fs.writeFileSync(f, JSON.stringify(Object.assign({ v, issued: 1, blockedSchemes: ['javascript', 'data'], blockedExt: ['exe', 'zzz'], blockedHosts: ['evil.example'] }, extra || {}))); return f };
+  const rf = (v, extra) => { const f = out + '/rules' + v + '.json'; fs.writeFileSync(f, JSON.stringify(Object.assign({ v, issued: 1, expires: 4e12, blockedSchemes: ['javascript', 'data'], blockedExt: ['exe', 'zzz'], blockedHosts: ['evil.example'] }, extra || {}))); return f };
   const sign = (v, key) => JSON.parse(cp.execFileSync('node', [W + '/scripts/sec-sign-rules.js', 'sign', key || pk, rf(v)]).toString());
   const keys = pub.keys;
   ck('rules signed by the maintainer tool verify with the pinned key', (await S.op('sec_rules_verify', { envelope: sign(2), keys })).ok === true);
@@ -109,7 +109,7 @@ function server(env) { const proc = cp.spawn(BIN, ['--serve'], { stdio: ['pipe',
   const honest = await pg.evaluate(() => { const t = document.getElementById('liSecPanel') ? document.getElementById('liSecPanel').innerText : ''; const none = LiSec.assess(null), up = LiSec.assess({ protection: 'active' }); return { limits: /ليس مضاد|not an antivirus/.test(t), noUpd: /غير مفعّل|not configured/.test(t), unavail: none.level, upd: up.updates, lvl: up.level }; });
   ck('dashboard states the limits (not an antivirus) and the unconfigured rule updates', honest.limits && honest.noUpd && honest.upd === 'not-configured');
   ck('engine unavailable never shows a protected state; incomplete engine is "limited" at most basic', honest.unavail === 'unavailable' && honest.lvl !== 'attention');
-  // an EPUB that carries an executable is refused at import; ordinary books around it are unaffected
+  // an EPUB that carries an executable is still imported (reading is not blocked); the executable entry is left out and logged
   { const z2 = new JSZip(); z2.file('mimetype', 'application/epub+zip', { compression: 'STORE' }); z2.file('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
     z2.file('c.opf', '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:mz</dc:identifier><dc:title>Carries exe</dc:title><dc:language>en</dc:language></metadata><manifest><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>');
     z2.file('c1.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Innocent text.</p></body></html>'); z2.file('tools/helper.bin', Buffer.concat([Buffer.from('MZ'), Buffer.from([0x90, 0, 3, 0, 0, 0]), Buffer.from('This program cannot be run in DOS mode')]));
@@ -117,7 +117,14 @@ function server(env) { const proc = cp.spawn(BIN, ['--serve'], { stdio: ['pipe',
     const nb = await pg.evaluate(() => window.__liTest.books().length);
     await Promise.all([pg.waitForEvent('filechooser').then(fc => fc.setFiles([out + '/withexe.epub'])), pg.evaluate(() => window.api.add().catch(() => 0))]); await pg.waitForTimeout(2500);
     const na = await pg.evaluate(() => window.__liTest.books().length), ev2 = JSON.stringify(await L.op('sec_status'));
-    ck('EPUB carrying an executable is refused at import and logged; the library is unchanged', na === nb && /archive-rejected/.test(ev2), { nb, na }); }
+    const sc2 = await pg.evaluate(() => window.__liScan && window.__liScan.last);
+    ck('EPUB carrying an executable is imported, the executable entry is left out and logged, the scan record says so', na === nb + 1 && /archive-entry-excluded/.test(ev2) && sc2 && sc2.excluded.includes('tools/helper.bin') && sc2.verdict === 'suspicious' && sc2.unscanned === 0, { nb, na, sc2 }); }
+  // a file that matches a trusted fingerprint (EICAR test string) goes to a real quarantine instead of the library; restore needs approval
+  { fs.writeFileSync(out + '/eicar.txt', 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*');
+    const nb = await pg.evaluate(() => window.__liTest.books().length);
+    await pg.evaluate(async p => { const b = new Blob([p]); window.__eic = new File([b], 'notes.txt'); }, fs.readFileSync(out + '/eicar.txt', 'utf8'));
+    const r = await pg.evaluate(async () => { const res = await window.api.addFile(window.__eic).catch(e => ({ e: String(e) })); const l = await window.LiQuar.list(); let appr = 'x'; try { await window.LiQuar.restore(l[0].id) } catch (e) { appr = e.message } return { res: JSON.stringify(res).slice(0, 200), n: l.length, appr, sha: l[0] && l[0].sha256, nb: window.__liTest.books().length } });
+    ck('trusted-fingerprint file is quarantined (kept, not imported); restore without approval is refused', r.n === 1 && r.nb === nb && r.appr === 'needs-user-approval' && /^275a021b/.test(r.sha || ''), r); }
   // Android security channel protocol (li-core.js <-> LiSecBridge), with a stand-in for the native listener
   { const code = fs.readFileSync(W + '/web-src/li-core.js', 'utf8'); const p2 = await ctx.newPage(); await p2.goto('about:blank');
     const r = await p2.evaluate(async c => {
