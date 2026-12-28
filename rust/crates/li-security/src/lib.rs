@@ -318,8 +318,7 @@ fn scan(s: &mut Sec, req: &Value) -> Value {
             if unsafe_path(&name) { why = Some(("unsafe-path", "suspicious")) }
             else if low.ends_with("vbaproject.bin") { why = Some(("office-macro", "suspicious")) }
             else if ext_rules.contains(&ext) { why = Some(("blocked-extension", "suspicious")) }
-            else if matches!(k, "windows-executable" | "elf-executable" | "macho-or-java-class" | "android-dex") { why = Some((k, "suspicious")) }
-            else if k == "script-shebang" { why = Some((k, "suspicious")) }
+            else if matches!(k, "windows-executable" | "elf-executable" | "macho-or-java-class" | "android-dex" | "script-shebang") { why = Some((k, "suspicious")) }
             else if size > 1_000_000 && csize > 0 && size / csize > 200 { why = Some(("compression-bomb", "suspicious")) }
             else if matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "ttf" | "otf" | "woff" | "woff2" | "mp3" | "m4a" | "ogg") && (k == "markup-or-script" || k == "zip" || k == "archive" || k == "pdf") { why = Some(("type-mismatch", "suspicious")) }
             else if !EXPECTED_EXT.contains(&ext.as_str()) && !head.is_empty() && head.iter().take(256).any(|b| *b == 0) && !matches!(k, "png" | "jpeg" | "gif" | "webp") && !(head.starts_with(b"RIFF") || head.starts_with(b"OggS") || head.starts_with(b"wOF")) { why = Some(("unexpected-binary", "suspicious")) }
