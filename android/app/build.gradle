@@ -12,8 +12,8 @@ android {
         applicationId "com.livingideas.library"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 22
-        versionName "2.2.0"
+        versionCode 23
+        versionName "2.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // -PliAbi=arm64-v8a builds an APK with one ABI (used only to run the ARM64 libraries under emulator translation). Normal builds keep all four.
         if (project.hasProperty('liAbi')) { ndk { abiFilters project.property('liAbi') } }

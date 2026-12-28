@@ -4,7 +4,7 @@
    puts on every book frame. Not an antivirus: it covers the application's own boundary. */
 (function () {
   'use strict';
-  var KEY = 'li-sec-v1', mem = [], perfMin = {}, perf = null, saveT = null, stopped = {}, performers = {}, cfg = null, keys = null, ready = null;
+  var KEY = 'li-sec-v1', mem = [], perfMin = {}, perf = null, saveT = null, stopped = {}, performers = {}, cfg = null, keys = null, ready = null, integ = null;
   function core() { return !!(window.LiCore && window.LiCore.available && window.LiCore.available() && window.LiCore.doc); }
   function call(op, req) { return window.LiCore.doc(Object.assign({ op: op }, req || {})); }
   function ar() { return (window.LANG || document.documentElement.lang || 'ar').slice(0, 2) === 'ar'; }
@@ -69,7 +69,7 @@
             var core_ = bad.filter(function (n) { return /^(platform-android|li-core|li-jobs|li-sec|reader|dock|library)\./.test(n); });
             var evs = bad.length >= 3 && core_.length >= 3 ? [Sec.event('integrity-core-mismatch', { component: 'app-files', detail: core_.slice(0, 3).join(',') })] : bad.slice(0, 5).map(function (n) { return Sec.event('integrity-mismatch', { component: 'app-files', target: n }); });
             if (!bad.length) evs.push(Sec.event('integrity-ok', { component: 'app-files', detail: names.length + ' files' }));
-            return Promise.all(evs).then(function () { return call('sec_scan_done', {}); }).then(function () { save(); return { checked: names.length, bad: bad }; });
+            return Promise.all(evs).then(function () { return call('sec_scan_done', {}); }).then(function () { save(); integ = { checked: names.length, bad: bad.length, at: Date.now() }; return { checked: names.length, bad: bad }; });
           });
       });
     },
@@ -83,18 +83,45 @@
       idle(function () { ready.then(function () { return Sec.checkAppFiles(); }).then(function () { return Sec.updateRules(); }).catch(function () { }); });
       return ready;
     },
+    /* The one honest summary the UI shows. Levels: unavailable (no engine), limited (engine runs but a part of the boundary or of the updates is missing),
+       attention, safe-mode, basic (engine runs and nothing it checks is failing). There is deliberately no level called "protected": this is not an antivirus. */
+    assess: function (s) {
+      var android = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      var channel = android ? (window.LiNative ? 'ok' : 'unavailable') : 'n/a';
+      var updates = (keys && keys.length && cfg && cfg.rulesUrl) ? 'configured' : 'not-configured';
+      var gaps = [];
+      if (!s) return { level: 'unavailable', gaps: ['engine'], channel: channel, updates: updates };
+      if (channel === 'unavailable') gaps.push('native-channel');
+      if (!window.LiSecBridge && android) gaps.push('security-channel');
+      if (updates !== 'configured') gaps.push('updates');
+      if (integ && integ.bad) gaps.push('integrity');
+      if (!integ) gaps.push('integrity-unchecked');
+      var level = s.protection === 'safe-mode' ? 'safe-mode' : s.protection === 'attention' ? 'attention' : (gaps.some(function (g) { return g !== 'updates' && g !== 'integrity-unchecked'; }) ? 'limited' : 'basic');
+      return { level: level, gaps: gaps, channel: channel, updates: updates, integrity: integ };
+    },
     openDashboard: function () {
       var old = document.getElementById('liSecPanel'); if (old) old.remove();
-      Promise.all([Sec.status(), window.LiJobs ? window.LiJobs.list() : [], window.LiJobs ? window.LiJobs.resource() : null]).then(function (a) {
+      Promise.all([Sec.status(), window.LiJobs ? window.LiJobs.list() : [], window.LiJobs ? window.LiJobs.resource() : null, loadCfg()]).then(function (a) {
         var s = a[0], jobs = a[1] || [], res = a[2], o = document.createElement('div'); o.id = 'liSecPanel';
         o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px';
         var b = document.createElement('div'); b.dir = ar() ? 'rtl' : 'ltr'; b.style.cssText = 'background:var(--bg,#fff);color:var(--fg,#222);max-width:520px;width:100%;max-height:88vh;overflow:auto;border-radius:14px;padding:16px 18px;font:14px/1.6 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)';
         function h(t) { var e = document.createElement('h3'); e.textContent = t; e.style.cssText = 'margin:14px 0 4px;font-size:15px'; b.appendChild(e); }
         function p(t) { var e = document.createElement('div'); e.textContent = t; e.style.cssText = 'opacity:.85'; b.appendChild(e); }
         var t0 = document.createElement('h2'); t0.textContent = T('الحماية والمهام', 'Protection and tasks'); t0.style.cssText = 'margin:0 0 6px;font-size:17px'; b.appendChild(t0);
+        var A = Sec.assess(s), LV = {
+          unavailable: T('الحالة: المحرك غير متاح — لا توجد حماية من هذه الطبقة', 'Status: engine unavailable - this layer provides no protection'),
+          limited: T('الحالة: محدودة — المحرك يعمل لكن جزءاً من الحدود غير متاح (انظر أدناه)', 'Status: limited - the engine runs but part of the boundary is unavailable (see below)'),
+          attention: T('الحالة: هناك ما يستحق الانتباه', 'Status: something needs attention'),
+          'safe-mode': T('الحالة: الوضع الآمن مفعّل', 'Status: Safe Mode is on'),
+          basic: T('الحالة: الفحوص الأساسية للتطبيق تعمل (ليست حماية شاملة)', 'Status: the application\'s basic checks are running (not comprehensive protection)')
+        };
+        var st = document.createElement('div'); st.textContent = LV[A.level]; st.style.cssText = 'font-weight:600;padding:6px 8px;border-radius:8px;margin:4px 0;background:' + (A.level === 'basic' ? 'rgba(128,128,128,.15)' : 'rgba(200,120,0,.18)'); b.appendChild(st);
+        var GT = { engine: T('محرك الحماية غير محمّل (النواة الأصلية غير متاحة)', 'Protection engine not loaded (native core unavailable)'), 'native-channel': T('قناة الوظائف الأصلية غير متاحة على هذا الـ WebView: ميزات الهاتف المعتمدة عليها معطّلة', 'Native-function channel unavailable on this WebView: features that depend on it are disabled'), 'security-channel': T('قناة الأمان الأصلية غير متاحة', 'Native security channel unavailable'), updates: T('تحديث القواعد الموقّع غير مفعّل: مفتاح التوقيع وعنوان التحديث غير مضبوطين — القواعد المدمجة فقط', 'Signed rule updates are not configured: no signing key or update address is set - bundled rules only'), integrity: T('ملفات التطبيق لا تطابق قائمة البناء', 'App files do not match the build manifest'), 'integrity-unchecked': T('فحص سلامة ملفات التطبيق لم يكتمل بعد في هذه الجلسة', 'App file integrity check has not completed in this session') };
+        if (A.gaps.length) { h(T('ما هو غير مكتمل', 'What is incomplete')); A.gaps.forEach(function (g) { p('• ' + (GT[g] || g)); }); }
+        h(T('ما يفعله المحرك', 'What the engine does')); p(T('يتحقق من حدود التطبيق نفسه: يفحص رؤوس الملفات وأسماءها وامتداداتها عند استيراد EPUB/ZIP، يطبّق سياسة أمان على صفحات الكتب، يقيّد الجسر الأصلي، يكشف تغيّر ملفات التطبيق، ويدير الوضع الآمن.', 'It checks the application\'s own boundary: file names, extensions and headers at EPUB/ZIP import, a content policy on book pages, the restricted native bridge, changes to the app files, and Safe Mode.'));
+        h(T('حدوده', 'Its limits')); p(T('ليس مضاد فيروسات: لا يفحص الملفات بحثاً عن برمجيات خبيثة بتوقيعات أو بنموذج تعلّم آلي، ولا يفحص بقية الجهاز، ولا يحمي من كل هجوم. لا تعتمد عليه بديلاً عن حماية النظام. لم يُختبر على جهاز حقيقي ضمن هذه النسخة.', 'It is not an antivirus: it does not scan files for malware with signatures or a machine-learning model, does not scan the rest of the device, and does not stop every attack. Do not treat it as a replacement for system protection.'));
         if (!s) { p(T('محرك الحماية غير متاح في هذه النسخة (النواة الأصلية غير محمّلة).', 'The protection engine is not available in this build (native core not loaded).')); }
         else {
-          var label = { active: T('الحماية تعمل', 'Protection is active'), attention: T('هناك ما يستحق الانتباه', 'Something needs attention'), 'safe-mode': T('الوضع الآمن مفعّل', 'Safe Mode is on') }[s.protection] || s.protection; p(label);
           h(T('قواعد الحماية', 'Protection rules')); p(T('الإصدار ', 'Version ') + s.rules.version + (s.rules.signed ? T(' (موقّع)', ' (signed)') : T(' (مدمج في التطبيق)', ' (bundled)')) + (s.rules.updatedAt ? ' — ' + new Date(s.rules.updatedAt).toLocaleDateString() : ''));
           h(T('آخر فحص', 'Last check')); p(s.lastScan ? new Date(s.lastScan).toLocaleString() : T('لم يُجرَ بعد', 'not yet'));
           h(T('ملفات معزولة', 'Isolated files')); p((s.quarantined || []).length ? s.quarantined.join('، ') : T('لا يوجد', 'none'));

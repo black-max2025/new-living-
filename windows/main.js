@@ -2,6 +2,8 @@
 const { app, BrowserWindow, protocol, net, ipcMain, shell, Notification, Tray, Menu, nativeImage, session, powerSaveBlocker } = require('electron');
 const path = require('path'), url = require('url'), fs = require('fs'), os = require('os'), { Worker } = require('worker_threads');
 const { dialog } = require('electron');
+const ipcGuard = require('./ipc-guard');
+ipcGuard.guardAll(ipcMain);   // before the first handler: every channel answers the app's own top frame only
 
 const ROOT = path.join(__dirname, 'app');
 const ICON = path.join(__dirname, 'build', 'icon.png');
@@ -29,7 +31,6 @@ function createWindow() {
 const liCore = require('./li-core.js');
 ipcMain.handle('licore:info', () => liCore.info());
 // Phase 7/8: only the app's own top frame may call the core, and never to reset or downgrade the protection (windows/ipc-guard.js)
-const ipcGuard = require('./ipc-guard');
 const secNative = require('./sec-native').create({ core: liCore, root: ROOT, dir: path.join(app.getPath('userData'), 'li-sec') });
 app.whenReady().then(() => { try { secNative.init(); setTimeout(() => { try { secNative.checkFiles(app.getVersion()); } catch (e) {} }, 6000); } catch (e) { console.warn('security init failed', e && e.message); } });
 ipcMain.handle('licore:doc', (e, json) => ipcGuard.refuse(e, json) || secNative.fromPage(json) || JSON.stringify({ ok: false, error: 'bad-request' }));
@@ -57,7 +58,7 @@ app.whenReady().then(() => {
   });
   // Voice packs hosted as GitHub release files send no CORS header: allow the page to read exactly those files (voice pack download manager)
   session.defaultSession.webRequest.onHeadersReceived({ urls: ['https://github.com/ARBO-TEAM/*', 'https://*.githubusercontent.com/*'] }, (d, cb) => { const h = d.responseHeaders || {}; Object.keys(h).forEach(k => { if (k.toLowerCase() === 'access-control-allow-origin') delete h[k]; }); h['access-control-allow-origin'] = ['*']; cb({ responseHeaders: h }); });
-  session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(['notifications', 'fullscreen', 'clipboard-sanitized-write'].includes(perm)));
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => cb(['notifications', 'fullscreen', 'clipboard-sanitized-write'].includes(perm) && ipcGuard.trustedPermission(wc, details)));
   createWindow();
 });
 

@@ -13,4 +13,13 @@ function refuse(e, json) {
   if (BLOCKED.has(op)) return JSON.stringify({ ok: false, error: 'op-not-allowed' });
   return null;
 }
-module.exports = { refuse, BLOCKED, trustedSender };
+// Every channel of the main process (not only licore:doc) answers the app's own top frame only: a frame or window that is not the main frame of the app window gets nothing
+// (invoke: a refusal, send/sendSync: dropped with an empty returnValue). Must run before the first ipcMain.handle/on.
+function guardAll(ipc) {
+  const h = ipc.handle.bind(ipc), o = ipc.on.bind(ipc);
+  ipc.handle = (ch, fn) => h(ch, (e, ...a) => { if (!trustedSender(e)) throw new Error('untrusted-sender'); return fn(e, ...a); });
+  ipc.on = (ch, fn) => o(ch, (e, ...a) => { if (!trustedSender(e)) { try { e.returnValue = null; } catch (x) { } return; } return fn(e, ...a); });
+}
+// permission requests (notifications, fullscreen, clipboard write) are granted only to the app's own main frame
+function trustedPermission(wc, details) { try { return /^app:/i.test(String(details && details.requestingUrl || wc.getURL())) && (!details || details.isMainFrame !== false); } catch (x) { return false; } }
+module.exports = { refuse, BLOCKED, trustedSender, guardAll, trustedPermission };

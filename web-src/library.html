@@ -623,7 +623,7 @@ function setLang(l,persist){LANG=LANGS.some(function(x){return x[0]===l})?l:'ar'
   [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.classList.toggle('on',b.dataset.lang===LANG)});
   loc(document.body);document.title='Living Ideas';mo.takeRecords();if(persist)window.api.settings({lang:LANG}).then(function(s){S=s;render();loc(document.body);if(window.__aiOpen){aiLastHtml='';aiDraw()}});else{render();if(window.__aiOpen){aiLastHtml='';aiDraw()}}}
 document.addEventListener('visibilitychange',function(){document.documentElement.setAttribute('data-live',document.hidden?'0':'1')});
-window.addEventListener('message',function(e){var d=e.data;if(d&&d.liBook&&d.type==='themeReq')pushTheme()});
+window.addEventListener('message',function(e){var d=e.data;if(d&&d.liBook&&d.type==='themeReq'){pushTheme();try{var fr=document.getElementById('frame');if(window.__audioFile&&fr&&e.source===fr.contentWindow)fr.contentWindow.postMessage(window.__audioFile,'*')}catch(x){}}});
 ['frame','pframe'].forEach(function(n){var f=document.getElementById(n);if(f)f.addEventListener('load',pushTheme)});
 (function(){var raf=0,cur=null,ev=null;function off(){if(cur){cur.classList.remove('tilt');cur.style.removeProperty('--rx');cur.style.removeProperty('--ry');cur=null}}
 document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse'||document.documentElement.getAttribute('data-motion')!=='dynamic'){if(cur)off();return}var t=e.target.closest&&e.target.closest('.tile,.bt.b-hero');if(cur&&cur!==t)off();if(!t)return;cur=t;ev=e;if(raf)return;raf=requestAnimationFrame(function(){raf=0;if(!cur||!ev)return;var r=cur.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5,b=cur.classList.contains('tile')?-7:0;cur.classList.add('tilt');cur.style.setProperty('--ry',(b+x*10).toFixed(1)+'deg');cur.style.setProperty('--rx',(-y*8).toFixed(1)+'deg')})},{passive:true});
@@ -639,7 +639,7 @@ function openBook(id,go){
   bgq=bgq.filter(function(j){return j.id!==id});if(bgCur&&bgCur.id===id)bgStop(false);delete trSt[id];cur=b;pending=go||null;lastAct=Date.now();secAcc=0;b.lastRead=Date.now();window.api.update(id,{lastRead:b.lastRead}).then(keep);
   var R=$('#reader'),f=$('#frame'),p=$('#pframe');R.classList.remove('bar');closePanel();$('#find').classList.remove('on');$('#pop').classList.remove('on');
   fixBar=b.format==='audio'||!S.settings.autoHideBar;endShown=(b.progress>=98);$('#endcard').classList.remove('on');R.classList.toggle('fix',fixBar);rbar();
-  if(park&&park.id===id){unpark()}else{p.style.display='none';p.src='about:blank';f.style.display='block';f.removeAttribute('srcdoc');f.src='about:blank';Promise.resolve(window.api.frameSrc(b)).then(function(x){if(!cur||cur.id!==id)return;setSandbox(f,x.iso);if(x.srcdoc!=null)f.srcdoc=x.srcdoc;else f.src=x.src})}
+  if(park&&park.id===id){unpark()}else{p.style.display='none';p.src='about:blank';f.style.display='block';f.removeAttribute('srcdoc');f.src='about:blank';Promise.resolve(window.api.frameSrc(b)).then(function(x){if(!cur||cur.id!==id)return;window.__audioFile=x.audioFile||null;setSandbox(f,x.iso);if(x.srcdoc!=null)f.srcdoc=x.srcdoc;else f.src=x.src})}
   R.classList.add('on');if(!fixBar){R.classList.add('bar');setTimeout(function(){if(!hoverBar)R.classList.remove('bar')},2600)}
 }
 /* Imported HTML/EPUB on Android runs in an opaque origin (no allow-same-origin): it cannot reach the app's objects, storage or native bridge. App-made templates (PDF, audio) and the other platforms keep the same-origin frame. */

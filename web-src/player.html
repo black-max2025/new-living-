@@ -45,6 +45,8 @@ document.addEventListener('keydown',function(e){if(e.code==='Space'){e.preventDe
 function ast(){P({type:'astate',playing:!au.paused&&!au.ended,pos:au.currentTime||0,dur:isFinite(au.duration)?au.duration:0})}
 au.addEventListener('play',ast);au.addEventListener('pause',ast);au.addEventListener('ended',ast);au.addEventListener('loadedmetadata',ast);
 setInterval(function(){if(!au.paused){P({type:'act'});rep();ast()}},4000);
+/* in an opaque-origin frame the app's blob URLs cannot be opened, so the page hands the file (and cover) over as Blob objects and this frame makes its own URLs */
+addEventListener('message',function(e){var d=e.data;if(!d||d.liCmd!=='file'||au.getAttribute('src'))return;if(d.cover instanceof Blob)try{$('cv').innerHTML='<img alt="" src="'+URL.createObjectURL(d.cover)+'">'}catch(x){}if(d.blob instanceof Blob){au.src=URL.createObjectURL(d.blob);au.load()}});
 addEventListener('message',function(e){var d=e.data;if(!d||d.liCmd!=='acmd')return;var c=d.c,v=+d.v||0;
   if(c==='play')tryPlay();else if(c==='pause')au.pause();else if(c==='toggle'){if(au.paused)tryPlay();else au.pause()}
   else if(c==='fwd')au.currentTime=Math.min((au.duration||1e9)-1,au.currentTime+(v||30));else if(c==='back')au.currentTime=Math.max(0,au.currentTime-(v||15));else if(c==='seek')au.currentTime=Math.max(0,v)});
