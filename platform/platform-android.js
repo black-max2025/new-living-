@@ -244,15 +244,32 @@
   // A file whose SHA-256 matches a TRUSTED fingerprint is not imported: it is kept, unchanged and inert, in its own IndexedDB store (never opened or executed from there), with its fingerprint, source name,
   // date and reason. Nothing is deleted automatically. Restoring needs the user's explicit approval and re-checks the file first.
   var LiQuar = (function () {
-    var DB = 'li-quarantine';
+    var DB = 'li-quarantine', DIR = 'quarantine';
+    // Android (real Capacitor Filesystem): files and metadata live in the app's private files folder under quarantine/, which the backup rules exclude, apart from the library's IndexedDB.
+    // Elsewhere (Windows, desktop browsers, tests): a separate IndexedDB database in the app's own profile (the app's .lilib export never includes it).
+    var FS = function () { var f = PL.Filesystem; return (NATIVE() && f && f.readdir && f.writeFile) ? f : null; };
     function open() { return new Promise(function (res, rej) { var r = indexedDB.open(DB, 1); r.onupgradeneeded = function () { r.result.createObjectStore('q', { keyPath: 'id' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
     function tx(mode, fn) { return open().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('q', mode), st = t.objectStore('q'), out = fn(st); t.oncomplete = function () { db.close(); res(out && out.result !== undefined ? out.result : undefined); }; t.onerror = function () { db.close(); rej(t.error); }; }); }); }
+    var pub = function (r) { return { id: r.id, name: r.name, size: r.size, sha256: r.sha256, rule: r.rule, why: r.why, at: r.at }; };
+    function fput(f, file, meta) { var id = meta.id; return blobToB64(file).then(function (b64) { return f.mkdir({ path: DIR, directory: 'DATA', recursive: true }).catch(function () {}).then(function () { return f.writeFile({ path: DIR + '/' + id + '.bin', data: b64, directory: 'DATA' }); }); }).then(function () { return f.writeFile({ path: DIR + '/' + id + '.json', data: btoa(unescape(encodeURIComponent(JSON.stringify(meta)))), directory: 'DATA' }); }); }
     return {
-      put: function (file, meta) { var id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); return tx('readwrite', function (st) { return st.put({ id: id, blob: file.slice(0, file.size, 'application/octet-stream'), name: file.name, size: file.size, sha256: meta.sha256, rule: meta.rule, why: meta.why, at: Date.now() }); }).then(function () { return id; }); },
-      list: function () { return tx('readonly', function (st) { return st.getAll(); }).then(function (a) { return (a || []).map(function (r) { return { id: r.id, name: r.name, size: r.size, sha256: r.sha256, rule: r.rule, why: r.why, at: r.at }; }); }); },
-      get: function (id) { return tx('readonly', function (st) { return st.get(id); }); },
+      backend: function () { return FS() ? 'files' : 'indexeddb'; },
+      put: function (file, meta) {
+        var id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec = { id: id, name: file.name, size: file.size, sha256: meta.sha256, rule: meta.rule, why: meta.why, at: Date.now() }, f = FS();
+        if (f) return fput(f, file, rec).then(function () { return id; });
+        rec.blob = file.slice(0, file.size, 'application/octet-stream'); return tx('readwrite', function (st) { return st.put(rec); }).then(function () { return id; });
+      },
+      list: function () { var f = FS();
+        if (f) return f.readdir({ path: DIR, directory: 'DATA' }).then(function (r) { var ms = (r.files || []).map(function (x) { return typeof x === 'string' ? x : x.name; }).filter(function (n) { return /\.json$/.test(n); });
+          return Promise.all(ms.map(function (n) { return f.readFile({ path: DIR + '/' + n, directory: 'DATA' }).then(function (d) { try { return pub(JSON.parse(decodeURIComponent(escape(atob(d.data))))); } catch (e) { return null; } }); })); }, function () { return []; }).then(function (a) { return a.filter(Boolean); });
+        return tx('readonly', function (st) { return st.getAll(); }).then(function (a) { return (a || []).map(pub); }); },
+      get: function (id) { var f = FS();
+        if (f) return LiQuar.list().then(function (l) { var m = l.filter(function (x) { return x.id === id; })[0]; if (!m) return null; return f.readFile({ path: DIR + '/' + id + '.bin', directory: 'DATA' }).then(function (d) { m.blob = b64ToBlob(d.data, 'application/octet-stream'); return m; }); });
+        return tx('readonly', function (st) { return st.get(id); }); },
       // explicit user action only
-      remove: function (id) { return tx('readwrite', function (st) { return st.delete(id); }); },
+      remove: function (id) { var f = FS();
+        if (f) return Promise.all(['.bin', '.json'].map(function (e) { return f.deleteFile({ path: DIR + '/' + id + e, directory: 'DATA' }).catch(function () {}); }));
+        return tx('readwrite', function (st) { return st.delete(id); }); },
       restore: function (id, approved) {
         if (approved !== true) return Promise.reject(new Error('needs-user-approval'));
         return LiQuar.get(id).then(function (r) { if (!r) throw new Error('not-found'); var f = new File([r.blob], r.name, { type: '' }); f.__liApproved = true;

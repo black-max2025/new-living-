@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Auto Backup: the user's library data is still backed up; caches, shared-export copies are not copied. The WebView stores (library, security state, quarantine) share one IndexedDB directory and cannot be excluded one by one. -->
+<!-- Auto Backup: the user's library data is still backed up; caches, shared-export copies are not copied. Quarantined files live in files/quarantine and are excluded. The WebView's own stores (library, security state) are one directory; the security state is re-verified when imported. -->
 <full-backup-content>
     <exclude domain="cache" path="." />
     <exclude domain="no_backup" path="." />
+    <exclude domain="file" path="quarantine" />
+    <exclude domain="file" path="NoCloud/quarantine" />
 </full-backup-content>
