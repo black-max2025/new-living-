@@ -7,6 +7,7 @@ const port=srv.address().port,pa=fs.readFileSync(__dirname+'/../platform/platfor
 const fnOf=(n)=>{const a=pa.indexOf('function '+n+'()');let d=0,i=pa.indexOf('{',a);for(let j=i;j<pa.length;j++){if(pa[j]=='{')d++;else if(pa[j]=='}'){d--;if(d==0)return pa.slice(a,j+1)}}};
 const viewer=(file,extra)=>{let h=fs.readFileSync(__dirname+'/../web-src/pdfviewer.html','utf8').replace(/book:\/\/__ID__\/__pdfjs\//g,'/pdfjs/').replace(/book:\/\/__ID__\/__file/g,'/'+file).replace(/__ID__/g,'x').replace(/__TITLE__/g,'t').replace(/__LANG__/g,'ar');
  const pre=`<script>window.__LI=${JSON.stringify({ui:'ar',id:'x'+file,url:'/'+file,base:'/pdfjs/'})};window.__msgs=[];addEventListener('message',e=>{if(e.data&&e.data.liBook)__msgs.push(e.data)});${extra||''}<\/script>`;
+ h=require('./lib-pdf-standalone')(h,file);
  return h.replace(/(<script src="[^"]*pdf\.min\.js"><\/script>)/,m=>pre+m+`<script>(${fnOf('PDFN')})();<\/script>`)};
 (async()=>{const br=await chromium.launch();const fail=[];const ck=(n,c)=>{if(!c)fail.push(n)};
 // 1. a picture of page 1 of the plain PDF, and where its lines are

@@ -253,7 +253,7 @@
     if (pdfLib) return Promise.resolve(pdfLib);
     if (window['pdfjs-dist/build/pdf']) { pdfLib = window['pdfjs-dist/build/pdf']; return Promise.resolve(pdfLib); }
     return new Promise(function (res, rej) {
-      var s = document.createElement('script'); s.src = 'pdfjs/pdf.min.js'; s.onload = function () { pdfLib = window['pdfjs-dist/build/pdf']; pdfLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.js'; blobUrl('pdfjs/pdf.worker.min.js').then(function (u) { if (u) pdfLib.GlobalWorkerOptions.workerSrc = u; res(pdfLib); }); }; s.onerror = function () { rej(new Error('pdfjs')); }; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = 'pdfjs/pdf.min.js'; s.onload = function () { pdfLib = window['pdfjs-dist/build/pdf']; blobUrl('pdfjs/pdf.worker.min.js').then(function (u) { try { /* pdf.js 6 starts MODULE workers by itself; the bundled worker is a classic script, so the page makes the worker (Chrome 70 syntax, no module workers needed) */ pdfLib.GlobalWorkerOptions.workerPort = new Worker(u || 'pdfjs/pdf.worker.min.js'); } catch (e) { pdfLib.GlobalWorkerOptions.workerSrc = u || 'pdfjs/pdf.worker.min.js'; } res(pdfLib); }); }; s.onerror = function () { rej(new Error('pdfjs')); }; document.head.appendChild(s);
     });
   }
   var G = window.__PDFGEO, median = G.median, pageLines = G.pageLines, readingOrder = G.readingOrder;
@@ -695,7 +695,7 @@
   function pdfToHtml0(buf, name, onProgress, opts) {
     opts = opts || {};
     return loadPdfJs().then(function (lib) {
-      return lib.getDocument({ data: new Uint8Array(buf.slice(0)), cMapUrl: 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: 'pdfjs/standard_fonts/' }).promise.then(function (doc) {
+      return lib.getDocument({ data: new Uint8Array(buf.slice(0)), isEvalSupported: false, cMapUrl: 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: 'pdfjs/standard_fonts/', wasmUrl: 'pdfjs/wasm/', iccUrl: 'pdfjs/iccs/' }).promise.then(function (doc) {
         figCtx = { doc: doc, lib: lib };
         var n = doc.numPages, pages = [], chars = 0, meta = {};
         var step = function (i) {
