@@ -20,6 +20,30 @@
     });
     return out;
   }
+  // Vowel marks / shadda that a PDF draws as their own tiny text items (above or below the letter) are put back into the word they belong to.
+  // Left alone they sort into the wrong place (their own x, their own y) and show up as a stray mark after a space ("إن ّه").
+  var MARKONLY = /^[\u064B-\u0652\u0670]+$/, LETTER = /[\u0621-\u064A\u0671]/;
+  function attachMarks(its) {
+    var marks = [], base = [];
+    its.forEach(function (it) { (MARKONLY.test(it.s) ? marks : base).push(it); });
+    if (!marks.length) return its;
+    var kept = [];
+    marks.forEach(function (m) {
+      var cx = m.x + m.w / 2, best = null, bd = 1e9;
+      base.forEach(function (b) {
+        if (!LETTER.test(b.s) || Math.abs(b.y - m.y) > b.fs * 1.2) return;
+        var d = cx < b.x ? b.x - cx : (cx > b.x + b.w ? cx - (b.x + b.w) : 0); if (d < bd) { bd = d; best = b; }
+      });
+      if (!best || bd > best.fs * 0.6) { kept.push(m); return; }
+      var ch = Array.from(best.s), pos = []; ch.forEach(function (c, i) { if (LETTER.test(c)) pos.push(i); });
+      var n = pos.length, k = 0, kd = 1e9;
+      // letters run right to left: the i-th letter of the word sits at x = right edge - (i + 0.5) * width / n
+      for (var i = 0; i < n; i++) { var xi = best.x + best.w - (i + 0.5) * best.w / n, dd = Math.abs(xi - cx); if (dd < kd) { kd = dd; k = i; } }
+      var at = pos[k] + 1; while (at < ch.length && !LETTER.test(ch[at]) && /[\u064B-\u0652\u0670]/.test(ch[at])) at++;
+      ch.splice(at, 0, m.s); best.s = ch.join('');
+    });
+    return base.concat(kept);
+  }
   function prep(items) {
     var its = [];
     items.forEach(function (it) {
@@ -28,6 +52,7 @@
       if (Math.abs(t[1]) > Math.abs(t[0]) * 0.5) return;   // rotated text (side stamps)
       its.push({ s: it.str.normalize('NFKC'), x: t[4], y: t[5], w: it.width || 0, fs: fs });   // NFKC turns Arabic presentation forms back into normal letters
     });
+    its = attachMarks(its);
     its.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
     var rows = [];
     its.forEach(function (it) {

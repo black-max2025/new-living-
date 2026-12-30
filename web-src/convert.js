@@ -554,7 +554,7 @@
     onP = function (p, l) { try { if (N0 && N0.keepAlive && Date.now() - kaT > 1500) { kaT = Date.now(); kaOn = true; N0.keepAlive(true, TT('جارٍ تحويل الكتاب', 'Converting the book') + ' · ' + (p || 0) + '%', String(l || '').replace(/ · .*$/, ''), p || 0); } } catch (e) {} if (onP0) onP0(p, l); };
     var kaOff = function () { if (kaOn && N0 && N0.keepAlive) { kaOn = false; try { N0.keepAlive(false, '', '', 0); } catch (e) {} } };
     var durs = [], pend = count, eta = function () { return etaText(durs, pend); };
-    var label = function (i) { return TT('جارٍ قراءة النص من الصفحة ' + i + ' من ' + count, 'Reading text from page ' + i + ' of ' + count) + (engine ? ' · ' + engine : (useAI ? '' : ' · Tesseract')) + eta(); };
+    var label = function (i) { var o = cx && cx.pageOf ? cx.pageOf(i) : 0; return (o ? TT('جارٍ قراءة الصفحة ' + o + ' من المستند (' + cx.docPages + ' صفحة). صفحات OCR: ' + i + ' من ' + count, 'Reading page ' + o + ' of the document (' + cx.docPages + ' pages). OCR pages: ' + i + ' of ' + count) : TT('جارٍ قراءة النص من الصفحة ' + i + ' من ' + count, 'Reading text from page ' + i + ' of ' + count)) + (engine ? ' · ' + engine : (useAI ? '' : ' · Tesseract')) + eta(); };
     var engine = '', tessOk = false, winPad = null;
     padAnswer = null;
     var ensureWorker = function () { return worker ? Promise.resolve() : makeWorker(langs).then(function (w) { worker = w; }); };
@@ -570,8 +570,9 @@
       });
     };
     // pages already read are kept, so a stopped or interrupted conversion of the same file continues where it stopped
-    var rkey = cx && cx.key ? 'li-ocrp:' + cx.key : '', saved = {};
-    if (rkey) { try { saved = JSON.parse(localStorage.getItem(rkey) || '{}') || {}; } catch (e) { saved = {}; } }
+    var rkey = '', saved = {};
+    // the saved set is named by the file, the exact page list and the kind of reader (AI reader or Tesseract), so a different reader never reuses the other's pages
+    var initSaved = function () { if (!(cx && cx.key)) return; rkey = 'li-ocrp:' + cx.key + '|' + (useAI ? (webAvail() ? 'ai-web' : 'ai-win') : 'tess'); try { saved = JSON.parse(localStorage.getItem(rkey) || '{}') || {}; } catch (e) { saved = {}; } };
     var lastKeep = 0, dirty = false;
     var flushKeep = function () { if (!rkey || !dirty) return; dirty = false; lastKeep = Date.now(); try { localStorage.setItem(rkey, JSON.stringify(saved)); } catch (e) { /* storage full: continue without saving */ } };
     // written at most every few seconds: rewriting the whole saved set after every page makes long books slower and slower (and freezes the screen)
@@ -646,12 +647,19 @@
       };
     };
     var fin = function () { flushKeep(); kaOff(); var p = worker ? worker.terminate().catch(function () {}) : Promise.resolve(); if (aiAvail()) { try { window.liDesk.ocrEnd && window.liDesk.ocrEnd(); } catch (e) {} try { window.liDesk.ocrStop(); } catch (e) {} } if (webAvail()) try { window.liPP.stop(); } catch (e) {} return p; };
-    return aiGate(onP).then(function (ok) { useAI = ok; if (ok && aiAvail() && window.liDesk.ocrBegin) { return window.liDesk.ocrBegin().then(function () { return ok; }, function () { return ok; }); } return ok; }).then(function (ok) { return ok && window.liArFix ? window.liArFix.load().then(function () { return step(1); }) : step(1); }).then(fin, function (e) { try { fin(); } catch (x) {} throw e; }).then(function () { return ocrBuild(all); }).then(function (r) { if (rkey) { try { localStorage.removeItem(rkey); } catch (e) {} } return r; });
+    return aiGate(onP).then(function (ok) { useAI = ok; initSaved(); if (ok && aiAvail() && window.liDesk.ocrBegin) { return window.liDesk.ocrBegin().then(function () { return ok; }, function () { return ok; }); } return ok; }).then(function (ok) { return ok && window.liArFix ? window.liArFix.load().then(function () { return step(1); }) : step(1); }).then(fin, function (e) { try { fin(); } catch (x) {} throw e; }).then(function () { return ocrBuild(all); }).then(function (r) { if (rkey) { try { localStorage.removeItem(rkey); } catch (e) {} } return r; });
   }
   var TT = function (a, e) { try { if (typeof window.T === 'function') return window.T(a, e); } catch (x) {} return EN() ? e : a; };
   var EN = function () { try { return typeof LANG !== 'undefined' && LANG !== 'ar'; } catch (e) { return false; } };
-  function ocrPdf(doc, name, onP, cx) {
-    cx = cx || {}; cx.key = 'pdf|' + String(name || '') + '|' + doc.numPages;
+  // The saved OCR pages belong to this exact file: a SHA-256 of its bytes (name and page count alone are not an identity).
+  function pdfFp(buf, name) {
+    var fb = function () { return 'n' + String(name || '').length + 's' + (buf && buf.byteLength || 0); };
+    try { return crypto.subtle.digest('SHA-256', buf).then(function (d) { return [].slice.call(new Uint8Array(d, 0, 16)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }, function () { return fb(); }); } catch (e) { return Promise.resolve(fb()); }
+  }
+  var KEYV = 'v2';   // bump when the way a page is read changes: older saved pages are then not reused
+  var listSig = function (list) { var h = 2166136261; list.join(',').split('').forEach(function (c) { h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; }); return list.length + ':' + h.toString(16); };
+  function ocrPdf(doc, name, onP, cx, fp) {
+    cx = cx || {}; cx.key = 'pdf|' + (fp || String(name || '')) + '|' + doc.numPages + '|' + KEYV; cx.docPages = doc.numPages;
     return ocrRun(doc.numPages, function (i) {
       return doc.getPage(i).then(function (pg) {
         var v1 = pg.getViewport({ scale: 1 }), sc = Math.min(3, 2300 / Math.max(v1.width, v1.height)), vp = pg.getViewport({ scale: sc }), cv = document.createElement('canvas');
@@ -662,8 +670,8 @@
     }, onP, cx);
   }
   // OCR only the listed page numbers of a mixed PDF (resume key includes the list, so a resumed run matches).
-  function ocrPdfPages(doc, name, list, onP, cx) {
-    cx = cx || {}; cx.key = 'pdfm|' + String(name || '') + '|' + doc.numPages + '|' + list.length + ':' + list[0] + '-' + list[list.length - 1];
+  function ocrPdfPages(doc, name, list, onP, cx, fp) {
+    cx = cx || {}; cx.key = 'pdfm|' + (fp || String(name || '')) + '|' + doc.numPages + '|' + listSig(list) + '|' + KEYV; cx.docPages = doc.numPages; cx.pageOf = function (i) { return list[i - 1]; };
     return ocrRun(list.length, function (i) {
       return doc.getPage(list[i - 1]).then(function (pg) {
         var v1 = pg.getViewport({ scale: 1 }), sc = Math.min(3, 2300 / Math.max(v1.width, v1.height)), vp = pg.getViewport({ scale: sc }), cv = document.createElement('canvas');
@@ -715,39 +723,64 @@
             });
           });
         };
-        return step(1).then(function () {
-          if (chars < Math.min(n, 10) * 40) {
-            if (!opts.ocr) { var e = new Error('scanned'); e.pages = n; throw e; }
-            return doc.getMetadata().catch(function () { return null; }).then(function (mm) {
-              return ocrPdf(doc, name, onProgress, opts.cancel).then(function (built) {
+        return step(1).then(function () { return window.liArFix && window.liArFix.load ? window.liArFix.load().catch(function () { return null; }) : null; }).then(function (ar) {
+          // Every page is judged by what its text layer says (LiPdfQuality), never by how many characters it has:
+          //   valid   = real text, read directly;   corrupt = text that is damaged (swapped ligature letters, stray marks, garbage, mostly unknown words);
+          //   partial = valid text lying over a page-sized picture (a thin label on a scan);   none = no readable word (scanned or empty).
+          var Q = window.LiPdfQuality, pgArea = function (p) { return p.w * p.h || 1; };
+          pages.forEach(function (p) {
+            var txt = p.segs.map(function (sg) { return sg.txt; }).join('\n');
+            p.q = Q ? Q.assess(txt, ar) : { cls: p.chars >= 15 ? 'valid' : 'none', why: 'no-quality-module' };
+            p.cls = p.q.cls;
+            if (p.cls === 'valid') {
+              var pic = 0, tx = 0; (p.figs || []).forEach(function (f) { pic += Math.max(0, f.r - f.l) * Math.max(0, f.b - f.t); }); p.segs.forEach(function (sg) { tx += Math.max(0, sg.x1 - sg.x0) * sg.fs * 1.2; });
+              if (pic >= pgArea(p) * 0.5 && tx < pgArea(p) * 0.1) p.cls = 'partial';
+            }
+          });
+          var stat = { total: n, valid: 0, corrupt: 0, partial: 0, none: 0 }; pages.forEach(function (p) { stat[p.cls]++; });
+          var need = pages.filter(function (p) { return p.cls !== 'valid'; }).map(function (p) { return p.i; });
+          var noneN = stat.none, okPages = pages.filter(function (p) { return p.cls === 'valid'; });
+          var info = { classes: stat, ocrPages: opts.ocr ? need.length : 0 };
+          var metaP = function () { return doc.getMetadata().catch(function () { return null; }); };
+          // no page can be read as text and an OCR engine is available: read the whole file
+          if (!okPages.length && opts.ocr && need.length) {
+            return metaP().then(function (mm) {
+              return pdfFp(buf, name).then(function (fp) { return ocrPdf(doc, name, onProgress, opts.cancel, fp); }).then(function (built) {
                 if (!built.items.length) throw new Error('noText');
                 var meta2 = (mm && mm.info) || {}, rtl = isArabic(built.text.slice(0, 6000));
                 var title = (meta2.Title && /\S/.test(meta2.Title) && meta2.Title.length < 160 ? meta2.Title.trim() : '') || String(name || '').replace(/\.[^.]+$/, '');
-                return coverBlob(doc).then(function (cv) { return { html: finishPdfBook(title, (meta2.Author || '').trim(), rtl, built), title: title, author: (meta2.Author || '').trim(), cover: cv, ocr: true }; });
+                return coverBlob(doc).then(function (cv) { return { html: finishPdfBook(title, (meta2.Author || '').trim(), rtl, built), title: title, author: (meta2.Author || '').trim(), cover: cv, ocr: true, classes: stat, ocrPages: need.length }; });
               });
             });
           }
-          // Mixed document: each page is classified on its own. Pages with a real text layer are read directly; only pages without one go to OCR.
-          var blank = pages.filter(function (p) { return p.chars < 15; }).map(function (p) { return p.i; });
-          var withText = pages.filter(function (p) { return p.chars >= 15; });
-          var mixedOcr = (blank.length && opts.ocr && withText.length) ? function (built0, r) {
-            return ocrPdfPages(doc, name, blank, onProgress, opts.cancel).then(function (ob) {
+          var blank = need;                         // pages that go to OCR when it is available
+          if (!opts.ocr) {
+            // no OCR engine: pages without any text are reported (as before); damaged or thin-label pages keep their own text, repaired where the word list confirms the fix
+            if (!okPages.length && !pages.some(function (p) { return p.cls === 'corrupt' || p.cls === 'partial'; })) { var e0 = new Error('scanned'); e0.pages = n; throw e0; }
+            if (noneN && (okPages.length || pages.some(function (p) { return p.cls === 'corrupt' || p.cls === 'partial'; }))) { var em = new Error('mixed'); em.pages = n; em.blank = noneN; throw em; }
+            pages.forEach(function (p) { if (p.cls === 'corrupt' && Q) p.segs.forEach(function (sg) { sg.txt = Q.repair(sg.txt, ar); if (sg.raw) sg.raw = Q.repair(sg.raw, ar); }); });
+            blank = [];
+          }
+          var textPages = opts.ocr ? okPages : pages.filter(function (p) { return p.cls !== 'none'; });
+          var mixedOcr = (blank.length && opts.ocr) ? function (built0) {
+            return pdfFp(buf, name).then(function (fp) { return ocrPdfPages(doc, name, blank, onProgress, opts.cancel, fp); }).then(function (ob) {
               var items = built0.items.concat(ob.items.map(function (it) { it.page = blank[it.page - 1]; return it; }));
+              // original page order, and inside a page the order the page was built in; nothing is dropped or repeated
               items = items.map(function (it, ix) { return { it: it, ix: ix }; }).sort(function (a, b) { return (a.it.page - b.it.page) || (a.ix - b.ix); }).map(function (x) { return x.it; });
               return { items: items, text: items.map(function (o) { return o.txt; }).join('\n'), firstHeading: built0.firstHeading, outline: built0.outline };
             });
           } : null;
-          if (blank.length && withText.length && !opts.ocr) { var em = new Error('mixed'); em.pages = n; em.blank = blank.length; throw em; }
-          return Promise.all([doc.getMetadata().catch(function () { return null; }), outlineStarts(doc)]).then(function (r) {
+          return Promise.all([metaP(), outlineStarts(doc)]).then(function (r) {
             meta = (r[0] && r[0].info) || {};
-            return buildFromPages(withText.length === pages.length ? pages : withText, r[1]).then(function (built) { return (mixedOcr ? mixedOcr(built, r) : Promise.resolve(built)); }).then(function (built) { return afterBuilt(built, r); });
+            var buildSet = textPages.length ? textPages : [];
+            return (buildSet.length ? buildFromPages(buildSet, r[1]) : Promise.resolve({ items: [], text: '', firstHeading: '', outline: [] })).then(function (built) { return (mixedOcr ? mixedOcr(built) : Promise.resolve(built)); }).then(function (built) { return afterBuilt(built, r); });
           });
           function afterBuilt(built, r) {
             var rtl = isArabic(built.text.slice(0, 6000));
             var title = (meta.Title && /\S/.test(meta.Title) && meta.Title.length < 160 ? meta.Title.trim() : '') || built.firstHeading || String(name || '').replace(/\.[^.]+$/, '');
             var author = (meta.Author || '').trim();
             return coverBlob(doc).then(function (cv) {
-              return { html: finishPdfBook(title, author, rtl, built), title: title, author: author, cover: cv, mixed: blank.length || 0 };
+              return { html: finishPdfBook(title, author, rtl, built), title: title, author: author, cover: cv, mixed: blank.length || 0, classes: stat, ocrPages: blank.length };
             });
           }
         });
@@ -790,6 +823,16 @@
         if (f === OPS.save) st.push(ctm.slice());
         else if (f === OPS.restore) { if (st.length) ctm = st.pop(); }
         else if (f === OPS.transform) ctm = mul(ctm, a);
+        else if (f === OPS.constructPath && typeof a[0] === 'number') {
+          // pdf.js 5+/6: [paint operator, [path data], [minX, minY, maxX, maxY]] (the painting is part of the path op)
+          var mm = a[2];
+          if (mm && mm.length === 4 && paintOps[a[0]]) {
+            var qx = [], qy = [];
+            [[0, 1], [0, 3], [2, 1], [2, 3]].forEach(function (c) { var X = mm[c[0]], Y = mm[c[1]]; qx.push(ctm[0] * X + ctm[2] * Y + ctm[4]); qy.push(ctm[1] * X + ctm[3] * Y + ctm[5]); });
+            shapes.push({ l: Math.min.apply(null, qx), r: Math.max.apply(null, qx), t: Math.min.apply(null, qy), b: Math.max.apply(null, qy) });
+          }
+          pend = null;
+        }
         else if (f === OPS.constructPath) {
           var po = a[0], pc = a[1], k = 0, xs0 = [], ys0 = [];
           for (var q = 0; q < po.length; q++) { var cn = CN[po[q]]; if (cn == null) { xs0 = []; break; } if (po[q] === OPS.rectangle) { xs0.push(pc[k], pc[k] + pc[k + 2]); ys0.push(pc[k + 1], pc[k + 1] + pc[k + 3]); } else for (var z = 0; z < cn; z += 2) { xs0.push(pc[k + z]); ys0.push(pc[k + z + 1]); } k += cn; }

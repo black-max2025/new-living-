@@ -21,8 +21,42 @@ pub fn is_arabic(t: &str) -> bool {
 pub fn median(v: &[f64]) -> f64 { if v.is_empty() { return 0.0 } let mut a = v.to_vec(); a.sort_by(|x, y| x.partial_cmp(y).unwrap_or(std::cmp::Ordering::Equal)); a[a.len() >> 1] }
 fn collapse(s: &str) -> String { s.split_whitespace().collect::<Vec<_>>().join(" ") }
 
+
+fn is_mark(c: char) -> bool { ('\u{064B}'..='\u{0652}').contains(&c) || c == '\u{0670}' }
+fn is_letter(c: char) -> bool { ('\u{0621}'..='\u{064A}').contains(&c) || c == '\u{0671}' }
+/// Vowel marks / shadda drawn as their own tiny text items are put back into the word they belong to (same rule as `attachMarks` in pdfgeo.js).
+fn attach_marks(items: &[Item]) -> Vec<Item> {
+    let is_mark_only = |s: &str| !s.is_empty() && s.chars().all(is_mark);
+    let mut base: Vec<Item> = items.iter().filter(|i| !is_mark_only(&i.s)).cloned().collect();
+    let marks: Vec<&Item> = items.iter().filter(|i| is_mark_only(&i.s)).collect();
+    if marks.is_empty() { return items.to_vec() }
+    let mut kept: Vec<Item> = Vec::new();
+    for m in marks {
+        let cx = m.x + m.w / 2.0;
+        let (mut best, mut bd): (Option<usize>, f64) = (None, 1e9);
+        for (bi, b) in base.iter().enumerate() {
+            if !b.s.chars().any(is_letter) || (b.y - m.y).abs() > b.fs * 1.2 { continue }
+            let d = if cx < b.x { b.x - cx } else if cx > b.x + b.w { cx - (b.x + b.w) } else { 0.0 };
+            if d < bd { bd = d; best = Some(bi); }
+        }
+        let bi = match best { Some(bi) if bd <= base[bi].fs * 0.6 => bi, _ => { kept.push(m.clone()); continue } };
+        let b = &base[bi];
+        let mut ch: Vec<char> = b.s.chars().collect();
+        let pos: Vec<usize> = ch.iter().enumerate().filter(|(_, c)| is_letter(**c)).map(|(i, _)| i).collect();
+        let n = pos.len();
+        let (mut k, mut kd) = (0usize, 1e9f64);
+        for i in 0..n { let xi = b.x + b.w - (i as f64 + 0.5) * b.w / n as f64; let dd = (xi - cx).abs(); if dd < kd { kd = dd; k = i; } }
+        let mut at = pos[k] + 1;
+        while at < ch.len() && !is_letter(ch[at]) && is_mark(ch[at]) { at += 1 }
+        for (o, c) in m.s.chars().enumerate() { ch.insert(at + o, c) }
+        base[bi].s = ch.into_iter().collect();
+    }
+    base.extend(kept);
+    base
+}
+
 fn prep(items: &[Item]) -> Vec<Row> {
-    let mut its: Vec<Item> = items.to_vec();
+    let mut its: Vec<Item> = attach_marks(items);
     its.sort_by(|a, b| b.y.partial_cmp(&a.y).unwrap_or(std::cmp::Ordering::Equal).then(a.x.partial_cmp(&b.x).unwrap_or(std::cmp::Ordering::Equal)));
     let mut rows: Vec<Row> = Vec::new();
     for it in its {
@@ -320,6 +354,17 @@ fn has_two_letters(t: &str) -> bool { let mut n = 0; for c in t.chars() { if c.i
 mod tests {
     use super::*;
     fn it(s: &str, x: f64, y: f64, w: f64) -> Item { Item { s: s.into(), x, y, w, fs: 11.0 } }
+    // SYNTHETIC items: same cases as scripts/test-pdf-geo.js (JS path) so both layout paths agree.
+    #[test]
+    fn mark_only_item_joins_its_word_and_split_words_keep_order() {
+        let v = vec![it("إنه", 500.0, 700.0, 24.0), Item { s: "\u{0651}".into(), x: 510.0, y: 712.0, w: 4.0, fs: 6.0 }, it("قال", 460.0, 700.0, 24.0)];
+        let t: Vec<String> = page_lines(&v, 600.0, 800.0).iter().map(|s| s.txt.clone()).collect();
+        assert_eq!(t.len(), 1, "{t:?}");
+        assert!(!t[0].contains(" \u{0651}") && t[0].contains('\u{0651}'), "{t:?}");
+        assert_eq!(t[0].replace('\u{0651}', ""), "إنه قال");
+        let w = vec![it("الجزء", 500.0, 700.0, 40.0), it("الأول", 450.0, 700.0, 36.0), it("من", 420.0, 700.0, 20.0)];
+        assert_eq!(page_lines(&w, 600.0, 800.0)[0].txt, "الجزء الأول من");
+    }
     #[test]
     fn two_columns_read_left_then_right() {
         let mut v = Vec::new();
