@@ -1830,7 +1830,7 @@
   // Imported HTML/EPUB runs in a frame WITHOUT allow-same-origin: an opaque origin. It cannot reach window.parent's objects, localStorage, IndexedDB or any native
   // interface (there is none on the page any more: see li-native.js). Everything the reader scripts still need arrives by message and is checked here, in the trusted page.
   var CAPS = {}, CAPN = [], LASTCAP = '';   // capability -> { id } : binds a frame's storage requests to ITS book (the page decides the prefix, never the frame)
-  function newCap(id) { var a = new Uint8Array(16), c = ''; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) c += (a[i] < 16 ? '0' : '') + a[i].toString(16); CAPS[c] = { id: id, w: [], t: 0, last: 0 }; LASTCAP = c; CAPN.push(c); while (CAPN.length > 12) delete CAPS[CAPN.shift()]; return c; }
+  function newCap(id) { var a = new Uint8Array(16), c = ''; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) c += (a[i] < 16 ? '0' : '') + a[i].toString(16); CAPS[c] = { id: id, w: [], t: 0, last: 0 }; LASTCAP = c; CAPN.push(c); while (CAPN.length > 12) { var old = CAPN.shift(); ntGone(CAPS[old]); delete CAPS[old]; } return c; }
   function isoPre(id) {
     var P = 'li:' + id + ':', ls = {}, tot = 0, g = null;
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(P) === 0) { var v = localStorage.getItem(k); tot += v.length; if (tot < 3e6) ls[k.slice(P.length)] = v; } } g = localStorage.getItem('li-dock'); } catch (e) {}
@@ -1956,6 +1956,102 @@
       if (d.op === 'packs') { if (typeof window.liPacksDlg === 'function') window.liPacksDlg(); return reply(true, 1); }
     } catch (x) { reply(false, 'error'); }
   });
+  // ---------- neural voice for the isolated frames (book frames and the PDF frame) ----------
+  // The models, ONNX Runtime, the downloaded packs and their IndexedDB stay in THIS page. A frame asks (web-src/neural/nt-frame.js) for a handle to a pack's engine, then for audio of a piece
+  // of text, and gets the samples back; it can also read the install state and choose a voice. Every request carries the frame's capability, comes from the live #frame (PDF: only the
+  // PDF capability) or #bgframe window, has a rising request number, is rate limited, and its arguments are checked against the real pack list here (no path, URL or code from the frame is used).
+  var NTX_OPS = { state: 1, engine: 1, synth: 1, release: 1, setSel: 1, inUse: 1, install: 1, abort: 1, remove: 1, bye: 1 };
+  var NTX_MAXH = 6, NTX_MAXBUSY = 3, NTX_MAXTEXT = 6000, NTX_MAXPCM = 24000 * 300, ntInstall = null, ntVoices = null;
+  window.__ntxStats = { ok: 0, denied: 0, last: '' };
+  function ntReal() { return typeof window.liNtLoad === 'function' ? window.liNtLoad() : Promise.reject(Object.assign(new Error('neural scripts missing'), { code: 'noscripts' })); }
+  function ntGone(c) {
+    if (!c) return; var nh = c.nh || {}, iu = c.iu || {}, NT = window.NT; c.nh = {}; c.nsh = {}; c.iu = {}; c.nbusy = 0;
+    if (ntInstall && ntInstall.c === c) { try { ntInstall.ac.abort(); } catch (e) {} }
+    Object.keys(iu).forEach(function (k) { for (var i = 0; i < iu[k]; i++) { try { NT.packs.inUse(k, false); } catch (e) {} } });
+    Object.keys(nh).forEach(function (k) { var h = nh[k]; if (h && h.own && h.eng && h.eng.release) { try { h.eng.release(); } catch (e) {} } });
+  }
+  function ntSnap(NT) {
+    var defs = NT.packDefs(), out = { simd: !!NT.simd(), langPacks: JSON.parse(JSON.stringify(NT.langPacks)), defs: {}, installed: {}, sel: (NT.glue.prefs().sel || {}), voices: {}, inUse: {} };
+    if (!ntVoices) { ntVoices = {}; Object.keys(defs).forEach(function (id) { try { ntVoices[id] = NT.makeEngine(id).voiceList().map(function (v) { return { id: String(v.id), n: String(v.n || ''), g: String(v.g || ''), st: v.st ? String(v.st) : undefined }; }); } catch (e) { ntVoices[id] = []; } }); }
+    Object.keys(defs).forEach(function (id) { out.defs[id] = { id: id, engine: defs[id].engine, lang: defs[id].lang, size: NT.packs.size(id), voice: defs[id].voice, license: defs[id].license }; out.inUse[id] = NT.packs.isInUse(id) ? 1 : 0; });
+    out.voices = ntVoices; return NT.glue.refresh().then(function (inst) { Object.keys(defs).forEach(function (id) { out.installed[id] = !!inst[id]; }); return out; });
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || d.liBook !== 1 || d.type !== 'ntx') return;
+    var deny = function (why) { window.__ntxStats.denied++; window.__ntxStats.last = why; };
+    var c = typeof d.cap === 'string' ? CAPS[d.cap] : null; if (!c) return deny('cap');
+    var fm = document.getElementById('frame'), bg = document.getElementById('bgframe'), okSrc = false;
+    try { okSrc = c.pdf ? (d.cap === window.__pdfCap && !!fm && fm.contentWindow === e.source) : ((!!fm && fm.contentWindow === e.source) || (!!bg && bg.contentWindow === e.source)); } catch (x) { okSrc = false; }
+    if (!okSrc) return deny('source');
+    if (typeof d.rid !== 'number' || d.rid !== Math.floor(d.rid) || d.rid <= (c.nl || 0) || d.rid > (c.nl || 0) + 100000) return deny('replay');
+    c.nl = d.rid; var now = Date.now(); c.nw = (c.nw || []).filter(function (t) { return now - t < 10000; }); if (c.nw.length > 400) return deny('rate'); c.nw.push(now);
+    // a window that opens a new document gets a new capability: whatever the old one held is released
+    CAPN.forEach(function (k) { var o = CAPS[k]; if (o && o !== c && o.win === e.source) { ntGone(o); o.win = null; } }); c.win = e.source;
+    var src = e.source, rid = d.rid;
+    var reply = function (ok, res, tr) { var er; if (!ok) { var m = res && res.message || res; er = { message: String(m || 'denied').slice(0, 200), code: res && res.code ? String(res.code).slice(0, 24) : undefined }; } try { src.postMessage({ liNat: 1, k: 'ntx', rid: rid, ok: ok, res: ok ? res : undefined, err: er }, '*', tr || []); } catch (x) {} };
+    if (typeof d.op !== 'string' || !Object.prototype.hasOwnProperty.call(NTX_OPS, d.op)) { deny('op'); return reply(false, 'op'); }
+    var a = d.a && typeof d.a === 'object' ? d.a : {}; window.__ntxStats.ok++;
+    if (d.op === 'bye') { ntGone(c); return; }
+    if (d.op === 'abort') { if (ntInstall && ntInstall.c === c && ntInstall.rq === a.rq) { try { ntInstall.ac.abort(); } catch (x) {} } return reply(true, 1); }
+    if (d.op === 'release') { var hh = c.nh && c.nh[a.h]; if (hh) { delete c.nh[a.h]; if (hh.own && hh.eng.release) { try { hh.eng.release(); } catch (x) {} } if (c.nsh && c.nsh[hh.pack] === a.h) delete c.nsh[hh.pack]; } return reply(true, 1); }
+    ntReal().then(function (NT) {
+      var defs = NT.packDefs(), has = function (o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); };
+      if (d.op === 'state') return ntSnap(NT).then(function (s) { reply(true, s); });
+      if (d.op === 'engine') {
+        if (!has(defs, a.pack)) return reply(false, { message: 'pack', code: 'nopack' });
+        if (!NT.simd()) return reply(false, { message: 'simd', code: 'nosimd' });
+        c.nh = c.nh || {}; c.nsh = c.nsh || {}; var own = !!a.own;
+        if (!own && c.nsh[a.pack] !== undefined && c.nh[c.nsh[a.pack]]) { var ex = c.nh[c.nsh[a.pack]]; return reply(true, { h: c.nsh[a.pack], sr: ex.eng.sr || 24000 }); }
+        if (Object.keys(c.nh).length >= NTX_MAXH) return reply(false, { message: 'too many engines', code: 'limit' });
+        return NT.packs.installed(a.pack).then(function (ins) {
+          if (!ins) return reply(false, { message: 'not installed', code: 'nopack' });
+          if (!ntVoices) return ntSnap(NT).then(function () { return null; }).then(function () { return true; });
+          return true;
+        }).then(function (go) {
+          if (go === undefined) return;
+          var pe = own ? (function () { var en = NT.makeEngine(a.pack); return en.load().then(function () { return en; }); })() : NT.glue.engine(a.pack);
+          return pe.then(function (eng) {
+            if (Object.keys(c.nh).length >= NTX_MAXH) return reply(false, { message: 'too many engines', code: 'limit' });
+            c.nn = (c.nn || 0) + 1; var id = c.nn; c.nh[id] = { pack: a.pack, eng: eng, own: own, voices: (ntVoices && ntVoices[a.pack] || []).map(function (v) { return v.id; }) }; if (!own) c.nsh[a.pack] = id; reply(true, { h: id, sr: eng.sr || 24000 });
+          });
+        });
+      }
+      if (d.op === 'synth') {
+        var h = c.nh && typeof a.h === 'number' ? c.nh[a.h] : null; if (!h) return reply(false, { message: 'handle', code: 'handle' });
+        if (typeof a.text !== 'string' || !a.text.length || a.text.length > NTX_MAXTEXT) return reply(false, { message: 'text', code: 'arg' });
+        if (typeof a.speed !== 'number' || !(a.speed >= 0.25 && a.speed <= 4)) return reply(false, { message: 'speed', code: 'arg' });
+        if (typeof a.voice !== 'string' || h.voices.indexOf(a.voice) < 0) return reply(false, { message: 'voice', code: 'arg' });
+        if ((c.nbusy || 0) >= NTX_MAXBUSY) return reply(false, { message: 'busy', code: 'busy' });
+        c.nbusy = (c.nbusy || 0) + 1;
+        return Promise.resolve().then(function () { return h.eng.synth(a.text, { voice: a.voice, speed: a.speed, first: !!a.first }); }).then(function (r) {
+          c.nbusy = Math.max(0, (c.nbusy || 1) - 1); if (!r || !r.pcm || !(r.pcm.length <= NTX_MAXPCM)) return reply(false, { message: 'audio', code: 'audio' });
+          var pcm = new Float32Array(r.pcm.length); pcm.set(r.pcm);
+          var words = r.timing === 'phoneme' && Array.isArray(r.words) && r.words.length <= 5000 ? r.words.map(function (w) { return { s: +w.s || 0, e: +w.e || 0, t0: +w.t0 || 0 }; }) : null;
+          reply(true, { pcm: pcm, sr: +r.sr || 24000, words: words, timing: r.timing === 'phoneme' ? 'phoneme' : 'sentence', empty: !!r.empty }, [pcm.buffer]);
+        }, function (er) { c.nbusy = Math.max(0, (c.nbusy || 1) - 1); reply(false, { message: er && er.message || 'synth', code: er && er.code }); });
+      }
+      if (d.op === 'setSel') {
+        if (!has(NT.langPacks, a.lang) || typeof a.val !== 'string' || a.val.length > 80) return reply(false, { message: 'arg', code: 'arg' });
+        return NT.glue.refresh().then(function () { var o = NT.glue.options(a.lang); if (!o.some(function (x) { return x.val === a.val; })) return reply(false, { message: 'voice', code: 'arg' }); NT.glue.setSel(a.lang, a.val); reply(true, 1); });
+      }
+      if (d.op === 'inUse') {
+        if (!has(defs, a.pack)) return reply(false, { message: 'pack', code: 'arg' }); c.iu = c.iu || {};
+        if (a.on) { var tot = 0; Object.keys(c.iu).forEach(function (k) { tot += c.iu[k]; }); if (tot >= 24) return reply(false, { message: 'limit', code: 'limit' }); c.iu[a.pack] = (c.iu[a.pack] || 0) + 1; NT.packs.inUse(a.pack, true); }
+        else if (c.iu[a.pack] > 0) { c.iu[a.pack]--; NT.packs.inUse(a.pack, false); }
+        return reply(true, 1);
+      }
+      if (d.op === 'install') {
+        if (!has(defs, a.id)) return reply(false, { message: 'pack', code: 'nopack' }); if (ntInstall) return reply(false, { message: 'busy', code: 'busy' });
+        var ac = new AbortController(), last = 0; ntInstall = { c: c, ac: ac, rq: rid };
+        return NT.packs.install(a.id, function (done, total, key) { var t = Date.now(); if (t - last < 150 && done < total) return; last = t; try { src.postMessage({ liNat: 1, k: 'ntx-ev', rid: rid, done: +done || 0, total: +total || 0, key: String(key || '').slice(0, 120) }, '*'); } catch (x) {} }, ac.signal).then(function () { ntInstall = null; reply(true, 1); }, function (er) { ntInstall = null; reply(false, { message: er && er.message || 'install', code: er && er.code }); });
+      }
+      if (d.op === 'remove') {
+        if (!has(defs, a.id)) return reply(false, { message: 'pack', code: 'nopack' });
+        return NT.packs.remove(a.id).then(function () { NT.glue.release(a.id); reply(true, 1); }, function (er) { reply(false, { message: er && er.message || 'remove', code: er && er.code }); });
+      }
+    }).catch(function (er) { reply(false, { message: er && er.message || 'error', code: er && er.code }); });
+  });
+
   // Runs INSIDE the isolated PDF frame (after ISOX). The reading tools were written against `parent`; here `parent` is replaced by this small object that forwards only what the page allows.
   function PDFISO() {
     var RP = window.__LIRP, D = window.__LIISO || {}, X = window.__LIPDF || {}, cap = D.cap, rid = 0, W = {};
@@ -1967,10 +2063,11 @@
       postMessage: function (m) { RP.postMessage(m, '*'); },
       localStorage: { getItem: function (k) { return G ? G.getItem(k) : null; }, setItem: function (k, v) { if (G) G.setItem(k, v); } },
       liTtsPrep: window.liTtsPrep, liArFixNorm: window.liArFixNorm, liArFix: window.liArFix, LiNative: window.LiNative,
-      liNtLoad: function () { return Promise.reject(new Error('neural voices are not available in the isolated PDF reader')); },
+      liNtLoad: function () { return typeof window.liNtLoad === 'function' ? window.liNtLoad() : Promise.reject(new Error('neural voices need the voice proxy')); },
       liPacksDlg: function () { call('packs').catch(function () {}); },
       liTrDbg: function () {}, __liTrMode: undefined, __liTrProf: {}
     };
+    Object.defineProperty(fac, 'NT', { get: function () { return window.NT && window.NT.glue && window.NT.__frame ? window.NT : undefined; } });
     if (X.exp) fac.liDesk = { exBegin: true };
     if (X.ocr) { fac.liOcrLines = function (cv) { return bmp(cv).then(function (b) { return call('ocr', { bmp: b }, [b]); }).then(function (x) { why = (x && x.why) || ''; return x ? x.r : null; }); }; Object.defineProperty(fac, 'liOcrWhy', { get: function () { return why; } }); fac.liBlank = function (cv) { return bmp(cv).then(function (b) { return call('blank', { bmp: b }, [b]); }).then(function (x) { return !!(x && x.r); }); }; }
     if (X.core) window.LiCore = { available: function () { return true; }, doc: function (req) { return call('doc', { req: req }); } };
@@ -2009,21 +2106,23 @@
       return '<!DOCTYPE html><html' + attrs + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(r.title || b.title) + '</title><style>' + (r.css || '') + '</style></head><body class="li-pub">' + r.html + '</body></html>';
     }, function (e) { if (e && /doc-too-large/.test(String(e.message))) return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:sans-serif;padding:2em"><p dir="auto">This HTML file is too large to be shown safely in reading mode (over 12 million characters).</p></body></html>'; try { console.warn('Document Core (reading mode) failed, showing the stored file:', e && e.message); } catch (x) {} return h; });
   }
+  // the neural voice pieces that run inside an isolated frame (playback, voice-choice glue, export, and the proxy that asks the page for audio): see web-src/neural/nt-frame.js
+  function ntFrameJs() { return Promise.all(['nt-play', 'nt-glue', 'nt-export', 'nt-frame'].map(function (n) { return getText('neural/' + n + '.js').catch(function () { return ''; }); })).then(function (a) { return a.join('\n;'); }); }
   var pdfFonts = {};
   function frameSrc(b) {
     revokeLive(); var lang = (lib.settings.lang || 'ar') === 'ar' ? 'ar' : 'en';
-    if (b.format === 'html' || b.format === 'epub') return Promise.all([fGet(b.id + '/index.html'), INJECT_JS ? INJECT_JS : Promise.all([getText('reader.js'), getText('dock.js').catch(function () { return ''; }), getText('tts-prep.js').catch(function () { return ''; })]).then(function (x) { return x[2] + '\n' + x[0] + '\n' + x[1]; })]).then(function (r) {
+    if (b.format === 'html' || b.format === 'epub') return Promise.all([fGet(b.id + '/index.html'), INJECT_JS ? INJECT_JS : Promise.all([getText('reader.js'), getText('dock.js').catch(function () { return ''; }), getText('tts-prep.js').catch(function () { return ''; }), ntFrameJs()]).then(function (x) { return x[2] + '\n' + x[3] + '\n' + x[0] + '\n' + x[1]; })]).then(function (r) {
       INJECT_JS = r[1]; return r[0].text().then(function (h) { return readingMode(b, h); }).then(function (h) { return b.orig === 'CBZ' && window.__FMT ? window.__FMT.resolvePages(h, function (n) { return fGet(b.id + '/' + n); }, function (u) { live.push(u); }) : h; }).then(function (h) { var nonce = bookNonce(), tag = '<script nonce="' + nonce + '">window.__LI=' + JSON.stringify({ tpl: !!b.tpl, id: b.id, lang: lang, ui: lib.settings.lang || 'ar' }) + ';' + INJECT_JS + '<\/script>', iso = NATIVE(), shim = SHIM(b.id, iso).replace(/<script>/g, '<script nonce="' + nonce + '">');
         h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + h; h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, function () { return tag + '</body>'; }) : h + tag; return { srcdoc: withCsp(h, nonce), iso: iso }; }); });
     if (b.format === 'audio') return Promise.all([fGet(b.id + '/' + b.file), getText('player.html')]).then(function (r) { var u = URL.createObjectURL(r[0]); live.push(u); var cu = (coverURL[b.id] || {}).u || ''; var iso = NATIVE(), tpl = withAppCsp(r[1], 'audio'); if (iso) tpl = tpl.replace(/ src="book:\/\/__ID__\/__file"/, '').replace('__HASCOVER__', '0'); var send = iso ? { liCmd: 'file', blob: r[0] } : null; return (iso && cu ? fetch(cu).then(function (x) { return x.blob(); }).then(function (cb) { send.cover = cb; }, function () { }) : Promise.resolve()).then(function () { return { iso: iso, audioFile: send, srcdoc: tpl.replace(/book:\/\/__ID__\/__file/g, u).replace(/book:\/\/__ID__\/__cover/g, cu).replace(/__ID__/g, b.id).replace(/__TITLE__/g, b.title.replace(/</g, '&lt;')).replace(/__AUTHOR__/g, (b.author || '').replace(/</g, '&lt;')).replace('__HASCOVER__', b.cover ? '1' : '0').replace(/__LANG__/g, lang) }; }); });
     // The PDF viewer runs in an opaque-origin sandbox frame (no allow-same-origin, see PDFISO and the broker above). pdf.js 6 is bundled as classic scripts lowered to old-engine syntax (scripts/vendor-pdfjs.sh).
     var pdfFont = function (n) { if (pdfFonts[n]) return Promise.resolve(pdfFonts[n]); return fetch('fonts/' + n).then(function (x) { return x.blob(); }).then(function (bl) { return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(pdfFonts[n] = fr.result); }; fr.onerror = no; fr.readAsDataURL(bl); }); }).catch(function () { return 'fonts/' + n; }); };
-    if (b.format === 'pdf') return Promise.all([fGet(b.id + '/' + b.file), getText('pdfviewer.html'), getText('pdfgeo.js').catch(function () { return ''; }), getText('pdfjs/pdf.min.js'), getText('pdfjs/pdf.worker.min.js'), getText('ar-fix.js').catch(function () { return ''; }), getText('tts-prep.js').catch(function () { return ''; }), pdfFont('Manrope-VF.ttf'), pdfFont('Alexandria-VF.ttf')]).then(function (r) {
+    if (b.format === 'pdf') return Promise.all([fGet(b.id + '/' + b.file), getText('pdfviewer.html'), getText('pdfgeo.js').catch(function () { return ''; }), getText('pdfjs/pdf.min.js'), getText('pdfjs/pdf.worker.min.js'), getText('ar-fix.js').catch(function () { return ''; }), getText('tts-prep.js').catch(function () { return ''; }), pdfFont('Manrope-VF.ttf'), pdfFont('Alexandria-VF.ttf'), ntFrameJs()]).then(function (r) {
       var esc = function (t) { return t.replace(/<\/script/gi, '<\\/script'); };
       var head = SHIM_HEAD.replace(/<base[^>]*>/, '') + isoPre(b.id) + SHIM_TAIL, cap = LASTCAP; CAPS[cap].pdf = 1; CAPS[cap].blob = r[0]; window.__pdfCap = cap;
       CAPN.forEach(function (k) { if (k !== cap && CAPS[k]) delete CAPS[k].blob; });
       var flags = { ocr: typeof window.liOcrLines === 'function', core: !!(window.LiCore && window.LiCore.available && window.LiCore.available()), exp: !!(window.liDesk && window.liDesk.exBegin) };
-      var pre = '<script>window.__LIPDF=' + JSON.stringify(flags) + ';<\/script><script>' + esc(r[6]) + '<\/script><script>' + esc(r[5]) + '<\/script><script>(' + PDFISO.toString() + ')();<\/script>'
+      var pre = '<script>window.__LIPDF=' + JSON.stringify(flags) + ';<\/script><script>' + esc(r[6]) + '<\/script><script>' + esc(r[9]) + '<\/script><script>' + esc(r[5]) + '<\/script><script>(' + PDFISO.toString() + ')();<\/script>'
         + '<script>window.__TRS=' + JSON.stringify(TRS) + ';<\/script><script>(' + TTSX.toString() + ')();<\/script><script>(' + GEST.toString() + ')();<\/script><script>(' + TRU.toString() + ')();<\/script><script>' + esc(r[2]) + '<\/script><script>window.__LI=' + JSON.stringify({ ui: lib.settings.lang || 'ar', id: b.id }) + ';<\/script>';
       var post = '<script>window.__pdfBoot();<\/script><script>(' + PDFX.toString() + ')();<\/script><script>(' + PDFG.toString() + ')();<\/script><script>(' + PDFN.toString() + ')();<\/script>';
       var html = withAppCsp(r[1], 'pdf').replace(/url\(fonts\/Manrope-VF\.ttf\)/, function () { return 'url(' + r[7] + ')'; }).replace(/url\(fonts\/Alexandria-VF\.ttf\)/, function () { return 'url(' + r[8] + ')'; }).replace(/book:\/\/__ID__\/__file/g, '').replace(/__ID__/g, b.id).replace(/__TITLE__/g, b.title.replace(/</g, '&lt;')).replace(/__LANG__/g, lang);

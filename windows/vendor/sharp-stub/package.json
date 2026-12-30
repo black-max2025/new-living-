@@ -1,0 +1,8 @@
+{
+  "name": "sharp",
+  "version": "0.0.0-living-ideas-stub",
+  "description": "Placeholder for the optional 'sharp' image library. @huggingface/transformers imports it at load time, but Living Ideas only uses its text translation models and never decodes or resizes images. Shipping the real sharp would add libvips (LGPL-3.0) to the app.",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true
+}

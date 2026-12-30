@@ -161,19 +161,45 @@ class NativeBridgeIsolationInstrumentedTest {
         }
     }
 
+    // Any API level (also the API 24 image, whose WebView cannot run the app page): the gate refuses a WebView that has no WebMessageListener support, and says so.
+    @Test fun gateRefusesAWebViewThatCannotDoWebMessageListeners() {
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            val got = arrayOfNulls<Boolean>(1); val latch = CountDownLatch(1)
+            sc.onActivity { a -> LiNativeGate.featureCheck = { false }; val w = WebView(a); got[0] = LiNativeGate.install(w, ORIGIN, Rec()); w.destroy(); latch.countDown() }
+            assertTrue(latch.await(30, TimeUnit.SECONDS))
+            assertEquals("install refuses on a WebView without WebMessageListener support (API ${Build.VERSION.SDK_INT})", false, got[0])
+        }
+    }
+
     @Test fun aWebViewWithoutWebMessageListenerGetsNoChannelAtAll() {
         assumeTrue(Build.VERSION.SDK_INT >= 30)
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            // The probe WebView shares the WebView renderer with the app's own page. Wait (on the real condition) until the app page has finished starting before measuring anything else:
+            // loading a second page while the first is still running its start-up work is slow on a CI emulator and says nothing about the gate.
+            assertTrue("app page ready before the probe", waitFor(sc, "(window.LiNative&&window.LiCore&&LiCore.available())?true:false", 180) == "true")
             fun probe(supported: Boolean): String {
                 LiNativeGate.featureCheck = { supported }
-                val res = arrayOfNulls<Boolean>(1); val latch = CountDownLatch(1); val title = arrayOfNulls<String>(1); val done = CountDownLatch(1)
+                val res = arrayOfNulls<Boolean>(1); val title = arrayOfNulls<String>(1); val done = CountDownLatch(1); val ev = CopyOnWriteArrayList<String>(); val t0 = System.nanoTime()
+                fun at(m: String) { ev.add("${(System.nanoTime() - t0) / 1_000_000}ms $m") }
+                var web: WebView? = null
                 sc.onActivity { a ->
-                    val w = WebView(a); w.settings.javaScriptEnabled = true
+                    val w = WebView(a); web = w; w.settings.javaScriptEnabled = true
+                    a.addContentView(w, android.view.ViewGroup.LayoutParams(8, 8))   // attached and visible, as a real WebView is
                     res[0] = LiNativeGate.install(w, ORIGIN, Rec())
-                    w.webViewClient = object : android.webkit.WebViewClient() { override fun onPageFinished(v: WebView, u: String) { v.evaluateJavascript("typeof LiNativeBridge+','+typeof LiNative+','+typeof androidBridge") { r -> title[0] = r; done.countDown() } } }
-                    w.loadDataWithBaseURL("$ORIGIN/", "<html><body>x</body></html>", "text/html", "utf-8", null); latch.countDown()
+                    w.webViewClient = object : android.webkit.WebViewClient() {
+                        override fun onPageStarted(v: WebView, u: String, f: android.graphics.Bitmap?) { at("started") }
+                        override fun onReceivedError(v: WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) { at("error ${e.errorCode} ${e.description} ${r.url}") }
+                        override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { at("render process gone crash=${d.didCrash()}"); done.countDown(); return true }
+                        override fun onPageFinished(v: WebView, u: String) { at("finished"); v.evaluateJavascript("typeof LiNativeBridge+','+typeof LiNative+','+typeof androidBridge") { r -> title[0] = r; done.countDown() } }
+                    }
+                    w.loadDataWithBaseURL("$ORIGIN/", "<html><body>x</body></html>", "text/html", "utf-8", null)
                 }
-                latch.await(5, TimeUnit.SECONDS); assertTrue(done.await(20, TimeUnit.SECONDS))
+                // wait for the real event (not a fixed pause); the bound only exists so a hang is reported with evidence instead of blocking forever
+                val finished = done.await(120, TimeUnit.SECONDS)
+                val prog = arrayOf(-1); val pkg = arrayOfNulls<String>(1)
+                sc.onActivity { a -> prog[0] = web?.progress ?: -1; val p = androidx.webkit.WebViewCompat.getCurrentWebViewPackage(a); pkg[0] = "${p?.packageName} ${p?.versionName}" }
+                assertTrue("probe page did not finish loading in 120 s (supported=$supported, progress=${prog[0]}, webview=${pkg[0]}, events=$ev)", finished && title[0] != null)
+                sc.onActivity { a -> web?.let { (it.parent as? android.view.ViewGroup)?.removeView(it); it.destroy() } }
                 return "${res[0]}:${title[0]}"
             }
             assertEquals("outdated WebView: install refuses, nothing is injected, no fallback object", "false:\"undefined,undefined,undefined\"", probe(false))

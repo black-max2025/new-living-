@@ -14,6 +14,7 @@
     "@browsermt/bergamot-translator": "^0.4.9",
     "@huggingface/transformers": "^3.3.0",
     "pngjs": "^7.0.0",
+    "sharp": "file:vendor/sharp-0.0.0-living-ideas-stub.tgz",
     "yaml": "^2.6.0"
   },
   "devDependencies": {
@@ -25,8 +26,14 @@
     "productName": "Living Ideas",
     "asar": false,
     "extraResources": [
-      { "from": "native/li-runner.exe", "to": "li-runner.exe" },
-      { "from": "native/rust", "to": "rust" }
+      {
+        "from": "native/li-runner.exe",
+        "to": "li-runner.exe"
+      },
+      {
+        "from": "native/rust",
+        "to": "rust"
+      }
     ],
     "directories": {
       "output": "dist",
@@ -86,6 +93,12 @@
     },
     "portable": {
       "artifactName": "Living-Ideas-Portable-${version}.${ext}"
+    }
+  },
+  "overrides": {
+    "sharp": "$sharp",
+    "onnxruntime-node": {
+      "tar": "^8.2.3"
     }
   }
 }

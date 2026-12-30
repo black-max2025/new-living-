@@ -79,12 +79,23 @@ jobs:
           node scripts/test-original-functions.js
       - name: Phase 6 and 7 (job manager, security engine, book-frame isolation, dependency licences)
         run: |
+          set -o pipefail
           (cd rust && cargo test --release --locked -p li-background -p li-security)
           node scripts/test-jobs.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-security.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-p8-legacy.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-native-isolation.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-app-frames.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-neural-frames.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-pdf-isolation.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-pdf-tools.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-security-ui.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-sec-build.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-network-silence.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-pdf-quality.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-pdf-geo.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          pip install --break-system-packages reportlab >/dev/null 2>&1 || pip install reportlab >/dev/null 2>&1 || true
+          node scripts/test-pdf-convert.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/sbom.js
   android:
     needs: verify
@@ -160,6 +171,7 @@ jobs:
             adb logcat -c
             cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.package=com.livingideas.library.core || touch /tmp/wq-failed
             adb logcat -d -s LiWaraqa:I | sed 's/^/API24 /' | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ -f /tmp/wq-failed ]; then adb logcat -d | grep -iE 'chromium|cr_|WebView|AndroidRuntime|ActivityManager.*(ANR|am_crash)' | tail -150 | sed 's/^/API24-WEBVIEW /' > /tmp/wv-API24.txt; tail -60 /tmp/wv-API24.txt; fi
             test ! -f /tmp/wq-failed
       - name: Free disk again for the API 34 emulator (run 51661846401 had 7331 MB free, 7373 MB needed)
         if: ${{ always() }}
@@ -180,6 +192,7 @@ jobs:
             adb logcat -c
             cd android && ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.package=com.livingideas.library.core || touch /tmp/wq-failed
             adb logcat -d -s LiWaraqa:I | sed 's/^/API34 /' | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ -f /tmp/wq-failed ]; then adb logcat -d | grep -iE 'chromium|cr_|WebView|AndroidRuntime|ActivityManager.*(ANR|am_crash)' | tail -150 | sed 's/^/API34-WEBVIEW /' > /tmp/wv-API34.txt; tail -60 /tmp/wv-API34.txt; fi
             test ! -f /tmp/wq-failed
       - name: Keep the debug APK for device testing (3 days)
         continue-on-error: true

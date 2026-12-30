@@ -1,5 +1,8 @@
 # Living Ideas v4 — master closing report (branch `feature/waraqa-arabic-ocr`)
 
+> **Correction (later commit):** this report said neural voices were not available in the isolated PDF reader and left one Android instrumented test failing. Both are superseded by `17-regression-fix-report.md` (neural voices restored through a validated broker in PDF and book frames; the Android test hardened; dependency/LGPL findings fixed).
+
+
 Scope: PDF.js upgrade and PDF frame isolation, PDF→HTML conversion fixes, Security & Privacy page, Aprensec rules pipeline, audits. Nothing here is a claim of complete protection:
 the app is **not** an antivirus; it compares SHA-256 fingerprints of imported files with local rules and isolates what it can.
 Environment of every test below: **desktop Chromium (Playwright) and the real Rust engine `li-doc`**, plus the CI jobs. **No real device (Redmi 8, i5-2400, any phone) was used.**
