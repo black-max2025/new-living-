@@ -48,16 +48,21 @@
     // Monthly at most (idle time after launch, silent); `manual` is the dashboard's "check now". No daily contact, no periodic timer.
     updateRules: function (manual) {
       return loadCfg().then(function () {
+        var S = window.LiSecState, set = S ? S.get() : { monthly: false, noUpdate: false };
         if (!core()) return { ok: false, reason: 'no-core' };
         if (!keys.length || !cfg.rulesUrl) return { ok: false, reason: 'disabled' };
+        if (set.noUpdate) return { ok: false, reason: 'user-off' };                 // the person turned updates off: nothing is contacted, by the button or by the monthly check
         var LK = 'li-sec-lastcheck', last = 0; try { last = +localStorage.getItem(LK) || 0; } catch (e) { }
+        if (!manual && !set.monthly) return { ok: false, reason: 'not-enabled' };   // the monthly check is opt-in
         if (!manual && Date.now() - last < 30 * 86400000) return { ok: false, reason: 'not-due' };
         try { localStorage.setItem(LK, String(Date.now())); } catch (e) { }
+        var rec = function (r, ev) { if (S) { S.rules(r); S.log(ev, ''); } };
         return fetch(cfg.rulesUrl, { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (env) {
-          return call('sec_rules_commit', { envelope: env }).then(function (r) { save(); return r; });
-        }, function () { return { ok: false, reason: 'offline' }; });     // no connection: keep the last good rules, say nothing
+          return call('sec_rules_commit', { envelope: env }).then(function (r) { save(); if (r && r.ok === false) { var same = /same-version|older|rollback/.test(String(r.reason || '')); rec(same ? 'none' : 'rejected', same ? 'rules-none' : 'rules-rejected'); } else rec('ok', 'rules-updated'); return r; });
+        }, function () { rec('failed', 'rules-failed'); return { ok: false, reason: 'offline' }; });     // no connection: keep the last good rules
       });
     },
+    cfgOk: function () { return loadCfg().then(function () { return !!(keys && keys.length && cfg && cfg.rulesUrl); }); },
     /* bundled files against the manifest written at build time; runs once per launch while idle, only the files that matter for the trust boundary */
     checkAppFiles: function () {
       if (!core() || !window.crypto || !crypto.subtle) return Promise.resolve(null);

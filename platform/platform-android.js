@@ -240,6 +240,25 @@
     return next();
   }
   var INFL = {};
+  // ---------- local security state (settings, counters, event log) ----------
+  // Three switches only (scan imports / no rule updates / monthly check), counters and a size-limited log. Kept in their own localStorage keys, never in the library database,
+  // never in a .lilib or a library backup, and never able to touch the trust keys or the rules version (those live in the security core / native layer).
+  var LiSecState = (function () {
+    var KS = 'li-secset-v1', KT = 'li-secstat-v1', KL = 'li-seclog-v1', DEF = { scan: true, monthly: false, noUpdate: false }, busy = 0;
+    function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }
+    function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function stat() { var t = rd(KT, {}); return { scanned: t.scanned | 0, threats: t.threats | 0, notScanned: t.notScanned | 0, lastScanAt: +t.lastScanAt || 0, lastRules: t.lastRules && typeof t.lastRules === 'object' ? t.lastRules : null }; }
+    return {
+      get: function () { var v = rd(KS, {}), o = {}; Object.keys(DEF).forEach(function (k) { o[k] = typeof v[k] === 'boolean' ? v[k] : DEF[k]; }); return o; },
+      set: function (p) { var o = LiSecState.get(); Object.keys(DEF).forEach(function (k) { if (p && typeof p[k] === 'boolean') o[k] = p[k]; }); wr(KS, o); return o; },
+      stat: stat, busy: function (d) { if (d) busy = Math.max(0, busy + d); return busy; },
+      count: function (what) { var t = stat(); if (what === 'scanned') { t.scanned++; t.lastScanAt = Date.now(); } else if (what === 'threat') { t.scanned++; t.threats++; t.lastScanAt = Date.now(); } else if (what === 'notScanned') t.notScanned++; wr(KT, t); },
+      rules: function (r) { var t = stat(); t.lastRules = { at: Date.now(), r: r }; wr(KT, t); },
+      log: function (t, d) { if (typeof t !== 'string') { return rd(KL, { l: [] }).l || []; } var o = rd(KL, { l: [] }), l = Array.isArray(o.l) ? o.l : []; l.push({ at: Date.now(), t: t.slice(0, 24), d: String(d || '').slice(0, 60) }); while (l.length > 200) l.shift(); wr(KL, { l: l }); },
+      clearLog: function () { wr(KL, { l: [] }); }
+    };
+  })();
+  window.LiSecState = LiSecState;
   // ---------- real quarantine ----------
   // A file whose SHA-256 matches a TRUSTED fingerprint is not imported: it is kept, unchanged and inert, in its own IndexedDB store (never opened or executed from there), with its fingerprint, source name,
   // date and reason. Nothing is deleted automatically. Restoring needs the user's explicit approval and re-checks the file first.
@@ -256,8 +275,8 @@
       backend: function () { return FS() ? 'files' : 'indexeddb'; },
       put: function (file, meta) {
         var id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec = { id: id, name: file.name, size: file.size, sha256: meta.sha256, rule: meta.rule, why: meta.why, at: Date.now() }, f = FS();
-        if (f) return fput(f, file, rec).then(function () { return id; });
-        rec.blob = file.slice(0, file.size, 'application/octet-stream'); return tx('readwrite', function (st) { return st.put(rec); }).then(function () { return id; });
+        if (f) return fput(f, file, rec).then(function () { if (window.LiSecState) window.LiSecState.log('quarantined', file.name); return id; });
+        rec.blob = file.slice(0, file.size, 'application/octet-stream'); return tx('readwrite', function (st) { return st.put(rec); }).then(function () { if (window.LiSecState) window.LiSecState.log('quarantined', file.name); return id; });
       },
       list: function () { var f = FS();
         if (f) return f.readdir({ path: DIR, directory: 'DATA' }).then(function (r) { var ms = (r.files || []).map(function (x) { return typeof x === 'string' ? x : x.name; }).filter(function (n) { return /\.json$/.test(n); });
@@ -270,18 +289,31 @@
       remove: function (id) { var f = FS();
         if (f) return Promise.all(['.bin', '.json'].map(function (e) { return f.deleteFile({ path: DIR + '/' + id + e, directory: 'DATA' }).catch(function () {}); }));
         return tx('readwrite', function (st) { return st.delete(id); }); },
+      // a new scan of the quarantined file (never imports it); the person sees the result before deciding
+      recheck: function (id) { return LiQuar.get(id).then(function (r) { if (!r) throw new Error('not-found'); return fileVerdict(new File([r.blob], r.name, { type: '' }), true); }); },
       restore: function (id, approved) {
         if (approved !== true) return Promise.reject(new Error('needs-user-approval'));
         return LiQuar.get(id).then(function (r) { if (!r) throw new Error('not-found'); var f = new File([r.blob], r.name, { type: '' }); f.__liApproved = true;
-          return fileVerdict(f).then(function (v) { return importFile(f, true).then(function (res) { if (res && res.book) return LiQuar.remove(id).then(function () { return { restored: true, recheck: v.verdict, result: res }; }); return { restored: false, recheck: v.verdict, result: res }; }); }); });
+          return fileVerdict(f, true).then(function (v) { return importFile(f, true).then(function (res) { if (res && res.book) return LiQuar.remove(id).then(function () { return { restored: true, recheck: v.verdict, result: res }; }); return { restored: false, recheck: v.verdict, result: res }; }); }); });
       }
     };
   })();
   window.LiQuar = LiQuar;
   // Whole-file check by content: SHA-256 of the file + its first bytes (not its name). Returns the engine's verdict; "not-scanned" when the engine is unavailable or the file is too large to hash in memory.
-  function fileVerdict(file) {
+  function fileVerdict0(file) {
     if (!(window.LiCore && window.LiCore.available && window.LiCore.available()) || file.size > 60 * 1048576) return Promise.resolve({ verdict: 'not-scanned' });
     return file.arrayBuffer().then(function (buf) { var u = new Uint8Array(buf); return sha256Hex(u).then(function (h) { return window.LiCore.doc({ op: 'sec_scan', entries: [{ name: '(file)', head: hx(u.subarray(0, 512)), sha256: h, size: u.length }] }).then(function (r) { r = r || {}; return { verdict: r.verdict || 'not-scanned', sha256: h, finding: (r.findings || [])[0] }; }); }); }).catch(function () { return { verdict: 'not-scanned' }; });
+  }
+  // The scan never decides whether a file may be OPENED or imported by itself: it only reports. Setting off, no engine, an error or a very large file all give "not-scanned" (never "safe").
+  function fileVerdict(file, force) {
+    var S = window.LiSecState; if (!S) return fileVerdict0(file);
+    if (!force && !S.get().scan) { S.count('notScanned'); S.log('scan-off', file && file.name); return Promise.resolve({ verdict: 'not-scanned' }); }
+    S.busy(1);
+    return fileVerdict0(file).then(function (v) {
+      S.busy(-1); v = v || { verdict: 'not-scanned' };
+      if (v.verdict === 'threat-confirmed') { S.count('threat'); S.log('scan-threat', file && file.name); } else if (v.verdict === 'not-scanned') { S.count('notScanned'); S.log('scan-skipped', file && file.name); } else { S.count('scanned'); S.log('scan-done', file && file.name); }
+      return v;
+    }, function () { S.busy(-1); S.count('notScanned'); S.log('scan-failed', file && file.name); return { verdict: 'not-scanned' }; });
   }
   function importFile(file, forced) {
     var key = file.name + '|' + file.size + '|' + (forced ? 'f' : ''); if (INFL[key]) return Promise.resolve({ skipped: true });
