@@ -37,6 +37,14 @@
     if (set.noUpdate) return T('التحديث متوقف', 'Update disabled'); if (!cfgOk) return T('التحديثات غير مهيّأة', 'Updates not configured');
     return set.monthly ? T('شهرياً بموافقتك', 'Monthly, as you chose') : T('عند الطلب فقط', 'On request only');
   }
+  function nextDue() { var l = 0; try { l = +localStorage.getItem('li-sec-lastcheck') || 0; } catch (e) { } return Math.max(Date.now(), (l || Date.now()) + 30 * 86400000 * (l ? 1 : 0)); }
+  function attemptText(r) {
+    var w = r.why || '';
+    if (r.r === 'ok') return T('نجحت', 'Succeeded'); if (r.r === 'none') return T('لا إصدار أحدث', 'No newer version');
+    if (r.r === 'failed') return w === 'offline' ? T('فشل التنزيل (لا اتصال أو المضيف لا يستجيب): القواعد الحالية باقية', 'Download failed (no connection or host not responding): current rules kept') : w === 'bad-download' ? T('فشل التنزيل: الملف المستلم ليس حزمة قواعد', 'Download failed: the file received is not a rules pack') : w === 'install-failed' ? T('فشل التثبيت: القواعد الحالية باقية', 'Install failed: current rules kept') : T('فشلت', 'Failed');
+    if (r.r === 'rejected') return w === 'expired' ? T('رُفضت: الحزمة منتهية الصلاحية', 'Rejected: the pack has expired') : /sig|key|sha|hash|payload/.test(w) ? T('رُفض التحقق: التوقيع أو المفتاح غير موثوق', 'Verification failed: the signature or key is not trusted') : T('رُفضت: الحزمة غير موثوقة', 'Rejected: the pack is not trusted');
+    return '';
+  }
   var lastMsg = '';
   function build(a) {
     var s = a.s, set = a.set, stat = a.stat, q = a.q, log = a.log, cfgOk = a.cfgOk, S = st(), ev = EV();
@@ -56,7 +64,11 @@
       + sw('secScan', set.scan, T('فحص الملفات عند الاستيراد', 'Scan files when importing'), T('يقارن الملف بالقواعد المحلية. فتح كتبك الموجودة لا ينتظر أي فحص، والفحص لا يعمل أثناء القراءة أو الاستماع.', 'Compares the file with the local rules. Opening books you already have never waits for a scan, and nothing is scanned while you read or listen.')) + '</div>';
     h += '<div class="sh">' + T('تحديث القواعد', 'RULES UPDATE') + '</div><div class="sgrp secg">'
       + row(T('الإصدار الحالي', 'Current version'), ver == null ? '—' : num(ver))
-      + row(T('آخر محاولة', 'Last attempt'), stat.lastRules ? esc2(dt(stat.lastRules.at)) + ' · ' + sp({ ok: T('نجحت', 'Succeeded'), none: T('لا إصدار أحدث', 'No newer version'), failed: T('فشلت (لا اتصال)', 'Failed (no connection)'), rejected: T('رُفضت: الحزمة غير موثوقة', 'Rejected: the pack is not trusted') }[stat.lastRules.r] || '') : T('لا توجد', 'None yet'))
+      + row(T('آخر تحديث ناجح', 'Last successful update'), (stat.lastRulesOk && stat.lastRulesOk.at) ? esc2(dt(stat.lastRulesOk.at)) : (s && s.rules.updatedAt ? esc2(dt(s.rules.updatedAt)) : T('لا يوجد بعد', 'None yet')))
+      + (stat.lastRulesOk && stat.lastRulesOk.n ? row(T('عدد قواعد SHA-256 بعد التحديث', 'SHA-256 rules after the update'), num(stat.lastRulesOk.n)) : '')
+      + (stat.lastRulesOk && stat.lastRulesOk.exp ? row(T('صلاحية الحزمة حتى', 'Pack valid until'), esc2(dt(stat.lastRulesOk.exp)) + (stat.lastRulesOk.exp < Date.now() ? ' · ' + sp(T('منتهية: الفحص قد لا يعكس أحدث التهديدات', 'Expired: scanning may not reflect the latest threats')) : '')) : '')
+      + (cfgOk && !set.noUpdate ? row(T('الاستحقاق التالي للتحديث', 'Next update due'), set.monthly ? esc2(dt(nextDue())) : T('لا جدولة: عند الطلب فقط', 'No schedule: on request only')) : '')
+      + row(T('آخر محاولة', 'Last attempt'), stat.lastRules ? esc2(dt(stat.lastRules.at)) + ' · ' + sp(attemptText(stat.lastRules)) : T('لا توجد', 'None yet'))
       + sw('secNoUpd', set.noUpdate, T('إيقاف تحديث القواعد نهائياً', 'Turn off rules updates'), T('يبقى التطبيق يعمل بالقواعد الحالية، ولا يمنع هذا فتح أي كتاب.', 'The app keeps working with the current rules. This never prevents opening a book.'));
     if (cfgOk && !set.noUpdate) h += sw('secMonthly', set.monthly, T('التحقق مرة شهرياً', 'Check once a month'), T('يتصل بمضيف التحديثات مرة كل شهر على الأكثر.', 'Contacts the update host at most once a month.')) + '<div class="secbtn"><button class="btn" id="secUpd">' + T('تحقق من وجود تحديث الآن', 'Check for an update now') + '</button></div>';
     else if (!cfgOk) h += '<div class="secnote">' + T('التحديثات غير مهيّأة في هذه النسخة: لا يوجد مفتاح موثوق أو عنوان حزم القواعد بعد، لذلك لا يوجد زر تحديث.', 'Updates are not configured in this build: there is no trusted key or rules-pack address yet, so there is no update button.') + '</div>';

@@ -1,0 +1,50 @@
+{
+ "reasons": [
+  "hash count fell from 900 to 398",
+  "rule count fell from 1422 to 568",
+  "more than half of the hashes changed (0 added, 502 removed)"
+ ],
+ "changes": {
+  "rulesNew": 0,
+  "rulesChanged": 0,
+  "rulesWithdrawn": 854,
+  "rulesExpiredAtSource": 0,
+  "hashesAdded": 0,
+  "hashesRemoved": 502
+ },
+ "stats": {
+  "source": "YARAhub (abuse.ch YARAify)",
+  "filesRead": 1,
+  "filesRefused": [],
+  "rulesSeen": 568,
+  "rulesAccepted": 568,
+  "excludedByReason": {},
+  "sha256Unique": 398,
+  "sha256SkippedNotFileHashKey": {
+   "padding": 1,
+   "example_file": 1,
+   "new_example_file": 1,
+   "fingerprint": 19,
+   "cert_thumbprint": 1
+  },
+  "sha256DuplicateDeclarations": 13,
+  "yaraArchivedNotExecuted": 568,
+  "yaraWithFpRiskFlags": 27,
+  "byType": {
+   "sha256-file-hash (engine runs)": 398,
+   "yara-rule (archived, NOT executed)": 568
+  },
+  "bySource": {
+   "YARAhub (abuse.ch YARAify)": {
+    "rules": 568,
+    "sha256": 398
+   }
+  },
+  "byLicence": {
+   "CC0 1.0": 568
+  },
+  "byTlp": {
+   "TLP:WHITE/TLP:WHITE": 568
+  }
+ }
+}

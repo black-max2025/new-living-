@@ -247,13 +247,13 @@
     var KS = 'li-secset-v1', KT = 'li-secstat-v1', KL = 'li-seclog-v1', DEF = { scan: true, monthly: false, noUpdate: false }, busy = 0;
     function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }
     function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-    function stat() { var t = rd(KT, {}); return { scanned: t.scanned | 0, threats: t.threats | 0, notScanned: t.notScanned | 0, lastScanAt: +t.lastScanAt || 0, lastRules: t.lastRules && typeof t.lastRules === 'object' ? t.lastRules : null }; }
+    function stat() { var t = rd(KT, {}); return { scanned: t.scanned | 0, threats: t.threats | 0, notScanned: t.notScanned | 0, lastScanAt: +t.lastScanAt || 0, lastRules: t.lastRules && typeof t.lastRules === 'object' ? t.lastRules : null, lastRulesOk: t.lastRulesOk && typeof t.lastRulesOk === 'object' ? t.lastRulesOk : null }; }
     return {
       get: function () { var v = rd(KS, {}), o = {}; Object.keys(DEF).forEach(function (k) { o[k] = typeof v[k] === 'boolean' ? v[k] : DEF[k]; }); return o; },
       set: function (p) { var o = LiSecState.get(); Object.keys(DEF).forEach(function (k) { if (p && typeof p[k] === 'boolean') o[k] = p[k]; }); wr(KS, o); return o; },
       stat: stat, busy: function (d) { if (d) busy = Math.max(0, busy + d); return busy; },
       count: function (what) { var t = stat(); if (what === 'scanned') { t.scanned++; t.lastScanAt = Date.now(); } else if (what === 'threat') { t.scanned++; t.threats++; t.lastScanAt = Date.now(); } else if (what === 'notScanned') t.notScanned++; wr(KT, t); },
-      rules: function (r) { var t = stat(); t.lastRules = { at: Date.now(), r: r }; wr(KT, t); },
+      rules: function (r, x) { var t = rd(KT, {}); x = x || {}; t.lastRules = { at: Date.now(), r: r, why: typeof x.why === 'string' ? x.why.slice(0, 40) : '' }; if (r === 'ok') t.lastRulesOk = { at: Date.now(), n: x.n | 0, exp: +x.exp || 0, v: x.v | 0 }; wr(KT, t); },
       log: function (t, d) { if (typeof t !== 'string') { return rd(KL, { l: [] }).l || []; } var o = rd(KL, { l: [] }), l = Array.isArray(o.l) ? o.l : []; l.push({ at: Date.now(), t: t.slice(0, 24), d: String(d || '').slice(0, 60) }); while (l.length > 200) l.shift(); wr(KL, { l: l }); },
       clearLog: function () { wr(KL, { l: [] }); }
     };

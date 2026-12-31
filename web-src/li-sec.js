@@ -52,14 +52,23 @@
         if (!core()) return { ok: false, reason: 'no-core' };
         if (!keys.length || !cfg.rulesUrl) return { ok: false, reason: 'disabled' };
         if (set.noUpdate) return { ok: false, reason: 'user-off' };                 // the person turned updates off: nothing is contacted, by the button or by the monthly check
-        var LK = 'li-sec-lastcheck', last = 0; try { last = +localStorage.getItem(LK) || 0; } catch (e) { }
+        var LK = 'li-sec-lastcheck', FK = 'li-sec-lastfail', last = 0, lf = 0; try { last = +localStorage.getItem(LK) || 0; lf = +localStorage.getItem(FK) || 0; } catch (e) { }
         if (!manual && !set.monthly) return { ok: false, reason: 'not-enabled' };   // the monthly check is opt-in
         if (!manual && Date.now() - last < 30 * 86400000) return { ok: false, reason: 'not-due' };
-        try { localStorage.setItem(LK, String(Date.now())); } catch (e) { }
-        var rec = function (r, ev) { if (S) { S.rules(r); S.log(ev, ''); } };
-        return fetch(cfg.rulesUrl, { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (env) {
-          return call('sec_rules_commit', { envelope: env }).then(function (r) { save(); if (r && r.ok === false) { var same = /same-version|older|rollback/.test(String(r.reason || '')); rec(same ? 'none' : 'rejected', same ? 'rules-none' : 'rules-rejected'); } else rec('ok', 'rules-updated'); return r; });
-        }, function () { rec('failed', 'rules-failed'); return { ok: false, reason: 'offline' }; });     // no connection: keep the last good rules
+        if (!manual && Date.now() - lf < 86400000) return { ok: false, reason: 'retry-later' };   // a failed attempt (offline, host down) is retried at most once a day, never at every launch
+        var rec = function (r, ev, x) { if (S) { S.rules(r, x); S.log(ev, x && x.why || ''); } };
+        var fail = function (why) { try { localStorage.setItem(FK, String(Date.now())); } catch (e) { } rec('failed', 'rules-failed', { why: why }); return { ok: false, reason: why }; };
+        // only the signed pack is downloaded: a plain GET of the configured address; no cookies, no identifiers, no library data, no hashes of the user's files
+        return fetch(cfg.rulesUrl, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }).then(function (txt) {
+          var env; try { env = JSON.parse(txt); } catch (e) { return fail('bad-download'); }
+          if (!env || typeof env.payload !== 'string' || typeof env.sig !== 'string') return fail('bad-download');
+          return call('sec_rules_commit', { envelope: env }).then(function (r) {
+            save(); try { localStorage.setItem(LK, String(Date.now())); localStorage.removeItem(FK); } catch (e) { }
+            if (r && r.ok === false) { var rs = String(r.reason || ''), same = /same-version|older|rollback/.test(rs); rec(same ? 'none' : 'rejected', same ? 'rules-none' : 'rules-rejected', { why: rs.slice(0, 40) }); }
+            else { var n = 0, exp = 0, v = r && r.version; try { var b = JSON.parse(atob(env.payload)); n = (b.hashes || []).length; exp = +b.expires || 0; v = v || b.v; } catch (e) { } rec('ok', 'rules-updated', { n: n, exp: exp, v: v }); }
+            return r;
+          }, function () { return fail('install-failed'); });
+        }, function () { return fail('offline'); });     // no connection / host down: keep the last good rules
       });
     },
     cfgOk: function () { return loadCfg().then(function () { return !!(keys && keys.length && cfg && cfg.rulesUrl); }); },

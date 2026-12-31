@@ -1,6 +1,6 @@
 // Translations for the interface, keyed by the English text. Missing keys fall back to English.
 window.__I18X={
-"fr": {
+"fr": {"Last successful update": "Dernière mise à jour réussie", "SHA-256 rules after the update": "Règles SHA-256 après la mise à jour", "Pack valid until": "Pack valide jusqu’au", "Expired: scanning may not reflect the latest threats": "Expiré : l’analyse peut ne pas refléter les menaces les plus récentes", "Next update due": "Prochaine mise à jour due", "No schedule: on request only": "Aucun calendrier : à la demande uniquement", "Download failed (no connection or host not responding): current rules kept": "Échec du téléchargement (pas de connexion ou hôte injoignable) : règles actuelles conservées", "Download failed: the file received is not a rules pack": "Échec du téléchargement : le fichier reçu n’est pas un pack de règles", "Install failed: current rules kept": "Échec de l’installation : règles actuelles conservées", "Failed": "Échec", "Rejected: the pack has expired": "Rejeté : le pack a expiré", "Verification failed: the signature or key is not trusted": "Échec de la vérification : la signature ou la clé n’est pas fiable", 
 "The main Arabic reader (Waraqa) failed. This page was read with the backup reader, so accuracy may be lower.": "Le lecteur arabe principal (Waraqa) a échoué. Cette page a été lue avec le lecteur de secours : la précision peut être moindre.",
 "The neural voice failed. Reading stopped.": "La voix neuronale a échoué. Lecture arrêtée.",
 "The neural voice failed.": "La voix neuronale a échoué.",
@@ -776,7 +776,7 @@ window.__I18X={
 "Text Search": "Recherche dans les textes",
 "Living Ideas Collection": "Collection Living Ideas"
 },
-"it": {
+"it": {"Last successful update": "Ultimo aggiornamento riuscito", "SHA-256 rules after the update": "Regole SHA-256 dopo l’aggiornamento", "Pack valid until": "Pacchetto valido fino al", "Expired: scanning may not reflect the latest threats": "Scaduto: la scansione potrebbe non riflettere le minacce più recenti", "Next update due": "Prossimo aggiornamento previsto", "No schedule: on request only": "Nessuna pianificazione: solo su richiesta", "Download failed (no connection or host not responding): current rules kept": "Download non riuscito (nessuna connessione o host non raggiungibile): regole attuali mantenute", "Download failed: the file received is not a rules pack": "Download non riuscito: il file ricevuto non è un pacchetto di regole", "Install failed: current rules kept": "Installazione non riuscita: regole attuali mantenute", "Failed": "Non riuscito", "Rejected: the pack has expired": "Rifiutato: il pacchetto è scaduto", "Verification failed: the signature or key is not trusted": "Verifica non riuscita: la firma o la chiave non è attendibile", 
 "The main Arabic reader (Waraqa) failed. This page was read with the backup reader, so accuracy may be lower.": "Il lettore arabo principale (Waraqa) non ha funzionato. Questa pagina è stata letta con il lettore di riserva: la precisione potrebbe essere inferiore.",
 "The neural voice failed. Reading stopped.": "La voce neurale non è riuscita. Lettura interrotta.",
 "The neural voice failed.": "La voce neurale non è riuscita.",
@@ -1552,7 +1552,7 @@ window.__I18X={
 "Text Search": "Ricerca nei testi",
 "Living Ideas Collection": "Collezione Living Ideas"
 },
-"es": {
+"es": {"Last successful update": "Última actualización correcta", "SHA-256 rules after the update": "Reglas SHA-256 tras la actualización", "Pack valid until": "Paquete válido hasta", "Expired: scanning may not reflect the latest threats": "Caducado: el análisis puede no reflejar las amenazas más recientes", "Next update due": "Próxima actualización prevista", "No schedule: on request only": "Sin calendario: solo a petición", "Download failed (no connection or host not responding): current rules kept": "Descarga fallida (sin conexión o el host no responde): se conservan las reglas actuales", "Download failed: the file received is not a rules pack": "Descarga fallida: el archivo recibido no es un paquete de reglas", "Install failed: current rules kept": "Instalación fallida: se conservan las reglas actuales", "Failed": "Fallida", "Rejected: the pack has expired": "Rechazado: el paquete ha caducado", "Verification failed: the signature or key is not trusted": "Verificación fallida: la firma o la clave no es de confianza", 
 "The main Arabic reader (Waraqa) failed. This page was read with the backup reader, so accuracy may be lower.": "El lector árabe principal (Waraqa) falló. Esta página se leyó con el lector de respaldo, así que la precisión puede ser menor.",
 "The neural voice failed. Reading stopped.": "La voz neuronal falló. Lectura detenida.",
 "The neural voice failed.": "La voz neuronal falló.",
@@ -2328,7 +2328,7 @@ window.__I18X={
 "Text Search": "Búsqueda en textos",
 "Living Ideas Collection": "Colección Living Ideas"
 },
-"id": {
+"id": {"Last successful update": "Pembaruan berhasil terakhir", "SHA-256 rules after the update": "Aturan SHA-256 setelah pembaruan", "Pack valid until": "Paket berlaku hingga", "Expired: scanning may not reflect the latest threats": "Kedaluwarsa: pemindaian mungkin tidak mencerminkan ancaman terbaru", "Next update due": "Pembaruan berikutnya jatuh tempo", "No schedule: on request only": "Tanpa jadwal: hanya atas permintaan", "Download failed (no connection or host not responding): current rules kept": "Unduhan gagal (tidak ada koneksi atau host tidak merespons): aturan saat ini dipertahankan", "Download failed: the file received is not a rules pack": "Unduhan gagal: berkas yang diterima bukan paket aturan", "Install failed: current rules kept": "Instalasi gagal: aturan saat ini dipertahankan", "Failed": "Gagal", "Rejected: the pack has expired": "Ditolak: paket telah kedaluwarsa", "Verification failed: the signature or key is not trusted": "Verifikasi gagal: tanda tangan atau kunci tidak tepercaya", 
 "The main Arabic reader (Waraqa) failed. This page was read with the backup reader, so accuracy may be lower.": "Pembaca Arab utama (Waraqa) gagal. Halaman ini dibaca dengan pembaca cadangan, sehingga akurasinya bisa lebih rendah.",
 "The neural voice failed. Reading stopped.": "Suara neural gagal. Pembacaan dihentikan.",
 "The neural voice failed.": "Suara neural gagal.",
