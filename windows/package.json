@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "electron": "44.13.3",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.livingideas.library",
@@ -99,6 +99,17 @@
     "sharp": "$sharp",
     "onnxruntime-node": {
       "tar": "^8.2.3"
+    },
+    "app-builder-lib": {
+      "tar": "^8.2.3",
+      "semver": "^7.8.6",
+      "minimatch": "^11.0.31"
+    },
+    "node-gyp": {
+      "tar": "^8.2.3"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.31"
     }
   }
 }

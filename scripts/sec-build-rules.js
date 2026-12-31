@@ -24,7 +24,7 @@ function parse(text, opt) {
     cand = cand.filter(x => /^[0-9a-fA-F]{64}$/.test(x)); if (cand.length !== 1) { c.rejected++; continue; }
     const h = cand[0].toLowerCase(); if (/^0{64}$/.test(h)) { c.rejected++; continue; }
     if (seen.has(h)) { c.duplicate++; continue; } seen.add(h); c.valid++;
-    if (hashes.length >= (opt.max || 200000)) { c.truncated++; continue; }
+    if (hashes.length >= (opt.max || 20000)) { c.truncated++; continue; }
     hashes.push({ h, n: 'Aprensec', t: 'high' });
   }
   return { hashes, counts: c };
@@ -34,7 +34,7 @@ if (require.main === module) {
   const a = process.argv.slice(2), pos = [], o = {}; for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) o[a[i].slice(2)] = a[++i]; else pos.push(a[i]); }
   const [inp, out] = pos;
   if (!inp || !out || !o['source-note']) { console.error('usage: sec-build-rules.js <aprensec.csv> <out.json> --source-note "<licence + download date you verified>" [--max N] [--days N] [--archive dir] [--bump N]'); process.exit(2); }
-  const raw = fs.readFileSync(inp), { hashes, counts } = parse(raw.toString('utf8'), { max: +o.max || 200000 });
+  const raw = fs.readFileSync(inp), { hashes, counts } = parse(raw.toString('utf8'), { max: +o.max || 20000 });
   if (!hashes.length) { console.error('no valid SHA-256 found: refusing to write an empty pack'); process.exit(1); }
   const now = Date.now(), days = +o.days || 45, v = o.bump ? +o.bump : Math.floor(now / 60000);
   const body = { blockedSchemes: [], blockedExt: [], blockedHosts: [], domains: [], v, issued: now, expires: now + days * 86400000, hashes };

@@ -1,0 +1,9 @@
+{
+  "name": "tar",
+  "version": "8.2.3-living-ideas-compat",
+  "description": "Build-tool shim. @capacitor/cli 6 does `require('tar').default.extract(...)` (TypeScript default-import interop), but node-tar 8 (the first line without the node-tar advisories) is a CommonJS module without a `default` export. This wrapper re-exports the real, unmodified node-tar 8 (installed under the alias real-tar) and adds only `default`.",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true,
+  "dependencies": { "real-tar": "npm:tar@8.2.3" }
+}
