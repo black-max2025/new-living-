@@ -69,8 +69,12 @@ function fpRisk(r) {
   return f;
 }
 function bodyKey(r) { return SHA(r.text.replace(/\bmeta\s*:[\s\S]*?(?=\bstrings\s*:|\bcondition\s*:)/, '').replace(/rule\s+[A-Za-z0-9_]+/, 'rule X').replace(/\s+/g, ' ').trim()); }
-function metaHashes(meta) {
-  const out = new Set(); for (const [k, v] of Object.entries(meta)) { if (/^yarahub_(uuid|license|rule_)/.test(k)) continue; const x = String(v).trim().toLowerCase(); if (/^[0-9a-f]{64}$/.test(x) && !/^0+$/.test(x) && x !== EMPTY_SHA) out.add(x); } return [...out];
+// Only meta keys that name a sample/file hash are used. Goodware, certificate, authentihash, padding, example-file, fingerprint and unlabeled keys are NOT file-hash claims and are skipped (never turned into signatures).
+const KEY_DENY = /good|clean|benign|legit|cert|thumb|authenti|(^|_)ca_|import|padding|example|finger|tlsh|ssdeep|rich/i;
+const KEY_ALLOW = /sha-?256|(^|_)hash|hash(\d|_|$)|^sample(_|$)|^reference_sample$/i;
+const hashKeyOk = k => !/^yarahub_(uuid|license|rule_)/.test(k) && !KEY_DENY.test(k) && KEY_ALLOW.test(k);
+function metaHashes(meta, skipped) {
+  const out = new Set(); for (const [k, v] of Object.entries(meta)) { if (/^yarahub_(uuid|license|rule_)/.test(k)) continue; const x = String(v).trim().toLowerCase(); if (!/^[0-9a-f]{64}$/.test(x) || /^0+$/.test(x) || x === EMPTY_SHA) continue; if (hashKeyOk(k)) out.add(x); else if (skipped) skipped.push(k); } return [...out];
 }
 
 // ---- the licence / provenance filter and the pack ----
@@ -95,7 +99,7 @@ function build(inputs, opt) {
       if (withdraw.has(uuid)) { no('withdrawn-by-owner'); continue; }
       if (byUuid.has(uuid)) { const o = byUuid.get(uuid); if (o.sha !== SHA(r.text)) { conflicts.add(uuid); } no('duplicate-uuid'); continue; }
       const bk = bodyKey(r); if (bodies.has(bk)) { no('duplicate-body'); continue; }
-      const rec = { uuid, name: r.name, file: path.basename(f), author: m.author || null, date: m.date || null, licence: m.yarahub_license, matchTlp: mt, shareTlp: sh, imports: P.imports.slice(), fpRisk: fpRisk(r), ruleSha256: SHA(r.text), bodyKey: bk, hashes: metaHashes(m), text: r.text };
+      const skippedKeys = []; const rec = { uuid, name: r.name, file: path.basename(f), author: m.author || null, date: m.date || null, licence: m.yarahub_license, matchTlp: mt, shareTlp: sh, imports: P.imports.slice(), fpRisk: fpRisk(r), ruleSha256: SHA(r.text), bodyKey: bk, hashes: metaHashes(m, skippedKeys), skippedKeys, text: r.text };
       byUuid.set(uuid, { sha: rec.ruleSha256 }); bodies.set(bk, uuid); accepted.push(rec);
     }
   }
@@ -109,7 +113,7 @@ function build(inputs, opt) {
   const hv = new Set(hashes.map(x => x.h)), removedHashes = [...new Set(withdrawn.flatMap(w => w.hashes))].filter(h => !hv.has(h));
   const by = (arr, f) => arr.reduce((o, x) => { const k = f(x); o[k] = (o[k] || 0) + 1; return o; }, {});
   const stats = { source: opt.sourceLabel || 'YARAhub (abuse.ch YARAify)', filesRead: seen.files, filesRefused: seen.fileRefused, rulesSeen: seen.rules, rulesAccepted: acc2.length, excludedByReason: by(excluded, e => e.reason),
-    sha256Unique: hashes.length, sha256DuplicateDeclarations: acc2.reduce((s, r) => s + r.hashes.length, 0) - hashes.length, yaraArchivedNotExecuted: acc2.length, yaraWithFpRiskFlags: acc2.filter(r => r.fpRisk.length).length,
+    sha256Unique: hashes.length, sha256SkippedNotFileHashKey: (() => { const o = {}; acc2.forEach(r => r.skippedKeys.forEach(k => { o[k] = (o[k] || 0) + 1; })); return o; })(), sha256DuplicateDeclarations: acc2.reduce((s, r) => s + r.hashes.length, 0) - hashes.length, yaraArchivedNotExecuted: acc2.length, yaraWithFpRiskFlags: acc2.filter(r => r.fpRisk.length).length,
     byType: { 'sha256-file-hash (engine runs)': hashes.length, 'yara-rule (archived, NOT executed)': acc2.length }, bySource: { [opt.sourceLabel || 'YARAhub (abuse.ch YARAify)']: { rules: acc2.length, sha256: hashes.length } }, byLicence: by(acc2, r => r.licence), byTlp: by(acc2, r => r.matchTlp + '/' + r.shareTlp) };
   return { accepted: acc2, excluded, hashes, withdrawn, removedHashes, stats, now, expires, days };
 }

@@ -92,6 +92,7 @@ jobs:
           node scripts/test-security-ui.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-sec-build.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-yarahub.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-aprensec-real.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-network-silence.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-pdf-quality.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-pdf-geo.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

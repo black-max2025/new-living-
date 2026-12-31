@@ -72,3 +72,25 @@ Evidence: `docs/v4/audit/*.json` (`npm audit --json`, before and after).
 
 ### Limits
 Windows installer was verified locally only by a `--dir` dry packaging with dummy native files and in CI; the installer is unsigned and the debug APK is debug-signed (not an official release). No real-device tests. This is not a claim of complete security.
+
+## C. Real YARAhub dataset (added after the owner supplied `yaraify-rules.zip`)
+
+Data: `aprensec/yarahub-2026-12-31/` (`pack.json` unsigned pack body, `provenance.json`, `yara-archive.yar`). Collected 2026-12-31, rules expire 2027-02-14 (45 days). **Not signed**: signing needs the owner's production key, which is not in the repo. Engine, Rust, Windows and Android code unchanged.
+
+| Item | Count |
+|---|---|
+| Files / rules read | 2316 / 2328 |
+| Rules accepted (CC0 1.0, TLP:WHITE both, no Malpedia metadata, deduplicated) | **1423** |
+| Rules rejected | **905** = 822 other licence (CC BY 4.0 691, CC BY-NC-SA 54, CC BY-SA 37, CC BY-NC 35, CC BY-NC-ND 4, and so on) + 12 licence missing + 65 `malpedia_*` metadata + 5 duplicate body + 1 matching TLP not WHITE |
+| Accepted rules that declare an explicit SHA-256 | 818 |
+| Unique SHA-256 extracted and added | **901** (40 repeated declarations merged) |
+| Source / licence | YARAhub (abuse.ch YARAify), CC0 1.0, TLP:WHITE/WHITE, all 901 |
+| YARA rules archived (not executed) | 1423, 70 with false-positive risk flags |
+
+Hash policy: only a 64-hex value under a key that names a sample/file hash. Skipped as not file-hash claims: `Goodware_Hash`, certificate/CA hashes, authentihash, `fingerprint` (35), `padding`, `example_file`, an unlabelled `reference`, and `dll_*`/`iso_*`/`zip_*` keys (about 56 values). No MD5 or SHA-1 was converted or guessed; the source contains 32-hex and 40-hex quoted strings, all ignored. Entries are confidence `low`, so a match gives "suspicious" and never "confirmed".
+
+Tests (`scripts/test-aprensec-real.js`, ALL OK, real `li-doc` engine, test key only): wrong-key, modified, expired and older (anti-rollback) packs refused; the signed pack with 901 hashes installed; **901 of 901** hashes detected as suspicious, 0 confirmed; EICAR baseline still confirmed; baseline extension and magic-number checks still work; 300 unrelated hashes give no match; withdrawing one rule by uuid yields a full-replacement pack that drops only its exclusive hashes; archived YARA text is not executed.
+
+**Effective SHA-256 entries in Aprensec once the signed pack is installed: 902** (901 YARAhub + the built-in EICAR baseline entry; baseline rules and blocked extensions/schemes stay). There was no earlier Aprensec CSV data, so nothing else was merged. 901 hashes from 818 rules is a small database: the pack holds only hashes that rule authors wrote into their metadata, and no hashes were inferred.
+
+Next owner step: sign `pack.json` (rebuild with the next `--bump` and a fresh date shortly before release) using the production key outside the repo, then ship the envelope.
