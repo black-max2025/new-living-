@@ -33,6 +33,7 @@
     '.li-pn .sm{width:40px;height:40px;border-radius:20px;border:1px solid var(--li-line,#d9cdb0);background:var(--li-btn,#fff);display:flex;align-items:center;justify-content:center}',
     '.li-pn select{width:100%;padding:8px;border:1px solid var(--li-line,#d9cdb0);border-radius:10px;background:var(--li-btn,#fff)}',
     '.li-pn .hint{font-size:12px;opacity:.75;line-height:1.5;margin-top:6px}.li-pn input[type=range]{width:100%}',
+    '.li-fl{max-height:150px;overflow:auto;border:1px solid var(--li-bd,#ddd);border-radius:10px;margin:6px 0}.fo{display:block;width:100%;text-align:start;padding:7px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:36px}.fo.on{background:var(--li-on,rgba(120,120,120,.2));font-weight:700}.li-pv{margin:8px 0;padding:10px;border:1px solid var(--li-bd,#ddd);border-radius:10px;line-height:1.7}.row.vol{align-items:center;gap:6px}'+
     '.li-now{margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--li-btn,#fff);border:1px solid var(--li-line,#d9cdb0)}.li-nowt{font-size:12.5px;line-height:1.5;max-height:3.1em;overflow:hidden}.li-nowbar{height:4px;border-radius:3px;background:var(--li-line,#d9cdb0);margin-top:8px;overflow:hidden}.li-nowbar i{display:block;height:100%;background:var(--li-acc,#14262e);border-radius:3px}',
     '::highlight(li-sent){background:rgba(255,196,64,.30);color:inherit}::highlight(li-word){background:rgba(255,140,0,.62);color:inherit}',
     '.li-speak{background:rgba(255,196,64,.34)!important;box-shadow:0 0 0 4px rgba(255,196,64,.34)!important;border-radius:4px}',
@@ -52,6 +53,7 @@
     fmt: '<svg viewBox="0 0 24 24"><path d="M4 19l5.5-14L15 19M6 14h7"/><path d="M17 8h4M19 8v11"/></svg>',
     play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
     stop: '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>', prev: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
+    vol: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg>', mute: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
     up: '<svg viewBox="0 0 24 24"><path d="M12 6l8 10H4z"/></svg>', down: '<svg viewBox="0 0 24 24"><path d="M12 18L4 8h16z"/></svg>'
   };
 
@@ -95,12 +97,26 @@
     pn.innerHTML = cur === 'L' ? panelL() : cur === 'G' ? panelG() : cur === 'B' ? panelB() : panelF();
   }
   dock.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'dkL') open('L'); else if (b.id === 'dkG') open('G'); else if (b.id === 'dkB') open('B'); else if (b.id === 'dkF') open('F'); });
-  pn.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; act(b.dataset.a, b.dataset.v); });
-  pn.addEventListener('change', function (e) { var s = e.target.closest('[data-a]'); if (s) act(s.dataset.a, s.value); });
+  pn.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return; act(b.dataset.a, b.dataset.v); });
+  pn.addEventListener('change', function (e) { var s = e.target.closest('[data-a]'); if (s && s.type !== 'range') act(s.dataset.a, s.value); });
   pn.addEventListener('input', function (e) { var s = e.target.closest('input[data-a]'); if (s) act(s.dataset.a, s.value); });
   var chip = function (a, v, label, on) { return '<button class="ch' + (on ? ' on' : '') + '" data-a="' + a + '" data-v="' + v + '">' + label + '</button>'; };
 
   // ---------- listening ----------
+  // Reader volume: a multiplier 0..1 applied to the speech itself (never above what the device / system volume allows), kept in the reader settings under the same 'vol' key the PDF player uses,
+  // and independent of anything in the app's own interface. Mute keeps reading (position, highlighting and guided band go on) and just silences it.
+  function effBase() { return G.vol == null ? 1 : Math.max(0, Math.min(1, +G.vol)); }
+  function effVol() { return G.mute ? 0 : effBase(); }
+  var volT = null;
+  function volApply(fromSlider) {
+    if (S.on && S.neural && NV.pl && NV.pl.setVolume) { try { NV.pl.setVolume(effVol()); } catch (e) {} }          // neural voice: takes effect at once, nothing restarts
+    else if (S.on && !S.paused) { clearTimeout(volT); volT = setTimeout(function () { S.tok++; cancelSpeech(); speakUnit(S.i, S.k); }, fromSlider ? 260 : 60); }   // system voice: the volume belongs to each spoken piece, so the current piece is re-issued at the same place
+    var pct = Math.round((G.mute ? 0 : effBase()) * 100), lb = D.getElementById('li-volv'); if (lb) lb.textContent = G.mute ? T('مكتوم', 'Muted') : pct + '%';
+  }
+  function volRow() {
+    var pct = Math.round(effBase() * 100);
+    return '<h4>' + T('مستوى الصوت', 'Volume') + ': <span id="li-volv">' + (G.mute ? T('مكتوم', 'Muted') : pct + '%') + '</span></h4><div class="row vol">' + btn(G.mute || pct === 0 ? ICON.mute : ICON.vol, 'sm', '').replace('<button', '<button data-a="vmute" aria-pressed="' + (G.mute ? 'true' : 'false') + '" aria-label="' + (G.mute ? T('إلغاء الكتم', 'Unmute') : T('كتم الصوت', 'Mute')) + '" title="' + (G.mute ? T('إلغاء الكتم', 'Unmute') : T('كتم الصوت', 'Mute')) + '"') + btn('−', 'sm', '').replace('<button', '<button data-a="voldn" aria-label="' + T('خفض الصوت', 'Volume down') + '"') + '<input type="range" min="0" max="100" step="1" value="' + (G.mute ? 0 : pct) + '" data-a="vol" aria-label="' + T('مستوى الصوت', 'Volume') + '" style="flex:1;min-width:90px">' + btn('+', 'sm', '').replace('<button', '<button data-a="volup" aria-label="' + T('رفع الصوت', 'Volume up') + '"') + '</div>';
+  }
   var S = { on: false, paused: false, i: 0, k: 0, tok: 0, stop: Infinity };
   var TP = function () { try { return window.liTtsPrep || (parent && parent.liTtsPrep) || null; } catch (e) { return window.liTtsPrep || null; } };  // text preparation shared with the PDF audiobook player (tts-prep.js)
   function chunks(t) {
@@ -139,7 +155,7 @@
         var ix = Q.ni, info = cs(ix);
         if (Q.nk >= info.c.length) { Q.ni++; Q.nk = 0; continue; }
         (function (ix, k, info) {
-          var u = new SpeechSynthesisUtterance(info.c[k]); u.__g = ix; var cl = TP() ? TP().lang(info.c[k], info.lang) : info.lang; u.lang = cl === 'ar' ? 'ar-SA' : cl; u.rate = G.rate || 1; var v = voiceFor(cl); if (v) { u.voice = v; u.lang = v.lang; }
+          var u = new SpeechSynthesisUtterance(info.c[k]); u.__g = ix; var cl = TP() ? TP().lang(info.c[k], info.lang) : info.lang; u.lang = cl === 'ar' ? 'ar-SA' : cl; u.rate = G.rate || 1; u.volume = effVol(); var v = voiceFor(cl); if (v) { u.voice = v; u.lang = v.lang; }
           var last = k === info.c.length - 1, fin = false;
           u.onstart = function () { if (tok !== S.tok || !S.on) return; S.i = ix; S.k = k; if (shown !== ix) { shown = ix; mark(units[ix]); if (cur === 'L' && pn.classList.contains('on')) { var q = pn.querySelector('.li-now'); if (q) render(); } } };
           function done() { if (fin) return; fin = true; Q.out--; if (tok !== S.tok || !S.on) return; if (last) bset('li-spk', String(ix + 1)); top(); }
@@ -194,7 +210,7 @@
     loadNT().then(function (N) { return N.glue.prepare(lang); }).then(function (x) {
       if (my !== NV.tok) return; var N = NV.N; NV.use = x.pack; N.packs.inUse(x.pack, true);
       NV.st = ''; NV.bits.timing = x.pack.indexOf('arbo') === 0 ? 'sentence' : 'phoneme'; var hl = N.hl.ok(window);
-      NV.pl = N.player({ ctx: NV.ctx, engine: x.eng, voice: x.voice, speed: G.rate || 1, count: units.length, stopAt: S.stop, text: function (i) { return texts[i] || (texts[i] = ctext(units[i])); },
+      NV.pl = N.player({ ctx: NV.ctx, engine: x.eng, voice: x.voice, speed: G.rate || 1, vol: effVol(), count: units.length, stopAt: S.stop, text: function (i) { return texts[i] || (texts[i] = ctext(units[i])); },
         hooks: {
           unit: function (i) { if (my !== NV.tok) return; S.i = i; S.k = 0; mark(units[i]); if (cur === 'L' && pn.classList.contains('on')) { var q = pn.querySelector('.li-now'); if (q) render(); } },
           chunk: function (i, s, e) { if (my !== NV.tok || !hl) return; N.hl.set(window, 'li-word', null); N.hl.set(window, 'li-sent', N.hl.range(units[i], s, e)); },
@@ -323,6 +339,7 @@
     if (S.on && units[S.i]) { var cu = (ctext(units[S.i]) || '').replace(/\s+/g, ' ').slice(0, 110), pr = units.length > 1 ? Math.round(S.i / (units.length - 1) * 100) : 0; h += '<div class="li-now" dir="auto"><div class="li-nowt">' + cu.replace(/[<&]/g, function (c) { return c === '<' ? '&lt;' : '&amp;'; }) + (ctext(units[S.i]).length > 110 ? '…' : '') + '</div><div class="li-nowbar"><i style="width:' + pr + '%"></i></div><div class="hint" style="text-align:center;margin-top:4px">' + pr + '%</div></div>'; }
     if (saved > 0 && !S.on) h += '<div class="row c" style="margin-top:8px">' + chip('sresume', '1', T('استئناف من آخر نقطة', 'Resume where I stopped'), false) + chip('sfromsel', '1', T('من النص المحدد / الظاهر', 'From selection / screen'), false) + '</div>';
     h += '<h4>' + T('السرعة', 'Speed') + '</h4><div class="row">' + rates.map(function (r) { return chip('srate', r, r + '×', (G.rate || 1) === r); }).join('') + '</div>';
+    h += volRow();
     h += '<h4>' + T('المدى', 'Scope') + '</h4><div class="row">' + chip('sscope', 'all', T('حتى نهاية الكتاب', 'To the end of the book'), G.scope !== 'ch') + chip('sscope', 'ch', T('هذا الفصل فقط', 'This chapter only'), G.scope === 'ch') + '</div>';
     h += '<h4>' + T('الصوت', 'Voice') + '</h4>';
     if (vs.length) h += '<select data-a="svoice"><option value="">' + T('تلقائي — أفضل صوت متاح', 'Automatic — best available voice') + '</option>' + vs.map(function (v) { return '<option value="' + v.name.replace(/"/g, '') + '"' + (G.voice === v.name ? ' selected' : '') + '>' + v.name + '</option>'; }).join('') + '</select>';
@@ -362,6 +379,7 @@
     h += '<div class="row c">' + btn(ICON.up, 'sm', '').replace('<button', '<button data-a="gprev" aria-label="' + T('السابق', 'Previous') + '"') + btn(GD.auto ? ICON.pause : ICON.play, 'big', '').replace('<button', '<button data-a="gauto" aria-label="' + T('تلقائي', 'Auto') + '"') + btn(ICON.down, 'sm', '').replace('<button', '<button data-a="gnext" aria-label="' + T('التالي', 'Next') + '"') + btn(ICON.stop, 'sm', '').replace('<button', '<button data-a="gstop" aria-label="' + T('خروج', 'Exit') + '"') + '</div>';
     h += '<div class="row c" style="margin-top:8px">' + chip('gvoice', '1', (GD.voice ? '✓ ' : '') + T('قراءة صوتية مع الشريط', 'Read aloud with the band'), GD.voice) + '</div>';
     h += '<h4>' + T('سرعة التحرك التلقائي', 'Auto speed') + ': ' + (G.wpm || 180) + ' ' + T('كلمة/دقيقة', 'wpm') + '</h4><input type="range" min="80" max="450" step="10" value="' + (G.wpm || 180) + '" data-a="gwpm">';
+    if (GD.voice) h += volRow();
     h += '<h4>' + T('حجم الشريط', 'Band size') + '</h4><div class="row">' + [2, 3, 4, 5].map(function (n) { return chip('gband', n, n + ' ' + T('أسطر', 'lines'), (G.band || 3) === n); }).join('') + '</div>';
     return h;
   }
@@ -477,10 +495,33 @@
   }
 
   // ---------- typography ----------
+  // Two modes that never fight: until the reader chooses anything in the new panel the legacy look below is used exactly as before (same keys); after that the shared presentation layer (reading-style.js) decides.
   var FF = { def: '', amiri: '"LiAmiri",Amiri,"Traditional Arabic",serif', garamond: '"LiGaramond","EB Garamond",Georgia,serif', serif: 'Georgia,"Times New Roman",serif', sans: '"Segoe UI",system-ui,Roboto,Arial,sans-serif' };
   var fcss = D.createElement('style'); fcss.id = 'li-font-css'; D.head.appendChild(fcss);
   var fontBase = ''; try { fontBase = new URL('fonts/', parent.location.href).href; } catch (e) {}
+  var RSL = window.LiRS || null, FU = {};                                   // FU: 'id:r' / 'id:b' -> blob URL of a font that was asked for (only the selected fonts are ever loaded)
+  var BK = null; try { var bk0 = JSON.parse(bget('li-rs') || 'null'); if (bk0 && typeof bk0 === 'object') BK = bk0; } catch (e) {}      // this book's own settings {use:'b'|'g', s:{...}}, kept under the book's own storage
+  function curRS() { return RSL && (G.rs || (BK && BK.use === 'b')) ? RSL.effective(G.rs, BK) : null; }
+  function loadFonts(ids, done) {
+    var want = []; ids.forEach(function (id) { ['r', 'b'].forEach(function (w) { if (RSL.BY[id] && !FU[id + ':' + w]) want.push([id, w]); }); }); if (!want.length) return done(false);
+    var n = want.length, got = false; want.forEach(function (x) {
+      var fin = function () { if (--n === 0) done(got); };
+      if (typeof window.__liFont === 'function') window.__liFont(x[0], x[1], function (buf) { if (buf) { try { FU[x[0] + ':' + x[1]] = URL.createObjectURL(new Blob([buf], { type: 'font/woff2' })); got = true; } catch (e) {} } fin(); });
+      else { if (fontBase) { FU[x[0] + ':' + x[1]] = fontBase + 'rd/' + RSL.BY[x[0]][x[1]]; got = true; } fin(); }
+    });
+  }
+  // the reading position survives any change of look: the first visible paragraph keeps its place on screen (scroll mode); page mode keeps the percentage
+  function anchorSave() { if (PG.on) return null; collect(); var el = units[firstVisible()]; return el ? { el: el, top: el.getBoundingClientRect().top } : null; }
+  function anchorRestore(a) { if (!a || !a.el.isConnected) return; var dy = a.el.getBoundingClientRect().top - a.top; if (Math.abs(dy) > 1) scrollBy(0, dy); }
+  function afterLook(a, p) { if (PG.on) { PG.layout(); PG.goPct(p); } else anchorRestore(a); if (GD.on) { try { gShow(); } catch (e) {} } }
   function applyType() {
+    var a = anchorSave(), p = PG.on ? PG.pct() : 0, rs = curRS();
+    if (rs) {
+      var ids = RSL.needs(rs), put = function () { fcss.textContent = RSL.faces(ids, FU) + RSL.css(rs, { paged: PG.on }); };
+      put(); afterLook(a, p);
+      loadFonts(ids, function (got) { if (!got) return; var a2 = anchorSave(), p2 = PG.on ? PG.pct() : 0; put(); setTimeout(function () { afterLook(a2, p2); }, 60); });
+      return;
+    }
     var r = '';
     if (fontBase) r += '@font-face{font-family:LiAmiri;src:url("' + fontBase + 'Amiri-Regular.ttf")}@font-face{font-family:LiAmiri;font-weight:700;src:url("' + fontBase + 'Amiri-Bold.ttf")}@font-face{font-family:LiGaramond;src:url("' + fontBase + 'EBGaramond12-Regular.otf")}@font-face{font-family:LiGaramond;font-weight:700;src:url("' + fontBase + 'EBGaramond12-Bold.otf")}';
     var ff = FF[G.ff || 'def'];
@@ -488,17 +529,65 @@
     if (G.lh) r += 'html body :is(p,li,blockquote,dd):not(.li-ui):not(.li-ui *):not(#li-tr-ui):not(#li-tr-ui *){line-height:' + G.lh + '!important}';
     if (G.just) r += 'html body :is(p,li,blockquote):not(.li-ui):not(.li-ui *):not(#li-tr-ui):not(#li-tr-ui *){text-align:justify!important;hyphens:auto}';
     if (G.w && !PG.on) r += 'html body{max-width:' + ({ n: '34em', m: '44em', w: '58em' }[G.w] || 'none') + '!important;margin-left:auto!important;margin-right:auto!important}';
-    fcss.textContent = r; if (PG.on) { var p = PG.pct(); PG.layout(); PG.goPct(p); }
+    fcss.textContent = r; if (PG.on) { var q = PG.pct(); PG.layout(); PG.goPct(q); } else anchorRestore(a); if (GD.on) { try { gShow(); } catch (e) {} }
   }
+  // ----- editing (scope: all books, or this book only) -----
+  var FT = 'fonts', FSC = BK && BK.use === 'b' ? 'b' : 'g', FPV = { ar: '', la: '' };
+  function legacyImport() { var o = {}; if (G.ff === 'amiri') o.ar = 'amiri'; if (G.ff === 'garamond') o.la = 'eb-garamond'; if (G.ff === 'serif') o.la = 'noto-serif'; if (G.ff === 'sans') o.la = 'noto-sans'; if (G.lh) o.lh = +G.lh; if (G.w) o.tw = G.w; if (G.just) o.al = 'j'; return RSL.norm(o); }
+  function rsBase() { return FSC === 'b' ? (BK && BK.s ? BK.s : (G.rs || legacyImport())) : (G.rs || legacyImport()); }
+  function rsEdit(patch, noRender) {
+    if (!RSL) return; var n = RSL.norm(Object.assign({}, rsBase(), { prof: 'custom' }, patch));
+    if (FSC === 'b') { BK = { use: 'b', s: n }; bset('li-rs', JSON.stringify(BK)); } else { G.rs = n; saveG(); }
+    applyType(); if (!noRender) render();
+  }
+  function rsProfile(id, scope) { var n = RSL.fromProfile(id); FSC = scope; if (scope === 'b') { BK = { use: 'b', s: n }; bset('li-rs', JSON.stringify(BK)); } else { G.rs = n; saveG(); } applyType(); render(); }
+  var rsT = null; function rsLater(patch) { var pend = rsLater.p = Object.assign(rsLater.p || {}, patch); clearTimeout(rsT); rsT = setTimeout(function () { var q = rsLater.p; rsLater.p = null; rsEdit(q, true); }, 140); }
+  var SAMPLE_AR = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — الحمد لله رب العالمين ١٢٣٤٥٦٧٨٩٠ (أمثلة، «اقتباس»، فاصلة، ؟)', SAMPLE_LA = 'The quick brown fox jumps over the lazy dog. 1234567890 (“quote”, semicolon; colon: dash –)';
+  function fontList(script, sel, prev) {
+    return '<div class="li-fl" role="listbox">' + RSL.FONTS.filter(function (f) { return f.script === script; }).map(function (f) { return '<button class="fo' + (f.id === prev ? ' pv' : '') + (f.id === sel ? ' on' : '') + '" role="option" aria-selected="' + (f.id === sel) + '" data-a="fprev" data-v="' + script + ':' + f.id + '">' + f.name + (f.id === sel ? ' ✓' : '') + '</button>'; }).join('') + '</div>';
+  }
+  function preview(script, id) {
+    var f = id && RSL.BY[id]; if (!f) return '';
+    var fam = 'LiRS ' + f.name; if (!FU[id + ':r']) loadFonts([id], function (got) { if (got && cur === 'F') { applyPreviewFaces(); render(); } });
+    return '<div class="li-pv" dir="' + (script === 'arabic' ? 'rtl' : 'ltr') + '" style="font-family:\'' + fam + '\',serif">' + (script === 'arabic' ? SAMPLE_AR : SAMPLE_LA) + '</div><div class="row c">' + chip('fuse', script + ':' + id, T('اعتماد هذا الخط', 'Use this font'), false) + '</div><div class="hint" style="text-align:center">' + f.name + ' · SIL OFL 1.1</div>';
+  }
+  function applyPreviewFaces() { var ids = []; ['ar', 'la'].forEach(function (k) { if (FPV[k]) ids.push(FPV[k]); }); var rs = curRS(); if (rs) ids = ids.concat(RSL.needs(rs)); pvcss.textContent = RSL.faces(ids, FU); }
+  var pvcss = D.createElement('style'); pvcss.id = 'li-pv-css'; D.head.appendChild(pvcss);
+  var rng = function (lbl, key, min, max, step, val, unit) { return '<h4>' + lbl + ': <span id="rsl-' + key + '">' + (val === '' ? T('الأصلي', 'Original') : val + (unit || '')) + '</span></h4><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + (val === '' ? min : val) + '" data-a="rs-' + key + '" aria-label="' + lbl + '">'; };
   function panelF() {
-    var fs = (RD().getFs ? RD().getFs() : 100), th = G.theme;
-    var h = '<h4>' + T('حجم الخط', 'Text size') + ': ' + fs + '%</h4><div class="row c">' + chip('fsm', '1', 'A−', false) + chip('fsp', '1', 'A+', false) + '</div>';
-    h += '<h4>' + T('الخط', 'Font') + '</h4><div class="row">' + chip('ff', 'def', T('الأصلي', 'Original'), !G.ff || G.ff === 'def') + chip('ff', 'amiri', T('نسخ (أميري)', 'Naskh (Amiri)'), G.ff === 'amiri') + chip('ff', 'garamond', 'Garamond', G.ff === 'garamond') + chip('ff', 'serif', T('مسنّن', 'Serif'), G.ff === 'serif') + chip('ff', 'sans', T('غير مسنّن', 'Sans'), G.ff === 'sans') + '</div>';
-    h += '<h4>' + T('تباعد الأسطر', 'Line spacing') + '</h4><div class="row">' + [['', T('الأصلي', 'Original')], ['1.5', '1.5'], ['1.8', '1.8'], ['2.1', '2.1'], ['2.4', '2.4']].map(function (x) { return chip('lh', x[0] || '0', x[1], (G.lh || '') === x[0]); }).join('') + '</div>';
-    if (!PG.on) h += '<h4>' + T('عرض النص', 'Text width') + '</h4><div class="row">' + chip('w', 'o', T('الأصلي', 'Original'), !G.w) + chip('w', 'n', T('ضيق', 'Narrow'), G.w === 'n') + chip('w', 'm', T('متوسط', 'Medium'), G.w === 'm') + chip('w', 'w', T('واسع', 'Wide'), G.w === 'w') + '</div>';
-    h += '<h4>' + T('المحاذاة', 'Alignment') + '</h4><div class="row">' + chip('just', '0', T('الأصلية', 'Original'), !G.just) + chip('just', '1', T('ضبط الجانبين', 'Justified'), !!G.just) + '</div>';
+    if (!RSL) return panelFLegacy();
+    var s = RSL.norm(rsBase()), fs = (RD().getFs ? RD().getFs() : 100), on = function (k, v) { return s[k] === v; };
+    var h = '<div class="row c">' + chip('fsc', 'g', T('كل الكتب', 'All books'), FSC === 'g') + chip('fsc', 'b', T('هذا الكتاب فقط', 'This book only'), FSC === 'b') + '</div>';
+    if (BK && BK.use === 'b' && FSC === 'g') h += '<div class="hint">' + T('لهذا الكتاب إعدادات خاصة تتقدم على العامة.', 'This book has its own settings, which take precedence.') + ' ' + chip('fuseglobal', '1', T('استخدام العامة', 'Use the global ones'), false) + '</div>';
+    if (FSC === 'b' && BK && BK.use === 'g') h += '<div class="hint">' + T('الإعدادات الخاصة معطلة لهذا الكتاب؛ أي تعديل الآن يفعّلها.', 'This book\'s own settings are off; any change turns them on.') + '</div>';
+    h += '<div class="row c" style="margin-top:8px">' + [['fonts', T('الخطوط', 'Fonts')], ['layout', T('التخطيط', 'Layout')], ['color', T('الألوان', 'Colors')], ['prof', T('الأنماط', 'Profiles')]].map(function (t) { return chip('ftab', t[0], t[1], FT === t[0]); }).join('') + '</div>';
+    if (FT === 'fonts') {
+      h += '<h4>' + T('الخط العربي', 'Arabic font') + (s.ar ? ': ' + RSL.BY[s.ar].name : ': ' + T('الأصلي', 'Original')) + '</h4>' + chip('fclr', 'arabic', T('الأصلي', 'Original'), !s.ar) + fontList('arabic', s.ar, FPV.ar) + preview('arabic', FPV.ar);
+      h += '<h4>' + T('الخط اللاتيني', 'Latin font') + (s.la ? ': ' + RSL.BY[s.la].name : ': ' + T('الأصلي', 'Original')) + '</h4>' + chip('fclr', 'latin', T('الأصلي', 'Original'), !s.la) + fontList('latin', s.la, FPV.la) + preview('latin', FPV.la);
+      h += '<h4>' + T('النص المختلط', 'Mixed text') + '</h4><div class="row">' + chip('one', '', T('خط لكل لغة', 'One font per script'), !s.one) + chip('one', 'ar', T('العربي للكل', 'Arabic for all'), s.one === 'ar') + chip('one', 'la', T('اللاتيني للكل', 'Latin for all'), s.one === 'la') + '</div>';
+      h += '<h4>' + T('الوزن', 'Weight') + '</h4><div class="row">' + chip('wt', 'n', T('عادي', 'Regular'), on('wt', 'n')) + chip('wt', 'b', T('عريض', 'Bold'), on('wt', 'b')) + '</div>';
+      h += '<div class="hint">' + T('يقتصر التغيير على نص الكتاب؛ خط واجهة التطبيق لا يتغير.', 'Only the book text changes; the app interface font stays.') + '</div>';
+    } else if (FT === 'layout') {
+      h += '<h4>' + T('حجم الخط', 'Text size') + ': ' + fs + '%</h4><div class="row c">' + chip('fsm', '1', 'A−', false) + chip('fsp', '1', 'A+', false) + '</div>';
+      h += rng(T('ارتفاع السطر', 'Line height'), 'lh', 1.2, 2.6, 0.05, s.lh || '', '') + rng(T('المسافة بين الفقرات', 'Paragraph spacing'), 'ps', 0, 2, 0.1, s.ps < 0 ? '' : s.ps, 'em') + rng(T('المسافة بين الكلمات', 'Word spacing'), 'ws', -0.05, 0.4, 0.05, s.ws, 'em') + rng(T('المسافة بين الحروف (غير العربية)', 'Letter spacing (not Arabic)'), 'ls', 0, 0.12, 0.01, s.ls, 'em') + rng(T('الهوامش', 'Margins'), 'mg', 0, 20, 1, s.mg < 0 ? '' : s.mg, '%');
+      h += '<h4>' + T('عرض السطر', 'Line width') + '</h4><div class="row">' + chip('tw', 'o', T('الأصلي', 'Original'), !s.tw) + chip('tw', 'n', T('ضيق', 'Narrow'), on('tw', 'n')) + chip('tw', 'm', T('متوسط', 'Medium'), on('tw', 'm')) + chip('tw', 'w', T('واسع', 'Wide'), on('tw', 'w')) + '</div>';
+      h += '<h4>' + T('المحاذاة', 'Alignment') + '</h4><div class="row">' + chip('al', 'o', T('الأصلية', 'Original'), on('al', 'o')) + chip('al', 'j', T('ضبط الجانبين', 'Justified'), on('al', 'j')) + chip('al', 's', T('بداية السطر', 'Start'), on('al', 's')) + '</div>';
+      h += '<h4>' + T('اتجاه النص', 'Text direction') + '</h4><div class="row">' + chip('dir', 'a', T('تلقائي', 'Auto'), on('dir', 'a')) + chip('dir', 'r', 'RTL', on('dir', 'r')) + chip('dir', 'l', 'LTR', on('dir', 'l')) + '</div>';
+    } else if (FT === 'color') {
+      h += '<h4>' + T('ألوان القراءة', 'Reading colors') + '</h4><div class="row">' + Object.keys(RSL.THEMES).map(function (k) { var t = RSL.THEMES[k]; return '<button class="ch' + (s.th === k ? ' on' : '') + '" data-a="th" data-v="' + k + '"' + (t.bg ? ' style="background:' + t.bg + ';color:' + t.fg + '"' : '') + '>' + t.n[(LI.ui || 'ar') === 'ar' ? 0 : 1] + '</button>'; }).join('') + '</div>';
+      h += '<h4>' + T('التباين', 'Contrast') + '</h4><div class="row">' + chip('hc', s.hc ? '0' : '1', (s.hc ? '✓ ' : '') + T('تباين مرتفع', 'High contrast'), !!s.hc) + '</div>';
+      h += '<div class="row c" style="margin-top:12px">' + chip('rsreset', '1', T('استعادة الافتراضي', 'Restore defaults'), false) + '</div>';
+    } else {
+      h += '<h4>' + T('أنماط القراءة', 'Reading profiles') + '</h4>';
+      Object.keys(RSL.PROFILES).forEach(function (k) { var p = RSL.PROFILES[k], nm = p.n[(LI.ui || 'ar') === 'ar' ? 0 : 1]; h += '<div class="row" style="margin-bottom:6px"><span style="flex:1;min-width:120px">' + nm + (s.prof === k ? ' ✓' : '') + '</span>' + chip('profb', k, T('لهذا الكتاب', 'This book'), false) + chip('profg', k, T('لكل الكتب', 'All books'), false) + '</div>'; });
+    }
     h += '<div class="row c" style="margin-top:12px">' + chip('full', '1', T('ملء الشاشة', 'Full screen'), false) + chip('treset', '1', T('إعادة الضبط', 'Reset'), false) + '</div>';
     return h;
+  }
+  function panelFLegacy() {
+    var fs = (RD().getFs ? RD().getFs() : 100);
+    var h = '<h4>' + T('حجم الخط', 'Text size') + ': ' + fs + '%</h4><div class="row c">' + chip('fsm', '1', 'A−', false) + chip('fsp', '1', 'A+', false) + '</div>';
+    return h + '<div class="row c" style="margin-top:12px">' + chip('full', '1', T('ملء الشاشة', 'Full screen'), false) + '</div>';
   }
 
   // ---------- actions ----------
@@ -535,12 +624,22 @@
     if (a === 'bch') { chNav(+v); return; }
     if (a === 'bnext') { PG.turn(1); render(); return; } if (a === 'bprev') { PG.turn(-1); render(); return; }
     if (a === 'fsm' || a === 'fsp') { var cur2 = RD().getFs ? RD().getFs() : 100, nf = Math.max(70, Math.min(240, cur2 + (a === 'fsp' ? 10 : -10))); if (RD().setFs) RD().setFs(nf); if (PG.on) { var p = PG.pct(); PG.layout(); PG.goPct(p); } render(); return; }
-    if (a === 'ff') { G.ff = v; saveG(); applyType(); render(); return; }
-    if (a === 'lh') { G.lh = v === '0' ? '' : v; saveG(); applyType(); render(); return; }
-    if (a === 'w') { G.w = v === 'o' ? '' : v; saveG(); applyType(); render(); return; }
-    if (a === 'just') { G.just = v === '1' ? 1 : 0; saveG(); applyType(); render(); return; }
-    if (a === 'full') { P({ type: 'fs' }); return; }
-    if (a === 'treset') { G.ff = ''; G.lh = ''; G.w = ''; G.just = 0; saveG(); applyType(); render(); return; }
+    if (a === 'fsc') { FSC = v === 'b' ? 'b' : 'g'; render(); return; }
+    if (a === 'ftab') { FT = v; render(); return; }
+    if (a === 'fprev') { var pr = String(v).split(':'); FPV[pr[0] === 'arabic' ? 'ar' : 'la'] = pr[1]; applyPreviewFaces(); render(); return; }
+    if (a === 'fuse') { var pu = String(v).split(':'), o1 = {}; o1[pu[0] === 'arabic' ? 'ar' : 'la'] = pu[1]; rsEdit(o1); return; }
+    if (a === 'fclr') { var o2 = {}; o2[v === 'arabic' ? 'ar' : 'la'] = ''; FPV[v === 'arabic' ? 'ar' : 'la'] = ''; rsEdit(o2); return; }
+    if (a === 'one' || a === 'wt' || a === 'al' || a === 'dir') { var o3 = {}; o3[a] = v; rsEdit(o3); return; }
+    if (a === 'tw') { rsEdit({ tw: v === 'o' ? '' : v }); return; }
+    if (a === 'th') { rsEdit({ th: v }); return; }
+    if (a === 'hc') { rsEdit({ hc: +v }); return; }
+    if (a.indexOf('rs-') === 0) { var rk = a.slice(3), rv = +v, lb = D.getElementById('rsl-' + rk); if (lb) lb.textContent = rv + (rk === 'lh' ? '' : (rk === 'mg' ? '%' : 'em')); var o4 = {}; o4[rk] = rv; rsLater(o4); return; }
+    if (a === 'profb') { rsProfile(v, 'b'); return; } if (a === 'profg') { rsProfile(v, 'g'); return; }
+    if (a === 'fuseglobal') { if (BK) { BK = { use: 'g', s: BK.s }; bset('li-rs', JSON.stringify(BK)); } FSC = 'g'; applyType(); render(); return; }
+    if (a === 'rsreset' || a === 'treset') { if (FSC === 'b') { BK = null; bset('li-rs', ''); } else { delete G.rs; G.ff = ''; G.lh = ''; G.w = ''; G.just = 0; saveG(); } applyType(); render(); return; }
+    if (a === 'vol') { G.vol = Math.max(0, Math.min(1, (+v) / 100)); if (G.vol > 0) G.mute = 0; saveG(); volApply(true); return; }
+    if (a === 'volup' || a === 'voldn') { G.vol = Math.max(0, Math.min(1, Math.round((effBase() + (a === 'volup' ? 0.1 : -0.1)) * 10) / 10)); if (G.vol > 0) G.mute = 0; saveG(); volApply(false); render(); return; }
+    if (a === 'vmute') { G.mute = G.mute ? 0 : 1; saveG(); volApply(false); render(); return; }
   }
 
   // book frame scroll in paged mode: keep progress in sync if something jumped the view (TOC, search, notes)

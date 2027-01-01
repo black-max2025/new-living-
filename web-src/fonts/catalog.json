@@ -1,0 +1,766 @@
+{
+ "v": 1,
+ "note": "Bundled reading fonts (not the app interface font). WOFF2 from @fontsource npm packages; licence per family.",
+ "families": [
+  {
+   "id": "amiri",
+   "name": "Amiri",
+   "script": "arabic",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/amiri@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/amiri.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/amiri-arabic-400.woff2",
+    "bytes": 108316
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/amiri-arabic-700.woff2",
+    "bytes": 99788
+   }
+  },
+  {
+   "id": "noto-naskh-arabic",
+   "name": "Noto Naskh Arabic",
+   "script": "arabic",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/noto-naskh-arabic@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/noto-naskh-arabic.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/noto-naskh-arabic-arabic-400.woff2",
+    "bytes": 49356
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/noto-naskh-arabic-arabic-700.woff2",
+    "bytes": 49596
+   }
+  },
+  {
+   "id": "noto-sans-arabic",
+   "name": "Noto Sans Arabic",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/noto-sans-arabic@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/noto-sans-arabic.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/noto-sans-arabic-arabic-400.woff2",
+    "bytes": 45480
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/noto-sans-arabic-arabic-700.woff2",
+    "bytes": 46604
+   }
+  },
+  {
+   "id": "noto-kufi-arabic",
+   "name": "Noto Kufi Arabic",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/noto-kufi-arabic@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/noto-kufi-arabic.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/noto-kufi-arabic-arabic-400.woff2",
+    "bytes": 40416
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/noto-kufi-arabic-arabic-700.woff2",
+    "bytes": 40536
+   }
+  },
+  {
+   "id": "ibm-plex-sans-arabic",
+   "name": "IBM Plex Sans Arabic",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/ibm-plex-sans-arabic@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/ibm-plex-sans-arabic.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/ibm-plex-sans-arabic-arabic-400.woff2",
+    "bytes": 38724
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/ibm-plex-sans-arabic-arabic-700.woff2",
+    "bytes": 40036
+   }
+  },
+  {
+   "id": "scheherazade-new",
+   "name": "Scheherazade New",
+   "script": "arabic",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/scheherazade-new@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/scheherazade-new.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/scheherazade-new-arabic-400.woff2",
+    "bytes": 76788
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/scheherazade-new-arabic-700.woff2",
+    "bytes": 87088
+   }
+  },
+  {
+   "id": "lateef",
+   "name": "Lateef",
+   "script": "arabic",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/lateef@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/lateef.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/lateef-arabic-400.woff2",
+    "bytes": 59132
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/lateef-arabic-700.woff2",
+    "bytes": 65588
+   }
+  },
+  {
+   "id": "harmattan",
+   "name": "Harmattan",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/harmattan@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/harmattan.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/harmattan-arabic-400.woff2",
+    "bytes": 133264
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/harmattan-arabic-700.woff2",
+    "bytes": 130168
+   }
+  },
+  {
+   "id": "markazi-text",
+   "name": "Markazi Text",
+   "script": "arabic",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/markazi-text@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/markazi-text.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/markazi-text-arabic-400.woff2",
+    "bytes": 21096
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/markazi-text-arabic-700.woff2",
+    "bytes": 21132
+   }
+  },
+  {
+   "id": "mada",
+   "name": "Mada",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/mada@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/mada.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/mada-arabic-400.woff2",
+    "bytes": 11028
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/mada-arabic-700.woff2",
+    "bytes": 11628
+   }
+  },
+  {
+   "id": "readex-pro",
+   "name": "Readex Pro",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/readex-pro@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/readex-pro.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/readex-pro-arabic-400.woff2",
+    "bytes": 8752
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/readex-pro-arabic-700.woff2",
+    "bytes": 9204
+   }
+  },
+  {
+   "id": "vazirmatn",
+   "name": "Vazirmatn",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/vazirmatn@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/vazirmatn.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/vazirmatn-arabic-400.woff2",
+    "bytes": 19444
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/vazirmatn-arabic-700.woff2",
+    "bytes": 20080
+   }
+  },
+  {
+   "id": "almarai",
+   "name": "Almarai",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/almarai@6.0.0 (Google Fonts)",
+   "licenseFile": "licenses/almarai.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/almarai-arabic-400.woff2",
+    "bytes": 31088
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/almarai-arabic-700.woff2",
+    "bytes": 32244
+   }
+  },
+  {
+   "id": "cairo",
+   "name": "Cairo",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/cairo@6.0.0 (Google Fonts)",
+   "licenseFile": "licenses/cairo.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/cairo-arabic-400.woff2",
+    "bytes": 11776
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/cairo-arabic-700.woff2",
+    "bytes": 12408
+   }
+  },
+  {
+   "id": "tajawal",
+   "name": "Tajawal",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/tajawal@6.0.0 (Google Fonts)",
+   "licenseFile": "licenses/tajawal.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/tajawal-arabic-400.woff2",
+    "bytes": 8492
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/tajawal-arabic-700.woff2",
+    "bytes": 8564
+   }
+  },
+  {
+   "id": "reem-kufi",
+   "name": "Reem Kufi",
+   "script": "arabic",
+   "kind": "display",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/reem-kufi@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/reem-kufi.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/reem-kufi-arabic-400.woff2",
+    "bytes": 7628
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/reem-kufi-arabic-700.woff2",
+    "bytes": 7732
+   }
+  },
+  {
+   "id": "alexandria",
+   "name": "Alexandria",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/alexandria@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/alexandria.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/alexandria-arabic-400.woff2",
+    "bytes": 11108
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/alexandria-arabic-700.woff2",
+    "bytes": 11920
+   }
+  },
+  {
+   "id": "el-messiri",
+   "name": "El Messiri",
+   "script": "arabic",
+   "kind": "display",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/el-messiri@6.0.0 (Google Fonts)",
+   "licenseFile": "licenses/el-messiri.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/el-messiri-arabic-400.woff2",
+    "bytes": 10732
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/el-messiri-arabic-700.woff2",
+    "bytes": 10976
+   }
+  },
+  {
+   "id": "changa",
+   "name": "Changa",
+   "script": "arabic",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/changa@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/changa.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/changa-arabic-400.woff2",
+    "bytes": 9552
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/changa-arabic-700.woff2",
+    "bytes": 10076
+   }
+  },
+  {
+   "id": "aref-ruqaa",
+   "name": "Aref Ruqaa",
+   "script": "arabic",
+   "kind": "calligraphic",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/aref-ruqaa@6.0.0 (Google Fonts)",
+   "licenseFile": "licenses/aref-ruqaa.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/aref-ruqaa-arabic-400.woff2",
+    "bytes": 37940
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/aref-ruqaa-arabic-700.woff2",
+    "bytes": 45628
+   }
+  },
+  {
+   "id": "literata",
+   "name": "Literata",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/literata@6.0.3 (Google Fonts)",
+   "licenseFile": "licenses/literata.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/literata-latin-400.woff2",
+    "bytes": 22724
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/literata-latin-700.woff2",
+    "bytes": 24800
+   }
+  },
+  {
+   "id": "source-serif-4",
+   "name": "Source Serif 4",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/source-serif-4@6.0.3 (Google Fonts)",
+   "licenseFile": "licenses/source-serif-4.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/source-serif-4-latin-400.woff2",
+    "bytes": 21752
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/source-serif-4-latin-700.woff2",
+    "bytes": 23632
+   }
+  },
+  {
+   "id": "eb-garamond",
+   "name": "EB Garamond",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/eb-garamond@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/eb-garamond.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/eb-garamond-latin-400.woff2",
+    "bytes": 25668
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/eb-garamond-latin-700.woff2",
+    "bytes": 27340
+   }
+  },
+  {
+   "id": "lora",
+   "name": "Lora",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/lora@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/lora.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/lora-latin-400.woff2",
+    "bytes": 21144
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/lora-latin-700.woff2",
+    "bytes": 21188
+   }
+  },
+  {
+   "id": "merriweather",
+   "name": "Merriweather",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/merriweather@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/merriweather.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/merriweather-latin-400.woff2",
+    "bytes": 57524
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/merriweather-latin-700.woff2",
+    "bytes": 57544
+   }
+  },
+  {
+   "id": "noto-serif",
+   "name": "Noto Serif",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/noto-serif@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/noto-serif.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/noto-serif-latin-400.woff2",
+    "bytes": 15828
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/noto-serif-latin-700.woff2",
+    "bytes": 17148
+   }
+  },
+  {
+   "id": "crimson-pro",
+   "name": "Crimson Pro",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/crimson-pro@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/crimson-pro.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/crimson-pro-latin-400.woff2",
+    "bytes": 20104
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/crimson-pro-latin-700.woff2",
+    "bytes": 20552
+   }
+  },
+  {
+   "id": "alegreya",
+   "name": "Alegreya",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/alegreya@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/alegreya.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/alegreya-latin-400.woff2",
+    "bytes": 22996
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/alegreya-latin-700.woff2",
+    "bytes": 24584
+   }
+  },
+  {
+   "id": "libre-baskerville",
+   "name": "Libre Baskerville",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/libre-baskerville@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/libre-baskerville.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/libre-baskerville-latin-400.woff2",
+    "bytes": 19744
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/libre-baskerville-latin-700.woff2",
+    "bytes": 20372
+   }
+  },
+  {
+   "id": "bitter",
+   "name": "Bitter",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/bitter@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/bitter.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/bitter-latin-400.woff2",
+    "bytes": 19272
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/bitter-latin-700.woff2",
+    "bytes": 19380
+   }
+  },
+  {
+   "id": "spectral",
+   "name": "Spectral",
+   "script": "latin",
+   "kind": "serif",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/spectral@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/spectral.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/spectral-latin-400.woff2",
+    "bytes": 24156
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/spectral-latin-700.woff2",
+    "bytes": 25616
+   }
+  },
+  {
+   "id": "noto-sans",
+   "name": "Noto Sans",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/noto-sans@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/noto-sans.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/noto-sans-latin-400.woff2",
+    "bytes": 14988
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/noto-sans-latin-700.woff2",
+    "bytes": 15832
+   }
+  },
+  {
+   "id": "source-sans-3",
+   "name": "Source Sans 3",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/source-sans-3@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/source-sans-3.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/source-sans-3-latin-400.woff2",
+    "bytes": 16112
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/source-sans-3-latin-700.woff2",
+    "bytes": 16092
+   }
+  },
+  {
+   "id": "ibm-plex-sans",
+   "name": "IBM Plex Sans",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/ibm-plex-sans@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/ibm-plex-sans.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/ibm-plex-sans-latin-400.woff2",
+    "bytes": 24172
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/ibm-plex-sans-latin-700.woff2",
+    "bytes": 24532
+   }
+  },
+  {
+   "id": "inter",
+   "name": "Inter",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/inter@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/inter.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/inter-latin-400.woff2",
+    "bytes": 23232
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/inter-latin-700.woff2",
+    "bytes": 23968
+   }
+  },
+  {
+   "id": "roboto",
+   "name": "Roboto",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/roboto@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/roboto.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/roboto-latin-400.woff2",
+    "bytes": 23568
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/roboto-latin-700.woff2",
+    "bytes": 23924
+   }
+  },
+  {
+   "id": "open-sans",
+   "name": "Open Sans",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/open-sans@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/open-sans.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/open-sans-latin-400.woff2",
+    "bytes": 20208
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/open-sans-latin-700.woff2",
+    "bytes": 19660
+   }
+  },
+  {
+   "id": "atkinson-hyperlegible",
+   "name": "Atkinson Hyperlegible",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/atkinson-hyperlegible@6.0.1 (Google Fonts)",
+   "licenseFile": "licenses/atkinson-hyperlegible.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/atkinson-hyperlegible-latin-400.woff2",
+    "bytes": 16580
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/atkinson-hyperlegible-latin-700.woff2",
+    "bytes": 16968
+   }
+  },
+  {
+   "id": "lexend",
+   "name": "Lexend",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/lexend@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/lexend.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/lexend-latin-400.woff2",
+    "bytes": 14984
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/lexend-latin-700.woff2",
+    "bytes": 15324
+   }
+  },
+  {
+   "id": "fira-sans",
+   "name": "Fira Sans",
+   "script": "latin",
+   "kind": "sans",
+   "license": "OFL-1.1",
+   "source": "npm @fontsource/fira-sans@6.0.2 (Google Fonts)",
+   "licenseFile": "licenses/fira-sans.txt",
+   "regular": {
+    "w": 400,
+    "file": "rd/fira-sans-latin-400.woff2",
+    "bytes": 26232
+   },
+   "bold": {
+    "w": 700,
+    "file": "rd/fira-sans-latin-700.woff2",
+    "bytes": 27400
+   }
+  }
+ ]
+}

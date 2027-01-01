@@ -1880,13 +1880,16 @@
       window.addEventListener('message', function (e) { if (e.source !== RP) return; var d = e.data; if (!d) return; if (d.liNat === 1 && d.k === 'cache' && d.v) { nc = Object.assign({}, nc, d.v); } });
     }
     window.addEventListener('message', function (e) { if (e.source !== RP) return; var d = e.data; if (d && d.liNat === 1 && d.k === 'idb' && waits[d.rid]) { var f = waits[d.rid]; delete waits[d.rid]; f(d.res); } });
+    // reading fonts: the catalogue's WOFF2 files are handed over by the page on request (the frame itself may not load anything from the network or the app); one file per request, only on demand
+    var fw = {}; window.__liFont = function (id, w, cb) { var r = ++rid; fw[r] = cb; post({ type: 'font', id: id, w: w, rid: r }); setTimeout(function () { if (fw[r]) { var f = fw[r]; delete fw[r]; f(null); } }, 20000); };
+    window.addEventListener('message', function (e) { if (e.source !== RP) return; var d = e.data; if (d && d.liNat === 1 && d.k === 'font' && fw[d.rid]) { var f = fw[d.rid]; delete fw[d.rid]; f(d.buf instanceof ArrayBuffer ? d.buf : null); } });
   }
   // The page side of the frames' storage requests: validated, bound to the book that the capability was issued for, size and rate limited.
   var IDBS = {};
   var IDBMAP = { 'li-tr': 'c', 'li-pdftr': 'c', 'li-pdf-ocr': 'p' };   // the only databases a frame may reach, each under its own book's prefix (the names the old same-origin shim used, so existing caches are still found)
   function bookDb(id, name) { var K = id + '|' + name, st = IDBMAP[name]; return IDBS[K] || (IDBS[K] = new Promise(function (ok, no) { try { var r = indexedDB.open('li:' + id + ':' + name, 1); r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains(st)) r.result.createObjectStore(st); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { delete IDBS[K]; no(r.error); }; } catch (e) { delete IDBS[K]; no(e); } })); }
   window.addEventListener('message', function (e) {
-    var d = e.data; if (!d || d.liBook !== 1 || (d.type !== 'ls' && d.type !== 'ls-g' && d.type !== 'idb')) return;
+    var d = e.data; if (!d || d.liBook !== 1 || (d.type !== 'ls' && d.type !== 'ls-g' && d.type !== 'idb' && d.type !== 'font')) return;
     var c = typeof d.cap === 'string' ? CAPS[d.cap] : null; if (!c) return;
     var fr = ['frame', 'bgframe'].map(function (n) { return document.getElementById(n); }); if (!fr.some(function (f) { try { return f && f.contentWindow === e.source; } catch (x) { return false; } })) return;
     var now = Date.now(); c.w = c.w.filter(function (t) { return now - t < 10000; }); if (c.w.length > 600) return; c.w.push(now);
@@ -1896,6 +1899,14 @@
         if (d.clear) { for (var i = localStorage.length - 1; i >= 0; i--) { var kk = localStorage.key(i); if (kk && kk.indexOf(P) === 0) localStorage.removeItem(kk); } return; }
         if (typeof d.k !== 'string' || d.k.length > 200 || d.k.length === 0) return;
         if (d.v === null) localStorage.removeItem(P + d.k); else if (typeof d.v === 'string' && d.v.length <= 1000000) localStorage.setItem(P + d.k, d.v);
+      } else if (d.type === 'font') {
+        // only catalogue files, by id and weight (never a path from the frame), at most 400 KB each
+        var fsrc = e.source, frid = d.rid, frep = function (buf) { try { fsrc.postMessage({ liNat: 1, k: 'font', rid: frid, buf: buf }, '*', buf ? [buf] : []); } catch (x) {} };
+        if (typeof d.id !== 'string' || !/^[a-z0-9-]{2,40}$/.test(d.id) || (d.w !== 'r' && d.w !== 'b')) return frep(null);
+        (window.__liFontCat || (window.__liFontCat = fetch('fonts/catalog.json').then(function (r) { return r.json(); }))).then(function (cat) {
+          var fam = (cat.families || []).filter(function (f) { return f.id === d.id; })[0]; if (!fam) return frep(null);
+          return fetch('fonts/' + (d.w === 'b' ? fam.bold.file : fam.regular.file)).then(function (r) { return r.arrayBuffer(); }).then(function (buf) { frep(buf.byteLength <= 400000 ? buf : null); });
+        }).catch(function () { frep(null); });
       } else if (d.type === 'ls-g') { if (typeof d.v === 'string' && d.v.length <= 20000) { JSON.parse(d.v); localStorage.setItem('li-dock', d.v); } }
       else if (d.type === 'idb') {
         var rid = d.rid, src = e.source, reply = function (res) { try { src.postMessage({ liNat: 1, k: 'idb', rid: rid, res: res }, '*'); } catch (x) {} }, q = d.data || {};
@@ -2111,7 +2122,7 @@
   var pdfFonts = {};
   function frameSrc(b) {
     revokeLive(); var lang = (lib.settings.lang || 'ar') === 'ar' ? 'ar' : 'en';
-    if (b.format === 'html' || b.format === 'epub') return Promise.all([fGet(b.id + '/index.html'), INJECT_JS ? INJECT_JS : Promise.all([getText('reader.js'), getText('dock.js').catch(function () { return ''; }), getText('tts-prep.js').catch(function () { return ''; }), ntFrameJs()]).then(function (x) { return x[2] + '\n' + x[3] + '\n' + x[0] + '\n' + x[1]; })]).then(function (r) {
+    if (b.format === 'html' || b.format === 'epub') return Promise.all([fGet(b.id + '/index.html'), INJECT_JS ? INJECT_JS : Promise.all([getText('reader.js'), getText('dock.js').catch(function () { return ''; }), getText('tts-prep.js').catch(function () { return ''; }), ntFrameJs(), getText('reading-style.js').catch(function () { return ''; })]).then(function (x) { return x[2] + '\n' + x[3] + '\n' + x[0] + '\n' + x[4] + '\n' + x[1]; })]).then(function (r) {
       INJECT_JS = r[1]; return r[0].text().then(function (h) { return readingMode(b, h); }).then(function (h) { return b.orig === 'CBZ' && window.__FMT ? window.__FMT.resolvePages(h, function (n) { return fGet(b.id + '/' + n); }, function (u) { live.push(u); }) : h; }).then(function (h) { var nonce = bookNonce(), tag = '<script nonce="' + nonce + '">window.__LI=' + JSON.stringify({ tpl: !!b.tpl, id: b.id, lang: lang, ui: lib.settings.lang || 'ar' }) + ';' + INJECT_JS + '<\/script>', iso = NATIVE(), shim = SHIM(b.id, iso).replace(/<script>/g, '<script nonce="' + nonce + '">');
         h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + h; h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, function () { return tag + '</body>'; }) : h + tag; return { srcdoc: withCsp(h, nonce), iso: iso }; }); });
     if (b.format === 'audio') return Promise.all([fGet(b.id + '/' + b.file), getText('player.html')]).then(function (r) { var u = URL.createObjectURL(r[0]); live.push(u); var cu = (coverURL[b.id] || {}).u || ''; var iso = NATIVE(), tpl = withAppCsp(r[1], 'audio'); if (iso) tpl = tpl.replace(/ src="book:\/\/__ID__\/__file"/, '').replace('__HASCOVER__', '0'); var send = iso ? { liCmd: 'file', blob: r[0] } : null; return (iso && cu ? fetch(cu).then(function (x) { return x.blob(); }).then(function (cb) { send.cover = cb; }, function () { }) : Promise.resolve()).then(function () { return { iso: iso, audioFile: send, srcdoc: tpl.replace(/book:\/\/__ID__\/__file/g, u).replace(/book:\/\/__ID__\/__cover/g, cu).replace(/__ID__/g, b.id).replace(/__TITLE__/g, b.title.replace(/</g, '&lt;')).replace(/__AUTHOR__/g, (b.author || '').replace(/</g, '&lt;')).replace('__HASCOVER__', b.cover ? '1' : '0').replace(/__LANG__/g, lang) }; }); });
