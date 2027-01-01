@@ -57,6 +57,18 @@ const { chromium } = require('playwright'); const fs = require('fs'); const R = 
     const sp4 = await pg.evaluate(() => window.__sp.slice()); ck(vn + ': unmute + up -> 0.5', sp4[sp4.length - 1].vol === 0.5, String(sp4[sp4.length - 1].vol));
     const gs = await pg.evaluate(() => JSON.parse(localStorage.getItem('li-dock') || '{}')); ck(vn + ': volume saved under the existing vol key', gs.vol === 0.5, JSON.stringify(gs.vol));
     if (shots) await pg.screenshot({ path: shots + '/' + vn + '-listening-volume.png' });
+    // guided reading + font change, opened through the same command the unified tools menu sends
+    await pg.evaluate(() => window.dispatchEvent(new MessageEvent('message', { data: { liCmd: 'dockopen', panel: 'G' } }))); await pg.waitForTimeout(250);
+    ck(vn + ': tools menu command opens the guided-reading panel', /القراءة الموجهة|Guided/.test(await pg.evaluate(() => document.querySelector('.li-pn').innerText)));
+    await pg.click('[data-a="gstart"]').catch(async () => { await pg.evaluate(() => { const b = [...document.querySelectorAll('.li-pn [data-a]')].find((x) => /^g/.test(x.dataset.a)); b && b.click(); }); }); await pg.waitForTimeout(300);
+    const band = () => pg.evaluate(() => document.querySelectorAll('.li-ms').length);
+    await pg.evaluate(() => window.dispatchEvent(new MessageEvent('message', { data: { liCmd: 'spkstop' } }))); await pg.waitForTimeout(200); const gb = await top();
+    const b0 = await band(); ck(vn + ': guided band is running', b0 >= 2, String(b0));
+    await pg.evaluate(() => window.dispatchEvent(new MessageEvent('message', { data: { liCmd: 'dockopen', panel: 'F' } }))); await pg.waitForTimeout(200);
+    await pg.click('[data-a="ftab"][data-v="fonts"]'); await pg.click('[data-a="fprev"][data-v="latin:lora"]'); await pg.click('[data-a="fuse"][data-v="latin:lora"]'); await pg.waitForTimeout(500);
+    ck(vn + ': guided band survives a font change', (await band()) >= 2);
+    const gt = await top(); ck(vn + ': reading position unchanged after font change during guided reading', Math.abs(+gt.id.slice(1) - +gb.id.slice(1)) <= 1, JSON.stringify([gb, gt]));
+    if (shots) { await pg.evaluate(() => window.dispatchEvent(new MessageEvent('message', { data: { liCmd: 'dockopen', panel: 'G' } }))); await pg.waitForTimeout(250); await pg.screenshot({ path: shots + '/' + vn + '-guided-reading.png' }); }
     ck(vn + ': no page errors', errs.length === 0, errs.join(' | ')); await pg.close();
   }
   console.log(fail.length ? 'FAIL: ' + fail.join(', ') : 'ALL OK'); await br.close(); process.exit(fail.length ? 1 : 0);

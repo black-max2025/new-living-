@@ -646,6 +646,7 @@
   var snapT = null;
   function bodyScrolled() { if (!PG.on) return; clearTimeout(snapT); snapT = setTimeout(function () { var n = PG.pos(); if (Math.abs(Math.abs(D.body.scrollLeft) - n * PG.step) > 2) PG.go(n); else PG.status(); }, 160); }
   addEventListener('message', function (e) { var d = e.data; if (d && d.liCmd === 'theme' && d.vars) { var v = d.vars, st = root.style; st.setProperty('--li-card', v['--card'] || ''); st.setProperty('--li-surf', v['--surf'] || v['--card'] || ''); st.setProperty('--li-ink', v['--text'] || ''); st.setProperty('--li-line', v['--line'] || ''); st.setProperty('--li-btn', v['--btn-bg'] || v['--bg'] || ''); st.setProperty('--li-acc', v['--accent'] || v['--text'] || ''); st.setProperty('--li-onacc', v['--card'] || '#fff'); st.setProperty('--li-shade', v['--shade'] || ''); root.setAttribute('data-li-motion', d.motion || 'gentle'); }
+    if (d && d.liCmd === 'dockopen' && /^[LGBF]$/.test(d.panel)) { try { cur = ''; open(d.panel); } catch (x) {} }
     if (d && d.liCmd === 'spkstop') { try { endSpeak(); } catch (x) {} }
     if (d && d.liCmd === 'spkpp' && S.on) { try { act('splay'); } catch (x) {} }
     if (d && d.liCmd === 'xchap') { try { var cl = chapterList(); P({ type: 'xchap-r', kind: cl.kind, chapters: cl.chapters, lang: bookLang() }); } catch (x) { P({ type: 'xchap-r', error: String(x && x.message || x) }); } }
