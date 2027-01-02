@@ -44,4 +44,5 @@ Limits: original EPUB files are not stored by the app, so an EPUB is always rebu
 Real Kindle/Apple devices and apps; real KF8/KFX/KPF files; real user DOCX/PDF/FB2 books; OCR quality; Fixed Layout EPUB; native-core Markdown through the browser test; large books (memory) on low-end devices.
 
 ## 10. CI
+The separate `phase3-baseline` job flagged the intended MOBI link change (stored-HTML hash of 4 MOBI fixtures; metrics and phrases unchanged); reference hashes in `docs/v4/phase3/after/results.json` were updated for exactly those four.
 See the final message (filled after the single CI cycle).
