@@ -8,7 +8,7 @@
   function core() { return !!(window.LiCore && window.LiCore.available && window.LiCore.available() && window.LiCore.doc); }
   function call(op, req) { return window.LiCore.doc(Object.assign({ op: op }, req || {})); }
   function ar() { return (window.LANG || document.documentElement.lang || 'ar').slice(0, 2) === 'ar'; }
-  function T(a, e) { return ar() ? a : e; }
+  function T(a, e) { try { if (typeof window.T === 'function') return window.T(a, e); } catch (x) {} return ar() ? a : e; }
   // The security state is kept by the native layer (Windows main process / Android broker), which also pins the trust keys: nothing is stored or imported from here.
   function save() { }
   function json(url) { return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -153,8 +153,8 @@
         else {
           h(T('قواعد الحماية', 'Protection rules')); p(T('الإصدار ', 'Version ') + s.rules.version + (s.rules.signed ? T(' (موقّع)', ' (signed)') : T(' (مدمج في التطبيق)', ' (bundled)')) + (s.rules.updatedAt ? ' — ' + new Date(s.rules.updatedAt).toLocaleDateString() : ''));
           h(T('آخر فحص', 'Last check')); p(s.lastScan ? new Date(s.lastScan).toLocaleString() : T('لم يُجرَ بعد', 'not yet'));
-          h(T('ملفات معزولة', 'Isolated files')); p((s.quarantined || []).length ? s.quarantined.join('، ') : T('لا يوجد', 'none'));
-          if ((s.stopped || []).length) { h(T('مكوّنات متوقفة تلقائياً', 'Components stopped automatically')); p(s.stopped.join('، ')); }
+          h(T('ملفات معزولة', 'Isolated files')); p((s.quarantined || []).length ? s.quarantined.join(ar() ? '، ' : ', ') : T('لا يوجد', 'none'));
+          if ((s.stopped || []).length) { h(T('مكوّنات متوقفة تلقائياً', 'Components stopped automatically')); p(s.stopped.join(ar() ? '، ' : ', ')); }
           h(T('أحداث حديثة', 'Recent events')); var any = false; (s.recent || []).filter(function (e) { return e.level !== 'informational'; }).slice(0, 8).forEach(function (e) { any = true; p(new Date(e.at).toLocaleTimeString() + ' · ' + e.type + ' · ' + e.action + (e.target ? ' · ' + e.target : '')); }); if (!any) p(T('لا شيء', 'nothing'));
           if (keys && keys.length && cfg && cfg.rulesUrl) { var ub = document.createElement('button'); ub.textContent = T('تحقق من تحديث القواعد الآن', 'Check for rule update now'); ub.style.cssText = 'margin:10px 8px 0 0;padding:8px 12px'; ub.onclick = function () { ub.disabled = true; Sec.updateRules(true).then(function (r) { ub.textContent = r && r.ok ? T('تم التحديث', 'Updated') : T('لا تحديث الآن', 'No update now'); }); }; b.appendChild(ub); }
           if (s.safeMode) { var bt = document.createElement('button'); bt.textContent = T('الخروج من الوضع الآمن', 'Leave Safe Mode'); bt.style.cssText = 'margin-top:10px;padding:8px 12px'; bt.onclick = function () { Sec.safeMode(false).then(function () { o.remove(); }); }; b.appendChild(bt); }

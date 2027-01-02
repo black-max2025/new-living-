@@ -98,6 +98,8 @@ jobs:
           node scripts/test-reading-experience.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-library-sources-tools.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-ops-tray-scroll.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-i18n-hardcoded.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-language-new.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-network-silence.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-pdf-quality.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/test-pdf-geo.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

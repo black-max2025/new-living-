@@ -1,24 +1,124 @@
 {
   "note": "Links only. Each site is opened in the external browser; nothing is downloaded or scraped by the app. Free access does not mean a book is in the public domain everywhere - check each site's own terms.",
-  "categories": { "lang": ["ar", "en", "multi"], "type": ["literature", "classics", "academic", "catalog"] },
+  "categories": {
+    "lang": [
+      "ar",
+      "en",
+      "multi"
+    ],
+    "type": [
+      "literature",
+      "classics",
+      "academic",
+      "catalog"
+    ]
+  },
   "sources": [
-    { "id": "hindawi", "name": "Hindawi / Safahat", "lang": ["ar"], "type": "literature", "access": ["download", "read-online"],
-      "desc": { "ar": "مكتبة عربية واسعة من الأدب والفكر والعلوم، معظمها للتحميل أو القراءة المباشرة.", "en": "A large Arabic library of literature, thought and science, mostly free to read or download." },
-      "url": "https://www.hindawi.org/books/" },
-    { "id": "gutenberg", "name": "Project Gutenberg", "lang": ["en", "multi"], "type": "classics", "access": ["download", "read-online"],
-      "desc": { "ar": "كتب كلاسيكية كثيرة انتهت حقوقها في الولايات المتحدة؛ قد تختلف الحقوق في بلدك.", "en": "Many classic books whose US copyright has expired; rules may differ in your country." },
-      "url": "https://www.gutenberg.org/" },
-    { "id": "standardebooks", "name": "Standard Ebooks", "lang": ["en"], "type": "classics", "access": ["download"],
-      "desc": { "ar": "طبعات إلكترونية إنجليزية مصقولة ومنسّقة بعناية لكتب من الملكية العامة.", "en": "Carefully formatted English editions of public-domain books." },
-      "url": "https://standardebooks.org/ebooks" },
-    { "id": "wikisource", "name": "Wikisource", "lang": ["ar", "en", "multi"], "type": "literature", "access": ["read-online"],
-      "desc": { "ar": "نصوص حرة متعددة اللغات تُقرأ على الموقع، يحرّرها متطوعون.", "en": "Free multilingual texts read on the site, edited by volunteers." },
-      "url": "https://wikisource.org/" },
-    { "id": "openlibrary", "name": "Open Library", "lang": ["multi", "en"], "type": "catalog", "access": ["borrow", "read-online"],
-      "desc": { "ar": "فهرس ضخم للكتب مع إمكانية الاستعارة الرقمية لبعضها (قد يتطلب حسابًا).", "en": "A huge book catalogue with digital lending for some titles (an account may be required)." },
-      "url": "https://openlibrary.org/" },
-    { "id": "doab", "name": "DOAB - Directory of Open Access Books", "lang": ["multi", "en"], "type": "academic", "access": ["open-academic", "download"],
-      "desc": { "ar": "دليل لكتب أكاديمية مفتوحة الوصول من ناشرين جامعيين؛ لكل كتاب ترخيصه الخاص.", "en": "A directory of open-access academic books from scholarly publishers; each book has its own licence." },
-      "url": "https://directory.doabooks.org/" }
-  ]
+    {
+      "id": "hindawi",
+      "name": "Hindawi / Safahat",
+      "lang": [
+        "ar"
+      ],
+      "type": "literature",
+      "access": [
+        "download",
+        "read-online"
+      ],
+      "desc": {
+        "ar": "مكتبة عربية واسعة من الأدب والفكر والعلوم، معظمها للتحميل أو القراءة المباشرة.",
+        "en": "A large Arabic library of literature, thought and science, mostly free to read or download."
+      },
+      "url": "https://www.hindawi.org/books/"
+    },
+    {
+      "id": "gutenberg",
+      "name": "Project Gutenberg",
+      "lang": [
+        "en",
+        "multi"
+      ],
+      "type": "classics",
+      "access": [
+        "download",
+        "read-online"
+      ],
+      "desc": {
+        "ar": "كتب كلاسيكية كثيرة انتهت حقوقها في الولايات المتحدة؛ قد تختلف الحقوق في بلدك.",
+        "en": "Many classic books whose US copyright has expired; rules may differ in your country."
+      },
+      "url": "https://www.gutenberg.org/"
+    },
+    {
+      "id": "standardebooks",
+      "name": "Standard Ebooks",
+      "lang": [
+        "en"
+      ],
+      "type": "classics",
+      "access": [
+        "download"
+      ],
+      "desc": {
+        "ar": "طبعات إلكترونية إنجليزية مصقولة ومنسّقة بعناية لكتب من الملكية العامة.",
+        "en": "Carefully formatted English editions of public-domain books."
+      },
+      "url": "https://standardebooks.org/ebooks"
+    },
+    {
+      "id": "wikisource",
+      "name": "Wikisource",
+      "lang": [
+        "ar",
+        "en",
+        "multi"
+      ],
+      "type": "literature",
+      "access": [
+        "read-online"
+      ],
+      "desc": {
+        "ar": "نصوص حرة متعددة اللغات تُقرأ على الموقع، يحرّرها متطوعون.",
+        "en": "Free multilingual texts read on the site, edited by volunteers."
+      },
+      "url": "https://wikisource.org/"
+    },
+    {
+      "id": "openlibrary",
+      "name": "Open Library",
+      "lang": [
+        "multi",
+        "en"
+      ],
+      "type": "catalog",
+      "access": [
+        "borrow",
+        "read-online"
+      ],
+      "desc": {
+        "ar": "فهرس ضخم للكتب مع إمكانية الاستعارة الرقمية لبعضها (قد يتطلب حسابًا).",
+        "en": "A huge book catalogue with digital lending for some titles (an account may be required)."
+      },
+      "url": "https://openlibrary.org/"
+    },
+    {
+      "id": "doab",
+      "name": "DOAB - Directory of Open Access Books",
+      "lang": [
+        "multi",
+        "en"
+      ],
+      "type": "academic",
+      "access": [
+        "open-academic",
+        "download"
+      ],
+      "desc": {
+        "ar": "دليل لكتب أكاديمية مفتوحة الوصول من ناشرين جامعيين؛ لكل كتاب ترخيصه الخاص.",
+        "en": "A directory of open-access academic books from scholarly publishers; each book has its own licence."
+      },
+      "url": "https://directory.doabooks.org/"
+    }
+  ],
+  "noteAr": "روابط فقط. يُفتح كل موقع في المتصفح الخارجي، ولا ينزّل التطبيق شيئًا ولا ينسخه. الوصول المجاني لا يعني أن الكتاب ملكية عامة في كل مكان — راجع شروط كل موقع. بعد التنزيل استورد الملف من المكتبة كالمعتاد."
 }
