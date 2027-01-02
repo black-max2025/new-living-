@@ -143,6 +143,8 @@ const TXT_C = 'Third book: plain text.\n\n' + 'The quick brown fox jumps over th
     ck('translated copy can be saved as EPUB too (HTML and PDF choices untouched)', /\.epub$/.test(await p1.evaluate(() => window.__dlName || '')) && /Hello/.test(await zT.file(Object.keys(zT.files).find(n => /text\/ch001\.xhtml$/.test(n))).async('string')));
     const [dL] = await Promise.all([p1.waitForEvent('download'), p1.evaluate(id => window.api.exportBook(id, 'lilib'), A.id)]); ck('.lilib choice still produces the package', /\.lilib$/.test(await p1.evaluate(() => window.__dlName || '')));
   }
+  { const pl = fs.readFileSync(__dirname + '/../platform/platform-android.js', 'utf8'), lib = fs.readFileSync(__dirname + '/../web-src/library.html', 'utf8');
+    ck('translation menu: EPUB item wired to save-epub message and to the parent handler (HTML and PDF items kept)', /@epub/.test(pl) && /type: 'save-epub'/.test(pl) && /@html/.test(pl) && /@pdf/.test(pl) && /'save-epub':1/.test(lib) && /d\.type==='save-epub'/.test(lib)); }
   ck('no page errors', errs.length === 0, errs.slice(0, 3));
   if (srvProc) srvProc.kill(); await br.close(); srv.close();
   console.log(fail.length ? 'FAILED ' + fail.length + ': ' + fail.join(' | ') : 'storage: all checks passed'); process.exit(fail.length ? 1 : 0);
