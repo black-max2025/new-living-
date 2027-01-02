@@ -159,7 +159,7 @@
     var doc = new DOMParser().parseFromString(htmlText, 'text/html'), body = doc.body;
     [].forEach.call(body.querySelectorAll('script,style,link,meta,title,head'), function (e) { e.remove(); });
     [].forEach.call(body.querySelectorAll('[style],[class],[width],[height]'), function (e) { e.removeAttribute('style'); e.removeAttribute('class'); if (e.tagName !== 'IMG' || true) { e.removeAttribute('width'); e.removeAttribute('height'); } });
-    [].forEach.call(body.querySelectorAll('a'), function (a) { var h = a.getAttribute('href') || ''; if (/^(filepos:|kindle:)/i.test(h)) a.removeAttribute('href'); a.removeAttribute('filepos'); });
+    [].forEach.call(body.querySelectorAll('a'), function (a) { var h = a.getAttribute('href') || ''; var fp = /^filepos:(\d+)/i.exec(h); if (fp) a.setAttribute('href', '#filepos' + fp[1]); else if (/^kindle:pos:/i.test(h)) { a.setAttribute('data-kpos', h); a.removeAttribute('href'); } else if (/^(filepos:|kindle:)/i.test(h)) a.removeAttribute('href'); a.removeAttribute('filepos'); });
     return body;
   }
   function inlineImages(body) {
@@ -188,9 +188,14 @@
           return Promise.resolve(s.load()).then(function (url) { return fetch(url).then(function (r) { return r.text(); }); }).then(function (t) {
             var body = cleanSection(t);
             return inlineImages(body).then(function () {
+              // KF8 links (kindle:pos:...) point at a chapter: keep them as in-book links to that chapter
+              return Promise.all([].map.call(body.querySelectorAll('a[data-kpos]'), function (a) {
+                return Promise.resolve(book.resolveHref && book.resolveHref(a.getAttribute('data-kpos'))).then(function (r) { if (r && r.index != null) a.setAttribute('href', '#kfs' + r.index); }).catch(function () {}).then(function () { a.removeAttribute('data-kpos'); });
+              }));
+            }).then(function () {
               var plain = body.textContent.replace(/\s+/g, '');
               if (plain.length < 3 && !body.querySelector('img,svg')) return;
-              parts.push('<section class="epub-ch">' + body.innerHTML + '</section>');
+              parts.push('<section class="epub-ch"' + (s.id != null ? ' id="kfs' + s.id + '"' : '') + '>' + body.innerHTML + '</section>');
             });
           }).catch(function () {});
         });

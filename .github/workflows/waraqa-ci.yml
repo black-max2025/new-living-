@@ -105,6 +105,10 @@ jobs:
           node scripts/test-pdf-geo.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           pip install --break-system-packages reportlab >/dev/null 2>&1 || pip install reportlab >/dev/null 2>&1 || true
           node scripts/test-pdf-convert.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          pip install --break-system-packages epubcheck >/dev/null 2>&1 || pip install epubcheck >/dev/null 2>&1
+          java -version
+          node scripts/test-epub-export.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/test-kindle-formats.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/sbom.js
   android:
     needs: verify

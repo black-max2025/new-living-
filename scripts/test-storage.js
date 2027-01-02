@@ -107,7 +107,7 @@ const TXT_C = 'Third book: plain text.\n\n' + 'The quick brown fox jumps over th
   f = out + '/garbage.lilib'; fs.writeFileSync(f, Buffer.from('this is not a zip file at all')); { const { ctx, pg } = await fresh(); await upload(pg, [f], () => window.api.restore()); await pg.waitForTimeout(800); ck('not a zip: refused without changing anything', (await state(pg)).length === 0); await ctx.close(); }
 
   // ---------- 5. share a converted book: Import -> Convert -> Save -> Share -> Receive -> Import -> Open ----------
-  const shr = await (async () => { await p1.evaluate(() => { const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__dlName = this.download; return o.call(this) } }); const [d] = await Promise.all([p1.waitForEvent('download'), p1.evaluate(id => window.api.exportBook(id), A.id)]); console.log('info  anchor download name:', await p1.evaluate(() => window.__dlName), '| suggested:', d.suggestedFilename()); const nm = await p1.evaluate(() => window.__dlName), p = out + '/shared.lilib'; await d.saveAs(p); return { p, name: nm } })();   // headless Chromium reports 'download' for an all-Arabic name; the anchor carries the real one
+  const shr = await (async () => { await p1.evaluate(() => { const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__dlName = this.download; return o.call(this) } }); const [d] = await Promise.all([p1.waitForEvent('download'), p1.evaluate(id => window.api.exportBook(id, 'lilib'), A.id)]); console.log('info  anchor download name:', await p1.evaluate(() => window.__dlName), '| suggested:', d.suggestedFilename()); const nm = await p1.evaluate(() => window.__dlName), p = out + '/shared.lilib'; await d.saveAs(p); return { p, name: nm } })();   // headless Chromium reports 'download' for an all-Arabic name; the anchor carries the real one
   ck('converted book is shared as a package, named after the book', /\.lilib$/.test(shr.name) && /التخزين/.test(shr.name), shr.name);
   const zS = await JSZip.loadAsync(fs.readFileSync(shr.p)), libS = JSON.parse(await zS.file('library.json').async('string')), manS = JSON.parse(await zS.file('integrity.json').async('string'));
   ck('package holds this one book only: converted HTML + cover + manifest, no notes / history / collections', libS.books.length === 1 && libS.books[0].id === A.id && libS.books[0].annots.length === 0 && libS.books[0].progress === 0 && !libS.books[0].ext && libS.books[0].lastRead === 0 && libS.books[0].collections.length === 0 && libS.books[0].format === 'epub' && libS.books[0].orig === A.orig && Object.keys(zS.files).some(n => /cover\./.test(n)) && manS.books[A.id].role === 'converted', Object.keys(zS.files));
@@ -121,7 +121,28 @@ const TXT_C = 'Third book: plain text.\n\n' + 'The quick brown fox jumps over th
     fs.writeFileSync(out + '/flat.html', await p1.evaluate(id => window.api.bookHtml(id), A.id)); const f2 = await fresh(); await upload(f2.pg, [out + '/flat.html'], () => window.api.add()); await f2.pg.waitForTimeout(2500); const fb = (await state(f2.pg))[0];
     console.log('info  flat .html (previous way) received:', JSON.stringify({ format: fb && fb.format, orig: fb && fb.orig, author: fb && fb.author, cover: fb && fb.cover, sameBytes: fb ? (await htmlSha(f2.pg, fb.id)).sha === baseA.sha : null })); await f2.ctx.close(); await ctx.close(); }
   // other formats keep their old behaviour: a plain HTML book is still exported as the stored file
-  const [dB] = await Promise.all([p1.waitForEvent('download'), p1.evaluate(id => window.api.exportBook(id), B.id)]); ck('a non-converted book is still saved as its own file (unchanged behaviour)', /\.html$/.test(dB.suggestedFilename()), dB.suggestedFilename());
+  const [dB] = await Promise.all([p1.waitForEvent('download'), p1.evaluate(id => window.api.exportBook(id, 'original'), B.id)]); ck('a non-converted book is still saved as its own file (unchanged behaviour)', /\.html$/.test(dB.suggestedFilename()), dB.suggestedFilename());
+  // ---------- 6. export choices for a converted book: EPUB (standard), standalone HTML, Living Ideas package ----------
+  {
+    const [dlg] = await Promise.all([p1.waitForSelector('#sheet [data-ch]', { timeout: 8000 }), p1.evaluate(id => { window.__exp = window.api.exportBook(id); }, A.id)]);
+    const ids = await p1.$$eval('#sheet [data-ch]', els => els.map(e => e.getAttribute('data-ch'))), recs = await p1.$$eval('#sheet [data-ch].primary', els => els.map(e => e.getAttribute('data-ch')));
+    ck('save-a-copy of a converted book offers EPUB, HTML and .lilib (no more .lilib only)', ids.join() === 'epub,html,lilib', ids.join());
+    ck('EPUB is the recommended default', recs.join() === 'epub', recs.join());
+    const [dH] = await Promise.all([p1.waitForEvent('download'), p1.click('#sheet [data-ch="html"]')]); const pH = out + '/export.html'; await dH.saveAs(pH); const hx = fs.readFileSync(pH, 'utf8');
+    const nmH = await p1.evaluate(() => window.__dlName || ''); ck('HTML choice: a .html file, self-contained, no scripts, no app paths', /\.html$/.test(nmH) && /<html/i.test(hx) && !/<script|<iframe|<form/i.test(hx) && !/(^|["'(])(\/?books\/|idb:|blob:|file:)/i.test(hx), nmH);
+    const [dE] = await Promise.all([p1.waitForEvent('download'), p1.evaluate(id => window.api.exportBook(id, 'epub'), A.id)]); const pE = out + '/export.epub'; await dE.saveAs(pE);
+    const zE = await JSZip.loadAsync(fs.readFileSync(pE)), nE = Object.keys(zE.files);
+    ck('EPUB choice: a real EPUB package (mimetype first, container.xml, OPF, nav, XHTML chapters)', /\.epub$/.test(await p1.evaluate(() => window.__dlName || '')) && nE[0] === 'mimetype' && await zE.file('mimetype').async('string') === 'application/epub+zip' && nE.includes('META-INF/container.xml') && nE.includes('OEBPS/content.opf') && nE.includes('OEBPS/nav.xhtml') && nE.some(n => /^OEBPS\/text\/.*\.xhtml$/.test(n)), nE.join());
+    ck('EPUB is not the internal index.html renamed', !nE.includes('index.html'));
+    const fE = await fresh(); await upload(fE.pg, [pE], () => window.api.add()); await fE.pg.waitForTimeout(2500); const eb = (await state(fE.pg))[0];
+    const eh = eb ? await fE.pg.evaluate(async id => (await window.api.bookHtml(id)) || '', eb.id) : '';
+    ck('the exported EPUB is imported by the reader again (independent import path), title and text intact', !!eb && eb.format === 'epub' && /التخزين/.test(eb.title || '') && eh.length > 200, JSON.stringify(eb && { t: eb.title, f: eb.format }));
+    await fE.ctx.close();
+    const [dT] = await Promise.all([p1.waitForEvent('download'), p1.evaluate(() => window.api.exportHtmlAs('Translated copy', '<!doctype html><html lang="en"><body><h1>Translated copy</h1><p>Hello <b>world</b>.</p></body></html>', 'epub', 'en'))]);
+    const pT = out + '/tr.epub'; await dT.saveAs(pT); const zT = await JSZip.loadAsync(fs.readFileSync(pT));
+    ck('translated copy can be saved as EPUB too (HTML and PDF choices untouched)', /\.epub$/.test(await p1.evaluate(() => window.__dlName || '')) && /Hello/.test(await zT.file(Object.keys(zT.files).find(n => /text\/ch001\.xhtml$/.test(n))).async('string')));
+    const [dL] = await Promise.all([p1.waitForEvent('download'), p1.evaluate(id => window.api.exportBook(id, 'lilib'), A.id)]); ck('.lilib choice still produces the package', /\.lilib$/.test(await p1.evaluate(() => window.__dlName || '')));
+  }
   ck('no page errors', errs.length === 0, errs.slice(0, 3));
   if (srvProc) srvProc.kill(); await br.close(); srv.close();
   console.log(fail.length ? 'FAILED ' + fail.length + ': ' + fail.join(' | ') : 'storage: all checks passed'); process.exit(fail.length ? 1 : 0);
