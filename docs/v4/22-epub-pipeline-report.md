@@ -43,6 +43,9 @@ Limits: original EPUB files are not stored by the app, so an EPUB is always rebu
 ## 9. Real untested limits
 Real Kindle/Apple devices and apps; real KF8/KFX/KPF files; real user DOCX/PDF/FB2 books; OCR quality; Fixed Layout EPUB; native-core Markdown through the browser test; large books (memory) on low-end devices.
 
-## 10. CI
-The separate `phase3-baseline` job flagged the intended MOBI link change (stored-HTML hash of 4 MOBI fixtures; metrics and phrases unchanged); reference hashes in `docs/v4/phase3/after/results.json` were updated for exactly those four.
-See the final message (filled after the single CI cycle).
+## 10. CI and the Windows failure (closed)
+- Commit `748a780`: `verify` and `android` green, `windows` failed three times in the self-test "Page to Rust and back" (`events:["running","running"]`, later `["running"]`; everything else in that check, including native OCR, passed). It is not classified as a flaky test.
+- **Cause (implementation, timing):** Rust emits 3 `running` events and a final event, then the call replies. In `LiCore.selfTest` the page stopped listening as soon as the reply arrived. Electron sends events (`sender.send`) and the invoke reply on different paths, so the reply can overtake events sent before it, and the late ones were dropped. The check demanded 3 events, which the contract did promise; the loss was in the page wrapper. (The ordering across Electron's two paths is inferred from the symptom and the adversarial model below; I could not run Electron here.)
+- **Fix:** `selfTest` now waits for the job's last event (bounded by 3 s) before it stops listening, on both Windows and Android. The smoke check is stricter, not looser: exactly 3 `running` events and the final `done` must arrive. `scripts/test-li-core-events.js` models the overtaking reply with random delays: old code 0/200 runs complete, new code 200/200.
+- Commit `f49c939`: `verify`, `android`, `windows` green, `phase3-baseline` green. The packaged Windows app reported `"events":["running","running","running","done"]`. EPUBCheck ran in CI for the 13 EPUBs (log lines `ok <name>: EPUBCheck 0 errors`, Java 25, epubcheck 5.4 from pip).
+- Remaining limits of phase 1: see sections 4 and 9.
